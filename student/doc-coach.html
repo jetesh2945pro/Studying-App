@@ -1,0 +1,28 @@
+<aside id="coachPanel" class="coach-panel coach-chat" aria-labelledby="coachHeading" hidden>
+<header class="coach-chat-head">
+<div class="coach-chat-brand" id="coachMoveHandle" tabindex="0" aria-label="Chat title, use arrow keys to move the window" title="Drag to move"><img src="fieldnote.svg" width="28" height="28" alt=""><h2 id="coachHeading" tabindex="-1">Study chat</h2></div>
+<div class="coach-chat-icons"><button type="button" class="coach-icon" id="coachMore" aria-label="Chat options" aria-controls="coachOptions" aria-expanded="false" title="Chat options"><span aria-hidden="true">···</span></button><button type="button" class="coach-icon" id="coachClose" aria-label="Close study chat" title="Close"><span aria-hidden="true">×</span></button></div>
+</header>
+<section id="coachOptions" class="coach-drawer" aria-label="Chat options" hidden><h3>Chat options</h3><p><button type="button" class="mini" id="coachResetWindow">Reset chat size and position</button></p><div class="coach-actions"><button type="button" class="mini" id="coachOpenModel">Answer with open model</button><button type="button" class="mini" id="coachLocalAI">Use Chrome AI instead</button><button type="button" class="mini" id="coachCopy">Copy question for ChatGPT</button><a class="mini" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">Open ChatGPT</a></div>
+<p class="coach-mini">The optional open model needs desktop WebGPU and a first-time download of about 280 MB of model files. It runs in this browser, without an API key. Grade forecasts still use the calculator.</p><details><summary>History and saved schedule</summary><p class="coach-mini" id="coachScheduleInfo" hidden></p><label class="coach-remember"><input type="checkbox" id="coachRememberHistory"> Remember general chat history in this browser</label><p class="coach-mini">Replies that use your files or schedule stay in this tab. Saved schedule entries are not passphrase-protected. Avoid private details in saved general chat.</p><div class="coach-actions"><button type="button" id="coachClearHistory" class="mini">Clear chat</button><button type="button" id="coachClearSchedule" class="mini">Forget saved schedule</button></div></details>
+</section>
+<details id="coachDocuments" class="coach-drawer"><summary>Add a file or paste text</summary><p class="coach-mini">Files are read in this browser, not uploaded.</p>
+<label for="coachKind">What are you adding?</label><select id="coachKind"><option value="document">Notes or reading</option><option value="grades">Grade list</option><option value="schedule">Schedule</option></select>
+<label for="coachFile">Choose a file</label><input id="coachFile" type="file" accept=".txt,.md,.csv,.tsv,.json,.ics,.pdf">
+<label for="coachPaste">Or paste text</label><textarea id="coachPaste" rows="4" maxlength="120000" placeholder="Notes, grades, or dates."></textarea>
+<p class="coach-mini" id="coachExample">TXT, Markdown, CSV, JSON, calendar files, and PDFs with selectable text.</p>
+<div class="coach-actions"><button type="button" id="coachUse" class="mini">Use pasted text</button><button type="button" id="coachForgetDocument" class="mini">Remove active file</button><button type="button" id="coachSaveSchedule" class="mini" hidden>Remember schedule</button></div>
+</details>
+<div class="coach-thread">
+<div id="coachHistory" class="coach-history" role="log" aria-live="polite" aria-label="Conversation"></div>
+<div class="coach-empty"><p>What are you working on?</p><span>Ask a study question to get started.</span></div>
+</div>
+<div class="coach-composer">
+<p class="coach-context" id="coachContext" role="status"></p>
+<div class="coach-status-row"><p class="coach-context" id="coachStatus" role="status"></p><button type="button" class="mini" id="coachModelStop" hidden>Stop model</button></div>
+<form id="coachQuestionForm">
+<button type="button" id="coachAttach" class="coach-icon" aria-label="Add a file or paste text" aria-controls="coachDocuments" aria-expanded="false" title="Add a file or paste text"><span aria-hidden="true">+</span></button>
+<label class="sr" for="coachQuestion">Your message</label><textarea id="coachQuestion" rows="2" maxlength="480" required placeholder="Write a message…"></textarea>
+<button type="submit" class="primary coach-send">Send</button>
+</form>
+</div><button type="button" id="coachResizeHandle" class="coach-resize" aria-label="Resize chat window with arrow keys" title="Drag to resize"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="m4 14 10-10m-5 10 5-5m-1 5 1-1"/></svg></button></aside>

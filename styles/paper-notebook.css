@@ -1,0 +1,156 @@
+/* Aster's ruled-paper surface. Scoped to Notebook; the vault and To-do stay in the original dark workspace. */
+[data-pane="notes"] {
+  --note-paper:#fcf5e7;
+  --note-paper-edge:#e6dac4;
+  --note-ink:#202834;
+  --note-muted:#525967;
+  --note-rule:#cdd7e4;
+  --note-margin:#cb7581;
+  --note-focus:#173e6a;
+  --note-gutter:clamp(18px,4.6vw,46px);
+  --note-leading:30px;
+  --note-font:Georgia,"Times New Roman",serif;
+}
+[data-pane="notes"] .notebook-paper {
+  position:relative;
+  isolation:isolate;
+  box-sizing:border-box;
+  margin-top:18px;
+  overflow:hidden;
+  padding:14px clamp(12px,2.4vw,24px) 16px calc(var(--note-gutter) + 14px);
+  border:1px solid var(--note-paper-edge);
+  border-radius:6px 15px 12px 6px;
+  background:linear-gradient(110deg,#fff9ee,var(--note-paper) 77%,#f8edda);
+  color:var(--note-ink);
+  box-shadow:0 15px 32px #02040a50,0 2px 0 #cfbfa5;
+}
+[data-pane="notes"] .notebook-paper::before {
+  content:"";
+  position:absolute;
+  inset:0 auto 0 var(--note-gutter);
+  width:1px;
+  background:var(--note-margin);
+  opacity:.76;
+  pointer-events:none;
+  z-index:-1;
+}
+[data-pane="notes"] .notebook-paper::after {
+  content:"";
+  position:absolute;
+  inset:0 auto 0 0;
+  width:8px;
+  background:linear-gradient(90deg,#72554812,transparent);
+  pointer-events:none;
+}
+[data-pane="notes"] #noteTitle {
+  box-sizing:border-box;
+  color:var(--note-ink);
+  background:var(--note-paper);
+  border:1px solid var(--note-paper-edge);
+  border-radius:7px;
+  padding:10px 12px;
+  font:700 clamp(1.35rem,3vw,2rem)/1.28 var(--note-font);
+  letter-spacing:-.022em;
+  color-scheme:light;
+  box-shadow:none;
+}
+[data-pane="notes"] .notebook-paper #noteTitle {
+  padding:0 1px 7px;
+  background:transparent;
+  border-width:0 0 1px;
+  border-color:#aebed0;
+  border-radius:0;
+}
+[data-pane="notes"] .notebook-paper label[for="noteTitle"],
+[data-pane="notes"] .notebook-paper #noteBodyLabel {
+  color:#495165;
+  font-size:.8rem;
+  font-weight:750;
+  letter-spacing:.06em;
+}
+[data-pane="notes"] .notebook-paper label[for="noteTitle"] {margin-top:1px}
+[data-pane="notes"] #noteBody,
+[data-pane="notes"] #notePreview {
+  --note-rule-start:8px;
+  --note-red:var(--note-margin);
+  --note-left:calc(var(--note-gutter) + 12px);
+  box-sizing:border-box;
+  min-height:242px;
+  border:1px solid var(--note-paper-edge);
+  border-radius:7px;
+  padding:var(--note-rule-start) 12px 12px var(--note-left);
+  color:var(--note-ink);
+  color-scheme:light;
+  background-color:var(--note-paper);
+  background-image:linear-gradient(90deg,transparent 0 var(--note-gutter),var(--note-red) var(--note-gutter) calc(var(--note-gutter) + 1px),transparent calc(var(--note-gutter) + 1px)),
+    repeating-linear-gradient(to bottom,transparent 0 calc(var(--note-leading) - 1px),var(--note-rule) calc(var(--note-leading) - 1px) var(--note-leading));
+  background-repeat:no-repeat,repeat;
+  background-position:0 0,0 var(--note-rule-start);
+  font:400 1.0625rem/var(--note-leading) var(--note-font);
+  caret-color:var(--note-focus);
+}
+[data-pane="notes"] .notebook-paper #noteBody,
+[data-pane="notes"] .notebook-paper #notePreview {
+  --note-red:transparent;
+  --note-left:1px;
+  min-height:218px;
+  border:0;
+  border-radius:0 0 6px 2px;
+  background-color:transparent;
+}
+[data-pane="notes"] #noteBody {background-attachment:local;resize:vertical;display:block;width:100%}
+[data-pane="notes"] #notePreview {display:flow-root;overflow-wrap:anywhere}
+[data-pane="notes"] #noteBody[hidden],
+[data-pane="notes"] #notePreview[hidden] {display:none!important}
+[data-pane="notes"] #noteBody::placeholder,
+[data-pane="notes"] #noteTitle::placeholder {color:var(--note-muted);opacity:1}
+[data-pane="notes"] #noteBody:disabled,
+[data-pane="notes"] #noteTitle:disabled {opacity:.82;background-color:#eee5d5;cursor:not-allowed}
+[data-pane="notes"] #noteBody:focus-visible,
+[data-pane="notes"] #noteTitle:focus-visible,
+[data-pane="notes"] #notePreview :focus-visible,
+[data-pane="notes"] .notebook-paper .outline-tools button:focus-visible {outline:2px solid var(--note-focus);outline-offset:2px}
+[data-pane="notes"] #notePreview p,
+[data-pane="notes"] #notePreview h4,
+[data-pane="notes"] #notePreview ul,
+[data-pane="notes"] #notePreview li {
+  color:var(--note-ink);
+  margin-block:0;
+  line-height:var(--note-leading);
+}
+[data-pane="notes"] #notePreview h4 {font-size:1.14em}
+[data-pane="notes"] #notePreview ul {padding-inline-start:1.25rem}
+[data-pane="notes"] #notePreview li:has(input[type="checkbox"]) {list-style:none}
+[data-pane="notes"] #notePreview li>label {
+  margin:0!important;
+  display:flex!important;
+  align-items:baseline;
+  color:var(--note-ink);
+  font-size:inherit;
+  font-weight:400;
+  line-height:var(--note-leading);
+}
+[data-pane="notes"] #notePreview input[type="checkbox"] {flex:none;accent-color:#245742;width:1rem;height:1rem;cursor:pointer;margin-inline-start:0}
+[data-pane="notes"] #notePreview label:has(input:checked) {color:#4e5963;text-decoration:line-through;text-decoration-thickness:1px}
+[data-pane="notes"] .notebook-paper .outline-tools button {
+  color:#2b4261;
+  background:#fffaf0;
+  border-color:#b6bcc6;
+  min-height:34px;
+  padding:5px 10px;
+}
+[data-pane="notes"] .notebook-paper .outline-tools button:hover:not(:disabled),
+[data-pane="notes"] .notebook-paper .outline-tools button[aria-pressed="true"] {
+  color:#172f51;background:#e2e9f2;border-color:#506a8a;
+}
+[data-pane="notes"] .notebook-paper .outline-tools button:disabled {opacity:.68;cursor:not-allowed}
+@media(max-width:520px) {
+  [data-pane="notes"] .notebook-paper {padding-inline-end:9px;padding-inline-start:calc(var(--note-gutter) + 9px)}
+  [data-pane="notes"] .notebook-paper .outline-tools button {min-height:40px;padding:5px 8px}
+}
+@media(forced-colors:active) {
+  [data-pane="notes"] .notebook-paper,
+  [data-pane="notes"] #noteBody,
+  [data-pane="notes"] #notePreview,
+  [data-pane="notes"] #noteTitle {background:Canvas;color:CanvasText;border:1px solid CanvasText;box-shadow:none}
+}

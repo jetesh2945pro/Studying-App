@@ -1,0 +1,27 @@
+.fn-home[data-fn-view=start] #lab,.fn-home:not([data-fn-view=start]) .fn-landing,.fn-home:not([data-fn-view=workspace]) #lab,.fn-home:not([data-fn-view=check]) #check,.fn-home:not([data-fn-view=privacy]) #privacy,.fn-hidden-legacy{display:none!important}
+.fn-workspace .desk,.fn-workspace .rail,.fn-workspace .work{border-color:#ffffff23;background:#202523;box-shadow:inset 0 1px #ffffff10}.fn-workspace .work{background:#252a29}.fn-workspace .modes button[aria-pressed=true]{color:#d9f8c5;border-color:#b5d7a65c;background:#b5d7a61b}.fn-workspace .railhead{letter-spacing:0;font:650 1rem system-ui}.fn-workspace .workTop{color:#c2cbc6}.fn-workspace .work button,.fn-workspace .work .mini{border-color:#bac9bf43}.fn-workspace .work h3{letter-spacing:-.04em}.fn-home #check .feature{background:#252a29;border-color:#ffffff23}.fn-workspace #researchAssist{margin-top:20px}.fn-workspace .addon{background:#1c2320}.fn-home .fn-workspace,.fn-home #check,.fn-home #privacy{margin-top:30px;padding-bottom:70px}
+@media(max-width:650px){.fn-workspace .desk{grid-template-columns:1fr}.fn-workspace .modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}.fn-workspace .modes button{font-size:.75rem;padding:6px 2px;text-align:center}.fn-workspace .modes button b{display:none}}
+/* The main shortcuts read as one simple row rather than three cards. */
+.fn-home .fn-actions{gap:0;margin-top:9px}
+.fn-home .fn-action{min-height:67px;background:transparent;border:0;border-radius:0;box-shadow:none;grid-template-columns:23px minmax(0,1fr);gap:9px}
+.fn-home .fn-action+.fn-action{border-inline-start:1px solid #ffffff18}
+.fn-home .fn-action:hover{background:#ffffff08;border-color:#ffffff18}
+.fn-home .fn-icon{height:26px;background:none;border:0;border-radius:0}
+@media(max-width:540px){.fn-home .fn-action{min-height:53px;padding-inline:7px}.fn-home .fn-action+.fn-action{border-inline-start:0;border-top:1px solid #ffffff18}}
+
+/* A small workflow strip, not a dashboard card. */
+.fn-home .fn-workline{display:flex;align-items:center;flex-wrap:wrap;gap:10px 21px;border-top:1px solid #f1fff21a;margin-top:1px;padding:11px 5px 0}
+.fn-workline a,.fn-workline button{color:#d3f0c4;background:transparent;border:0;box-shadow:none;border-radius:5px;padding:3px 0;font:650 .9rem system-ui;text-decoration:none;cursor:pointer}
+.fn-workline a:hover,.fn-workline button:hover{text-decoration:underline;text-underline-offset:4px}
+.fn-home .fn-under{margin-top:12px}
+.fn-focus-label{display:block;color:#dce7df;font-size:.92rem;margin:14px 0 5px}
+.fn-workspace .field.fn-focus-goal{width:min(100%,37rem)}
+.fn-focus-end{border-top:1px solid #ffffff20;padding-top:6px;margin-top:12px}
+.fn-home .fn-hero{background-color:#262d2b;box-shadow:inset 0 1px #ffffff28,inset 0 -1px #ffffff0e,0 22px 65px #0507075e}
+.fn-home .fn-glass-art span{box-shadow:inset 0 1px 3px #fff7,inset 0 -10px 26px #183f2e56}
+.fn-focus-plan{padding:7px 0;margin-top:9px;color:#ced8d0}.fn-focus-plan summary{cursor:pointer;font-weight:620}.fn-focus-plan a{color:var(--fn-green);text-underline-offset:3px}
+.fn-recall form{max-width:39rem}.fn-recall label{display:block;font-size:.92rem;margin:8px 0 4px}.fn-recall p{max-width:67ch}
+
+/* A due review needs a cue, not a new card. */
+.fn-home #fn-today-shortcut[data-due] small{color:#c9f5a9}
+.fn-workline:not(:has(a:not([hidden]))){display:none}

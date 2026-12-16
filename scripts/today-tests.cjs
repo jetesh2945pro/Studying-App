@@ -1,0 +1,10 @@
+'use strict';
+const c=require('../dist/today.js'), a=require('node:assert/strict');
+const now=new Date(2026,11,11,12,0), topic='Memory: notes; review, one';
+const plan={name:'Psychology',date:'2027-01-15',minutes:25,rows:[{date:'2026-12-10',topic,done:false},{date:'2026-12-11',topic,done:false},{date:'2026-12-12',topic,done:true},{date:'2026-12-13',topic,done:false}]};
+const tasks=[{title:'Submit essay',due:'2026-12-11',done:false},{title:'Completed work',due:'2026-12-10',done:true},{title:'Upcoming',due:'2026-12-30',done:false}];
+let m=c.model({plan,tasks,events:[{date:'2026-12-12',time:'12:00',title:'Quiz'}],sprints:{p:{at:+now}},flash:{f:{at:+now-1}},mistakes:[{due:'2026-12-11'}],log:[{date:'2026-12-06',minutes:25},{date:'2026-12-03',minutes:10}]},now);
+a.equal(m.next.title,'Submit essay');a.equal(m.items.length,1);a.equal(m.review.sprint,1);a.equal(m.review.cards,1);a.equal(m.review.mistakes,1);a.equal(m.minutes,25);a.equal(m.ahead[0].title,'Quiz');
+m=c.model({plan},now);a.equal(m.next.link,'#ep-plan');
+const e=c.exportPlan(plan,'16:00',now);a.equal(e.count,2);a.equal((e.text.match(/BEGIN:VEVENT/g)||[]).length,2);a.ok(e.text.includes('SUMMARY:Psychology study: Memory: notes\\; review\\, one'));a.ok(!e.text.includes('DTSTART:20261212'));a.equal(c.exportPlan(plan,'invalid',now).count,0);
+console.log('Today assertions passed: due sorting, review totals, local journal, and calendar escaping and filters.');

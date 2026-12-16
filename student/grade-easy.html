@@ -1,0 +1,20 @@
+<section id="gl-easy" class="gl-easy" aria-labelledby="gl-easy-title">
+  <h3 id="gl-easy-title">Paste from your gradebook</h3>
+  <p>Copy the assignment names and scores from your school portal. Paste them here, check the preview, then add them. No spreadsheet or school sign-in needed.</p>
+  <label for="gl-plain" class="gl-easy-label">Assignment names and scores</label>
+  <textarea id="gl-plain" rows="4" maxlength="45000" spellcheck="false" autocapitalize="none" aria-describedby="gl-easy-help" placeholder="Chapter quiz 17/20&#10;Lab report missing /25"></textarea>
+  <p id="gl-easy-help">Use <code>17/20</code> for scored work, <code>missing /25</code> if it isn’t counted yet, or <code>missing zero /25</code> if it already counts as a zero.</p>
+  <div class="sh-actions gl-easy-actions">
+    <button id="gl-plain-review" type="button">Preview assignments</button>
+    <button id="gl-plain-example" type="button">Use sample text</button>
+  </div>
+  <p id="gl-plain-status" role="status" aria-live="polite"></p>
+  <div id="gl-plain-preview" hidden>
+    <p id="gl-plain-summary"></p>
+    <ul id="gl-plain-rows" aria-label="Assignments ready to import"></ul>
+    <ul id="gl-plain-issues" aria-label="Lines that need attention"></ul>
+    <button id="gl-plain-clean" type="button" hidden>Keep only recognized assignments</button>
+    <button id="gl-plain-add" type="button">Add assignments</button>
+  </div>
+  <small>Names and scores are processed on this page and saved only in this browser. Don’t paste student IDs, names of other students, or whole portal pages.</small>
+</section>

@@ -1,0 +1,32 @@
+<section id="grade-lab" class="sh-panel gl-panel" aria-labelledby="gl-title">
+<div class="eyebrow">WHAT-IF GRADEBOOK</div><h2 id="gl-title">Grade Lab</h2>
+<p>See what it would take to reach your target. Copy scores from Infinite Campus, PowerSchool, or any gradebook. Fieldnote does not sign in to your school or change its grades.</p>
+<!-- GRADE_EASY -->
+<div class="gl-config sh-form">
+<label>Course name<input id="gl-course" type="text" maxlength="80" placeholder="e.g. Biology"></label>
+<label>How your class is graded<select id="gl-mode"><option value="points">Total points</option><option value="weighted">Weighted categories</option></select></label>
+<label>Target grade (%)<input type="number" id="gl-target" min="0" max="100" step="0.1" value="90"></label>
+<label>Default forecast score (%)<input type="number" id="gl-assumption" min="0" max="100" step="0.1" value="90"></label>
+</div>
+<div id="gl-weights" hidden>
+<h3>Category weights</h3><p>Enter your teacher’s weights. Categories without scores are left out of the current grade; active weights are normalized.</p>
+<div id="gl-categories" class="gl-cats"></div><button id="gl-add-cat" type="button">Add category</button><p id="gl-weight-note" role="status"></p>
+</div>
+<div class="gl-scoreboard" aria-label="Grade predictions">
+<div><span>Current estimate</span><strong id="gl-current">—</strong><small>Only work that counts now.</small></div>
+<div><span>Projected grade</span><strong id="gl-projected">—</strong><small>If every listed item is graded.</small></div>
+<div><span>Needed on work you can do</span><strong id="gl-needed">—</strong><small>Same percentage score on each actionable item.</small></div>
+<div><span>Minimum to complete</span><strong id="gl-min">—</strong><small>At entered forecast scores, other work earns zero.</small></div>
+</div>
+<p id="gl-summary" class="gl-summary" aria-live="polite">Add your first assignment to get a forecast.</p>
+<details class="gl-why"><summary>See which assignments move your grade most</summary><p>Ordered by estimated percentage-point gain at your forecast scores. Submitted work uses its forecast but isn’t counted as something you need to do.</p><ol id="gl-priority"></ol></details>
+<div class="gl-heading"><h3>Assignments</h3><div class="sh-actions"><button type="button" id="gl-add">Add assignment</button><button type="button" id="gl-example">Try example</button></div></div>
+<p>If you only have current points earned and possible, add one graded row called “Current totals” per class or category, then add only assignments not already in those totals. For a missing zero already included in the totals, separate its possible points from the totals before adding it as its own row.</p>
+<div id="gl-rows" class="gl-rows"></div>
+<details class="gl-why"><summary>Paste assignments from a spreadsheet</summary>
+<p>Use CSV or tab-separated text with the header <code>Assignment,Earned,Possible,Status,Category</code>. Status options: Graded, Missing, Missing zero, Upcoming, Submitted, or Excused. Imported rows are appended. “Missing” means not yet counted by the teacher.</p>
+<div class="sh-form"><label>Assignment data<textarea id="gl-csv" rows="4" maxlength="90000" placeholder="Assignment,Earned,Possible,Status,Category&#10;Chapter quiz,17,20,Graded,Quizzes&#10;Lab report,,25,Upcoming,Labs"></textarea></label></div>
+<button id="gl-import" type="button">Import rows</button>
+</details>
+<p id="gl-notice" class="gl-summary" role="status"></p><p class="fine">Stored in this browser only, not passphrase-protected. Forecasts are estimates: check rounding, dropped grades, extra-credit rules, and late-work policies with your teacher. Fieldnote can’t see assignments you haven’t entered.</p>
+</section>

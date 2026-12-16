@@ -1,0 +1,29 @@
+#study-methods{--sm-edge:#424666;--sm-card:#191f34;--sm-quiet:#aeb9d5;--sm-accent:#c8f4ab;overflow-wrap:anywhere}
+#study-methods .sm-method-nav,#study-methods .sm-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#study-methods .sm-method-nav{margin:1.15rem 0 .6rem}
+#study-methods button.sm-secondary{background:#272c47;color:#f5f4ff;border:1px solid #69688b;min-height:42px}
+#study-methods button.sm-secondary[aria-pressed=true]{background:#d9cbff;border-color:#d9cbff;color:#201733}
+#study-methods button.sm-secondary:hover:not([aria-pressed=true]){border-color:#e6d7ff;background:#373959}
+#study-methods button.sm-primary{background:var(--sm-accent);border:1px solid var(--sm-accent);color:#17291c;min-height:42px}
+#study-methods :focus-visible{outline:2px solid var(--sm-accent);outline-offset:3px}
+#study-methods .sm-progress,#study-methods .sm-status{color:var(--sm-accent);font-size:.9rem}
+#study-methods .sm-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.72rem;margin:.8rem 0}
+#study-methods label{min-width:0;display:grid;align-content:start;gap:.32rem;font-weight:690}
+#study-methods textarea{box-sizing:border-box;width:100%;min-height:68px;resize:vertical;display:block;border:1px solid #676987;padding:.6rem .72rem;border-radius:.56rem;color:#f5f4ff;background:#111628;font:inherit}
+#study-methods textarea::placeholder{color:#a4abc2}
+#study-methods h3{font-size:1.45rem;margin:.65rem 0 .35rem}
+#study-methods details{margin:.75rem 0;color:var(--sm-quiet)}
+#study-methods summary{cursor:pointer;color:#e2d6ff}
+#study-methods details p{margin:.45rem 0}
+#study-methods details a,#study-methods a.sm-source{text-decoration:underline;text-underline-offset:3px;color:#d4f6b9}
+#study-methods .sm-output{border:1px solid var(--sm-edge);padding:clamp(.66rem,2.7vw,1.12rem);margin:1rem 0;border-radius:.8rem;background:#121629}
+#study-methods .sm-output h4{margin:0 0 .55rem}
+#study-methods .sm-card{padding:.5rem .7rem;border:1px solid var(--sm-edge);border-radius:.58rem;background:var(--sm-card);margin-bottom:.5rem}
+#study-methods .sm-card strong{color:#eadfff}
+#study-methods .sm-card p{margin:.23rem 0;white-space:pre-wrap;color:#e8e9f4}
+#study-methods .sm-comparison{display:grid;grid-template-columns:1fr 1fr;gap:.55rem}
+#study-methods .sm-map{padding:0;margin:0 0 .65rem;list-style:none}
+#study-methods .sm-map .sm-card{margin:0}
+#study-methods .sm-map-caption{display:block;margin:.35rem .75rem;font-weight:655;color:var(--sm-accent)}
+#study-methods .sm-storage{margin:.3rem 0 0;font-size:.875rem;color:var(--sm-quiet)}
+@media(max-width:600px){#study-methods .sm-fields,#study-methods .sm-comparison{grid-template-columns:minmax(0,1fr)}#study-methods .sm-method-nav button{flex:1 1 43%;padding-inline:.4rem}}

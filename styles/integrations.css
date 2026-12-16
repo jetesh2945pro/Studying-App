@@ -1,0 +1,18 @@
+.aster-integrations{scroll-margin-top:1rem}
+.aster-integrations header{margin-bottom:1.35rem}
+.aster-integrations header>p{max-width:67ch}
+.aster-int-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.aster-int-card{border:1px solid var(--line,#514b70);padding:clamp(.95rem,3vw,1.45rem);border-radius:14px;background:linear-gradient(145deg,#201d33,#171929 72%);min-width:0}
+.aster-int-card h3{margin:.14rem 0 .45rem;font-size:1.45rem;line-height:1.12}
+.aster-int-card p{font-size:.92rem;line-height:1.52;color:var(--mute,#c2bad6);margin:.6rem 0}
+.aster-int-card p.aster-int-tag{font-size:.74rem;letter-spacing:.095em;color:#d4c4f9;font-weight:750;margin:0}
+.aster-int-card .aster-int-small,.aster-int-card #aster-int-link-status{font-size:.82rem}
+.aster-int-actions{display:flex;align-items:center;gap:.48rem;flex-wrap:wrap;margin:.62rem 0}
+.aster-int-help{font-size:.85rem;color:var(--lime,#c4f092);text-underline-offset:3px}
+.aster-int-card label{display:block;font-size:.86rem;font-weight:650;margin:.55rem 0 .23rem}
+.aster-int-card .field{width:100%;min-width:0;font:inherit;font-size:.91rem;box-sizing:border-box}
+.aster-int-card textarea{resize:vertical}
+.aster-int-card details{margin:.70rem 0 .2rem;padding:.63rem .75rem;border:1px solid var(--line,#514b70);border-radius:8px}
+.aster-int-card summary{cursor:pointer;font-weight:650;font-size:.9rem}
+.aster-int-card button:disabled{opacity:.53}
+@media(max-width:700px){.aster-int-grid{grid-template-columns:minmax(0,1fr)}}

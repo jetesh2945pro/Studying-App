@@ -1,0 +1,89 @@
+{
+  "origin": "https://prism-desk.alluringcairn32.chatgpt.site/",
+  "assets": {
+    "dist/downloads/Check-1.6.2-mac-arm64-web.zip": {
+      "sha256": "39eb6452537e5833f9a0d73699ff5b4dd790528433e218c2207ad3fbd14dcd96",
+      "size": 1329538
+    },
+    "dist/downloads/Check-Windows-arm64.zip": {
+      "sha256": "ced7bb75144af9bd4f66720f06ba135f2a92cbf9692c06e489fb903780ca847c",
+      "size": 79173
+    },
+    "dist/downloads/Check-Windows-x64.zip": {
+      "sha256": "0e238dca8e0cae452fe9fb80fa736832cf38ddf21019278fe10c4bda7023d800",
+      "size": 85100
+    },
+    "dist/pdfjs/pdf.min.mjs": {
+      "sha256": "3a88402882cfa3e7e72c2c9b5149f52f0f88baf1c5b62aa11a41abdbc2072440",
+      "size": 474284
+    },
+    "dist/pdfjs/pdf.worker.min.mjs": {
+      "sha256": "1e64c8240e54735ec5913b37acd5134747799cb8c6bb3777c70adbc01232d2aa",
+      "size": 1271915
+    },
+    "dist/pdfjs/standard_fonts/FoxitDingbats.pfb": {
+      "sha256": "845c752392b6c914fb989c75a08b7792b88f542d2499042ef2889f8c814a16ed",
+      "size": 29513
+    },
+    "dist/pdfjs/standard_fonts/FoxitFixed.pfb": {
+      "sha256": "b6c8fe53f134b8b6d4578cd2d544df4cee9624c4efa8d51a560fb40ea296101b",
+      "size": 17597
+    },
+    "dist/pdfjs/standard_fonts/FoxitFixedBold.pfb": {
+      "sha256": "f1b7159702973f54fc86254ea38bcf3712b2a736eb3a0995751e9f4bb45ad603",
+      "size": 18055
+    },
+    "dist/pdfjs/standard_fonts/FoxitFixedBoldItalic.pfb": {
+      "sha256": "8a000945843bd31add06aee63bf9fd41b7578b4f3242a4b7cd46349ad9d24d4d",
+      "size": 19151
+    },
+    "dist/pdfjs/standard_fonts/FoxitFixedItalic.pfb": {
+      "sha256": "5007faf8320fa1fcc08b8894b356ad976f60b992ba29ee5272578bbdebaf3876",
+      "size": 18746
+    },
+    "dist/pdfjs/standard_fonts/FoxitSerif.pfb": {
+      "sha256": "4f57d2b9d884af8f907bf22df6019b52d86cbf6214fdbd02b1ae05472a543f35",
+      "size": 19469
+    },
+    "dist/pdfjs/standard_fonts/FoxitSerifBold.pfb": {
+      "sha256": "0bdf4b04e964139818d51eda03d566ba999fc3ba2421b1c6c51f9dc969022e80",
+      "size": 19395
+    },
+    "dist/pdfjs/standard_fonts/FoxitSerifBoldItalic.pfb": {
+      "sha256": "a406cac82583bf98175cb62c87ed5e95c45fbb34eece63a10b0a13e793cb2e10",
+      "size": 20733
+    },
+    "dist/pdfjs/standard_fonts/FoxitSerifItalic.pfb": {
+      "sha256": "610ae0687198045c4db5d1a6650fd5e92536631706382eb8b72e38df578d0ae9",
+      "size": 21227
+    },
+    "dist/pdfjs/standard_fonts/FoxitSymbol.pfb": {
+      "sha256": "47967d055530e7357088a08403115425643ec2cdfd6201ba8af0fbd7116c1539",
+      "size": 16729
+    },
+    "dist/pdfjs/standard_fonts/LiberationSans-Bold.ttf": {
+      "sha256": "361c61b82d575c5c35fd9157fda8b0194bcfcd0d88ea8521a4fb5dd53d33dddc",
+      "size": 137052
+    },
+    "dist/pdfjs/standard_fonts/LiberationSans-BoldItalic.ttf": {
+      "sha256": "a224075ac17495ad0a3af3bc0a419ac0704a8b3fd1095456201fb9b095fc281d",
+      "size": 135124
+    },
+    "dist/pdfjs/standard_fonts/LiberationSans-Italic.ttf": {
+      "sha256": "832b4406dbef23628800d3aaad21048534ac84d7e3ad955be83b8172ed8ef512",
+      "size": 162036
+    },
+    "dist/pdfjs/standard_fonts/LiberationSans-Regular.ttf": {
+      "sha256": "f8ace1f892b2bd9dc1792ba7f097fa7588f84fed48321480e04de5390828221f",
+      "size": 139512
+    },
+    "dist/vendor/qwen-webgpu-v0.2.87.wasm": {
+      "sha256": "2a203aa9280044fd4b6d279c2c8bf3ef11e9e450435b973ef494e5d461e4f2dd",
+      "size": 5742843
+    },
+    "dist/vendor/webllm-0.2.89.mjs": {
+      "sha256": "af270d7e38c242e27107748a29151d14ea336d0068805d7ebe2d6d01d25c9134",
+      "size": 6822275
+    }
+  }
+}

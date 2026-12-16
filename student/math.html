@@ -1,0 +1,22 @@
+<section id="study-math" class="am-wrap" aria-labelledby="am-title">
+<div class="am-intro"><p class="am-eyebrow">THE CALCULATION BENCH</p><h2 id="am-title">Do the math.</h2><p>Estimate grades, graph equations, and convert units without leaving your study session.</p></div>
+<div class="am-grid">
+<article class="am-card"><h3>GPA calculator</h3><p>Estimate your credit-weighted, unweighted GPA on a standard 4.0 scale. Your school may use a different scale.</p>
+<form id="am-gpa"><div id="am-rows"></div><div class="am-actions"><button type="button" id="am-course">Add course</button><button type="submit">Calculate GPA</button></div></form><output id="am-gpa-out" aria-live="polite"></output></article>
+<article class="am-card"><h3>Final grade target</h3><p>Find the score you need on a final exam or remaining assignment. Enter your average on the rest of the course.</p>
+<form id="am-grade"><div class="am-inputs"><label>Current grade (%) <input type="number" name="current" min="0" max="100" step="any" required placeholder="87"></label><label>Target grade (%) <input type="number" name="target" min="0" max="100" step="any" required placeholder="90"></label><label>Final weight (%) <input type="number" name="weight" min="0.01" max="100" step="any" required placeholder="25"></label></div><div class="am-actions"><button type="submit">Find my target</button></div></form><output id="am-grade-out" aria-live="polite"></output></article>
+<article class="am-card"><h3>Scientific calculator</h3><p>Use powers, roots, trig, logarithms, and constants.</p><form id="am-calc">
+<label for="am-expression">Expression</label><input id="am-expression" maxlength="160" required autocomplete="off" placeholder="sqrt(81) + 2^3">
+<div class="am-actions"><button type="submit">Calculate</button><label>Trig angles <select id="am-angle"><option value="radians">Radians</option><option value="degrees">Degrees</option></select></label></div>
+<div class="am-examples" aria-label="Sample calculations"><button data-expr="sqrt(81) + 2^3" type="button">Powers &amp; roots</button><button data-expr="sin(pi/2)" type="button">Trigonometry</button><button data-expr="log(1000) + ln(e)" type="button">Logarithms</button></div></form>
+<output id="am-calc-out" aria-live="polite"></output></article>
+<article class="am-card"><h3>Unit converter</h3><p>Convert length, area, volume, mass, time, speed, or temperature.</p>
+<form id="am-convert"><div class="am-inputs"><label>Measurement <select id="am-category"></select></label><label>Value <input id="am-value" type="number" step="any" required value="1"></label><label>From <select id="am-from"></select></label><label>To <select id="am-to"></select></label></div><div class="am-actions"><button type="submit">Convert</button><button type="button" id="am-swap">Swap units</button></div></form>
+<output id="am-convert-out" aria-live="polite"></output></article>
+<article class="am-card am-graph-card"><h3>Equation grapher</h3><p>Compare up to two functions in radians. Try <code>x^2</code>, <code>sin(x)</code>, or <code>1/x</code>.</p>
+<div class="am-graph-layout"><form id="am-graph"><label><span class="am-legend am-one" aria-hidden="true"></span> First function <input id="am-f1" maxlength="160" value="sin(x)" autocomplete="off" required></label><label><span class="am-legend am-two" aria-hidden="true"></span> Second function (optional) <input id="am-f2" maxlength="160" value="cos(x)" autocomplete="off"></label>
+<label>View from − to + <input type="number" id="am-range" min="1" max="100" step="1" value="10" required></label><div class="am-actions"><button type="submit">Plot functions</button><button type="button" id="am-zoom">Zoom in</button><button type="button" id="am-reset">Reset view</button></div>
+<a class="am-more" href="https://www.desmos.com/calculator" target="_blank" rel="noopener noreferrer">Open advanced graphs in Desmos (new tab)</a>
+<output id="am-graph-out" aria-live="polite"></output></form>
+<div class="am-chart"><canvas id="am-canvas" role="img" aria-label="Function plot. Equation values are available in the table below." width="600" height="350"></canvas><details><summary>View a table of sample points</summary><div id="am-points"></div></details></div></div></article>
+</div></section>

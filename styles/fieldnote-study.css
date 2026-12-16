@@ -1,0 +1,10 @@
+.fn-study .study-main{margin-top:24px;padding-bottom:76px}.fn-study [hidden]{display:none!important}.fn-study .sh-panel,.fn-study #study-drills,.fn-study .am-wrap{background:#222725;border-color:#ffffff24;box-shadow:inset 0 1px #ffffff12}.fn-study .sh-panel h2,.fn-study #study-drills h2,.fn-study .am-wrap h2{letter-spacing:-.055em}.fn-study .study-main>section:not(.fn-directory){margin-top:0}.fn-directory{max-width:960px;margin:0 auto}.fn-directory>p{margin:.3rem 0 1.3rem;color:var(--fn-muted)}.fn-tool-group{border:1px solid var(--fn-edge);border-radius:18px;background:var(--fn-panel);padding:15px 17px;margin-bottom:12px;box-shadow:inset 0 1px #ffffff10}.fn-tool-group h2{font:680 1.05rem system-ui;margin:0 0 10px}.fn-tool-group ul{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0;padding:0}.fn-tool-group a{display:block;text-decoration:none;padding:10px 9px;border-radius:10px;min-height:52px;color:var(--fn-ink);background:#ffffff06}.fn-tool-group a:hover{background:#ffffff13}.fn-tool-group strong,.fn-tool-group small{display:block;line-height:1.32}.fn-tool-group small{color:var(--fn-muted);margin-top:3px;font-size:.86rem}
+@media(max-width:620px){.fn-study .study-main{margin-top:16px}.fn-tool-group ul{grid-template-columns:repeat(2,minmax(0,1fr))}.fn-tool-group{padding:12px}}
+/* Give sections hierarchy without boxing every link. */
+.fn-study .fn-tool-group{background:none;border:0;border-top:1px solid #ffffff23;border-radius:0;padding:14px 0 16px;margin:0;box-shadow:none}
+.fn-study .fn-tool-group ul{gap:5px 13px}
+.fn-study .fn-tool-group a{background:none;padding:7px 6px;min-height:48px}
+.fn-study .fn-tool-group a:hover{background:#ffffff0b}
+
+.fn-recall-review{border-top:1px solid #ffffff20;margin-top:18px;padding-top:12px}.fn-recall-review h3{margin:0}.fn-recall-review p{margin:7px 0}#fn-review-answer{white-space:pre-wrap}
+#fn-tool-filter{background:#202723;border:1px solid #ffffff3a;border-radius:9px;color:var(--fn-ink);font:inherit;margin:3px 0 14px;max-width:100%;padding:8px 12px;width:25rem}
