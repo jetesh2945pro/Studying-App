@@ -96,3 +96,23 @@ body.fn-shell>main{flex:1}
 
 /* The workspace is one sheet. Inputs and open dialogs are still visibly interactive. */
 .fn-shell .fn-nav{background:none;border:0;backdrop-filter:none;border-radius:0;box-shadow:none;border-bottom:1px solid var(--fn-edge);padding-inline:0}
+.fn-shell .fn-top-search{display:flex;align-items:center;background:#ffffff0a;min-width:9rem;width:clamp(9rem,17vw,15rem);border:1px solid var(--fn-edge);border-radius:18px;padding:0 3px 0 9px;margin:0}
+.fn-shell .fn-top-search:focus-within{border-color:var(--fn-green)}
+.fn-shell .fn-top-search input{width:0;min-width:0;flex:1;color:var(--fn-ink);background:none;border:0;box-shadow:none;font:inherit;font-size:.875rem;margin:0;padding:7px 0}
+.fn-shell .fn-top-search input:focus-visible{outline:none}
+.fn-shell .fn-top-search input::placeholder{color:var(--fn-muted)}
+.fn-shell .fn-top-search button{display:grid;place-items:center;border:0;background:none;padding:0 6px;min-height:35px;cursor:pointer;color:var(--fn-green)}
+.fn-shell .fn-top-search svg{width:18px;height:18px}
+@media(max-width:900px){.fn-shell .fn-nav{flex-wrap:wrap}.fn-shell .fn-top-search{order:4;width:100%;margin-bottom:6px}.fn-shell .fn-navlinks{flex-wrap:wrap}}
+
+/* The sticky toolbar stays out of the way while reading. */
+.fn-shell .fn-top{background:#181c1ced;backdrop-filter:blur(18px);transition:transform .18s ease-out}
+.fn-shell[data-fn-nav-hidden] .fn-top:not(:focus-within){transform:translateY(calc(-100% - 2px))}
+.fn-shell .fn-top .fn-nav{min-width:0}
+@media(min-width:1350px){
+ .fn-shell .fn-frame,.fn-shell .fn-workspace,.fn-shell .study-main{width:min(1480px,100% - clamp(64px,7vw,128px))}
+ .fn-home .fn-workspace .work,.fn-home .fn-workspace .rail{min-width:0}
+ .fn-shell .fn-top-search{width:clamp(14rem,21vw,23rem)}
+}
+@media(max-height:720px){.fn-shell .fn-top{padding-top:5px}.fn-shell .fn-top .fn-nav{min-height:51px}}
+@media(prefers-reduced-motion:reduce){.fn-shell .fn-top{transition:none}}

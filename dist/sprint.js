@@ -18,7 +18,7 @@ function sprintFileCards(text){
 if(typeof module!=='undefined')module.exports={fileCards:sprintFileCards};
 if(typeof document!=='undefined')(()=>{
  const get=id=>document.getElementById('sprint-file'+(id?'-'+id:'')),file=get('');if(!file)return;
- const status=get('status'),stage=get('stage'),actions=get('actions');
+ const status=get('status'),stage=get('stage'),actions=get('actions'),drop=document.getElementById('sprint-drop'),label=get('label');
  let deck=[],position=0,kind='',shown=false,epoch=0,attempt='';
  const make=(tag,text)=>{const node=document.createElement(tag);if(text)node.textContent=text;return node};
  const btn=(label,fn)=>{const b=make('button',label);b.type='button';b.onclick=fn;return b};
@@ -42,12 +42,29 @@ if(typeof document!=='undefined')(()=>{
    return {text:chunks.join('\n'),truncated:d.numPages>pages||remaining<0};
   }finally{await task.destroy()}
  }
- file.addEventListener('change',async()=>{
-  reset();const f=file.files[0],stamp=++epoch;if(!f){say('');return;}say('Reading your file…');
+ async function loadStudyFile(f){
+  reset(); const stamp=++epoch;
+  if(!f){if(label)label.textContent='Drop a study file here';say('');return;}
+  if(label)label.textContent=f.name;
+  say('Reading your file…');
   try{const input=await readFile(f);if(stamp!==epoch)return;deck=sprintFileCards(input.text);actions.hidden=false;get('quiz').disabled=get('cards').disabled=!deck.length;say(deck.length?deck.length+' prompts ready from '+f.name+'.'+(input.truncated?' Used the beginning of this PDF (up to 30 pages).':''):'No usable sentences found. Try complete sentences or “term: definition” lines. Scanned PDFs are not supported.');}
-  catch(e){if(stamp!==epoch)return;file.value='';say(e instanceof RangeError?e.message:'Could not read this file. Try TXT, Markdown, or an unlocked PDF with selectable text.');}
- });
- get('clear').onclick=()=>{epoch++;reset();file.value='';say('File removed.');file.focus()};
+  catch(e){if(stamp!==epoch)return;file.value='';if(label)label.textContent='Drop a study file here';say(e instanceof RangeError?e.message:'Could not read this file. Try TXT, Markdown, or an unlocked PDF with selectable text.');}
+ }
+ file.addEventListener('change',()=>loadStudyFile(file.files[0]));
+ if(drop){
+  const hasFiles=e=>Array.from(e.dataTransfer?.types||[]).includes('Files');
+  drop.addEventListener('dragover',e=>{if(!hasFiles(e))return;e.preventDefault();e.dataTransfer.dropEffect='copy';drop.classList.add('is-dragging');});
+  drop.addEventListener('dragleave',e=>{if(!e.relatedTarget||!drop.contains(e.relatedTarget))drop.classList.remove('is-dragging');});
+  drop.addEventListener('drop',e=>{
+   drop.classList.remove('is-dragging');
+   if(!hasFiles(e))return;
+   e.preventDefault();
+   const incoming=e.dataTransfer.files;
+   if(incoming.length!==1){say('Drop one file at a time.');return;}
+   file.value='';loadStudyFile(incoming[0]);
+  });
+ }
+ get('clear').onclick=()=>{epoch++;reset();file.value='';if(label)label.textContent='Drop a study file here';say('File removed.');file.focus()};
  function render(){
   stage.replaceChildren();stage.hidden=false;
   const card=deck[position],title=make('h4',(kind==='quiz'?'Question ':'Flashcard ')+(position+1)+' of '+deck.length);

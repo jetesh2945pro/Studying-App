@@ -1,8 +1,13 @@
 <section id="study-sprint" class="sh-panel sprint" aria-labelledby="sprint-title">
 <h2 id="sprint-title">Study Sprint</h2>
 <div class="sprint-source">
-<p>Add TXT, Markdown, or a PDF with selectable text (up to 10 MB). Fieldnote makes questions and flashcards from your file in this tab. It doesn’t upload or save the file.</p>
-<label for="sprint-file">Study file</label> <input id="sprint-file" type="file" accept=".txt,.md,.markdown,.pdf,text/plain,text/markdown,application/pdf">
+<div id="sprint-drop" class="sprint-drop">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 15V4m-4 4 4-4 4 4M5 14v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></svg>
+  <label id="sprint-file-label" for="sprint-file">Drop a study file here</label>
+  <span id="sprint-file-hint">or click to choose · TXT, Markdown, or text PDF · up to 10 MB</span>
+  <input id="sprint-file" type="file" aria-label="Choose a study file" aria-describedby="sprint-file-hint sprint-file-private" accept=".txt,.md,.markdown,.pdf,text/plain,text/markdown,application/pdf">
+</div>
+<p class="fine" id="sprint-file-private">Your file stays in this tab. Nothing is uploaded or saved.</p>
 <p id="sprint-file-status" class="sh-status" role="status"></p>
 <div class="sh-actions" id="sprint-file-actions" hidden><button id="sprint-file-quiz" type="button">Ask me questions</button><button id="sprint-file-cards" type="button">Study flashcards</button><button id="sprint-file-clear" type="button">Remove file</button></div>
 <div id="sprint-file-stage" hidden></div>

@@ -31,3 +31,32 @@
 .fn-study #sprint-file-stage{margin-top:14px}
 .fn-study #sprint-file-stage form{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 .fn-study #sprint-file-stage form input{min-width:12rem;flex:1}
+
+.fn-study .sprint-source{border:0;margin:12px 0 22px;padding:0}
+.fn-study .sprint-drop{position:relative;display:grid;justify-items:center;align-content:center;gap:8px;min-height:clamp(11rem,27vw,15rem);width:min(100%,44rem);padding:28px 18px;text-align:center;border:1px dashed #95aa9a;border-radius:18px;background:radial-gradient(ellipse at top,#9bce9d13,transparent 75%),#ffffff04;transition:background-color .15s,border-color .15s}
+.fn-study .sprint-drop:hover,.fn-study .sprint-drop:focus-within,.fn-study .sprint-drop.is-dragging{border-color:var(--fn-green);background-color:#a8df9314}
+.fn-study .sprint-drop:focus-within{outline:2px solid var(--fn-green);outline-offset:4px}
+.fn-study .sprint-drop svg{color:var(--fn-green);width:28px;height:28px}
+.fn-study .sprint-drop label{font-size:1.12rem;font-weight:690;max-width:100%;overflow-wrap:anywhere}
+.fn-study .sprint-drop span{font-size:.9rem;color:var(--fn-muted)}
+.fn-study .sprint-drop input[type=file]{position:absolute;inset:0;width:100%;max-width:none;height:100%;opacity:0;margin:0;cursor:pointer}
+@media(prefers-reduced-motion:reduce){.fn-study .sprint-drop{transition:none}}
+
+/* Today reads like an edition, with headlines and rules instead of cards. */
+.fn-study .today-panel{--daily-paper:#f2ede3;--daily-line:#eee7da4a;max-width:76rem;margin-inline:auto;color:var(--daily-paper)}
+.fn-study .fn-daily-masthead{text-align:center;border-block:3px double var(--daily-line);padding:12px 0 14px;margin:0 0 12px}
+.fn-study .fn-daily-name{margin:0;font:660 .79rem/1.5 system-ui;letter-spacing:.15em;text-transform:uppercase;color:#d3e5c6}
+.fn-study .fn-daily-masthead #today-title{font:800 clamp(3.6rem,10vw,7rem)/.92 Georgia,'Times New Roman',serif;letter-spacing:-.075em;margin:3px 0 9px;color:var(--daily-paper)}
+.fn-study .fn-daily-masthead #today-date{margin:0;color:#d4cfc4;font:600 .88rem/1.4 system-ui;letter-spacing:.055em}
+.fn-study .today-panel .today-next{padding:15px 0 19px;border-bottom:1px solid var(--daily-line)}
+.fn-study .today-panel .today-next h3{font:750 clamp(1.6rem,4vw,2.65rem)/1.05 Georgia,'Times New Roman',serif}
+.fn-study .today-panel .today-next span{font:650 .76rem/1.4 system-ui;letter-spacing:.12em;color:#d3e5c6}
+.fn-study .today-panel .today-grid{margin-top:0}
+.fn-study .today-panel .today-grid h3,.fn-study .today-panel .fn-recall-review h3,.fn-study .today-panel .today-checkin h3{font:700 1.35rem/1.18 Georgia,'Times New Roman',serif}
+.fn-study .today-panel .today-grid>section{padding-block:14px}
+@media(min-width:760px){
+ .fn-study .today-panel .today-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .fn-study .today-panel .today-grid>section{border-top:0;padding-inline:17px}
+ .fn-study .today-panel .today-grid>section:first-child{padding-inline-start:0}
+ .fn-study .today-panel .today-grid>section+section{border-inline-start:1px solid var(--daily-line)}
+}

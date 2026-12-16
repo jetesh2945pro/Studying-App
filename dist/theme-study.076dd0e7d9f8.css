@@ -290,3 +290,13 @@
 .fn-study #sprint-file-stage{margin-top:14px}
 .fn-study #sprint-file-stage form{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 .fn-study #sprint-file-stage form input{min-width:12rem;flex:1}
+
+.fn-study .sprint-source{border:0;margin:12px 0 22px;padding:0}
+.fn-study .sprint-drop{position:relative;display:grid;justify-items:center;align-content:center;gap:8px;min-height:clamp(11rem,27vw,15rem);width:min(100%,44rem);padding:28px 18px;text-align:center;border:1px dashed #95aa9a;border-radius:18px;background:radial-gradient(ellipse at top,#9bce9d13,transparent 75%),#ffffff04;transition:background-color .15s,border-color .15s}
+.fn-study .sprint-drop:hover,.fn-study .sprint-drop:focus-within,.fn-study .sprint-drop.is-dragging{border-color:var(--fn-green);background-color:#a8df9314}
+.fn-study .sprint-drop:focus-within{outline:2px solid var(--fn-green);outline-offset:4px}
+.fn-study .sprint-drop svg{color:var(--fn-green);width:28px;height:28px}
+.fn-study .sprint-drop label{font-size:1.12rem;font-weight:690;max-width:100%;overflow-wrap:anywhere}
+.fn-study .sprint-drop span{font-size:.9rem;color:var(--fn-muted)}
+.fn-study .sprint-drop input[type=file]{position:absolute;inset:0;width:100%;max-width:none;height:100%;opacity:0;margin:0;cursor:pointer}
+@media(prefers-reduced-motion:reduce){.fn-study .sprint-drop{transition:none}}

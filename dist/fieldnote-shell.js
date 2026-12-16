@@ -2,6 +2,24 @@
 (() => {
 const $=id=>document.getElementById(id), main=document.querySelector('main'), body=document.body;
 if(!main)return;
+const header=document.querySelector('.fn-top');
+if(header){
+ let last=Math.max(0,window.scrollY), travel=0, frame=0;
+ function revealHeader(){body.removeAttribute('data-fn-nav-hidden');travel=0;}
+ function syncHeader(){
+  frame=0;
+  const y=Math.max(0,window.scrollY), delta=y-last;last=y;
+  if(y<24||header.querySelector(':focus-visible')){revealHeader();return;}
+  if(!delta)return;
+  if(Math.sign(travel)!==Math.sign(delta))travel=0;
+  travel+=delta;
+  if(travel>16&&y>header.offsetHeight){body.setAttribute('data-fn-nav-hidden','');travel=0;}
+  else if(travel< -12)revealHeader();
+ }
+ header.addEventListener('focusin',revealHeader);
+ window.addEventListener('scroll',()=>{if(!frame)frame=requestAnimationFrame(syncHeader);},{passive:true});
+ window.addEventListener('pageshow',()=>{last=Math.max(0,window.scrollY);revealHeader();});
+}
 const shortcuts=$('fn-shortcuts'), keys=$('fn-shortcuts-open');
 const mac=/Mac|iPad|iPhone/.test(navigator.platform||'');
 document.querySelectorAll('[data-fn-alt]').forEach(n=>n.textContent=mac?'Option':'Alt');
