@@ -39,7 +39,7 @@ if(body.classList.contains('fn-home')){
  window.fnWorkspace=name=>{if(!names[name])return;record({research:'lab',notes:'notebook',tasks:'outlineTasks'}[name]);body.dataset.fnView='workspace';$('fn-work-title').textContent=names[name];mark(name==='notes'||name==='tasks'?'notebook':name==='research'?'lab':name==='focus'?'focus':'')};
  function homeRoute(){
   const key=routeKey(), modes={lab:'research',notebook:'notes',outlineTasks:'tasks',focus:'focus',spotify:'spotify','saved-tool':'saved','planner-tool':'plan'};
-  if(key==='check'||key==='privacy'){body.dataset.fnView=key;mark('');jump($(key));return}
+  if(key==='check'||key==='privacy'||key==='backup-tools'){body.dataset.fnView=key==='backup-tools'?'privacy':key;mark('');jump($(key));return}
   if(modes[key]){
    if(typeof show==='function'){show(modes[key]);if(['research','plan','saved'].includes(modes[key])&&typeof setMode==='function')setMode(modes[key]);}
    else window.fnWorkspace(modes[key]);

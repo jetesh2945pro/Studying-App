@@ -1,6 +1,11 @@
 [
   [
     "theme-core.08ca60731d5c.css",
+    "theme-home.a4fa92457040.css",
+    "theme-study.288b34f84294.css"
+  ],
+  [
+    "theme-core.08ca60731d5c.css",
     "theme-home.5bf563bdff27.css",
     "theme-study.288b34f84294.css"
   ],
@@ -8,10 +13,5 @@
     "theme-core.185db8501907.css",
     "theme-home.73e71e2c8825.css",
     "theme-study.2c24ad3f452b.css"
-  ],
-  [
-    "theme-core.185db8501907.css",
-    "theme-home.ce73e9779dc4.css",
-    "theme-study.bc392fe97c50.css"
   ]
 ]

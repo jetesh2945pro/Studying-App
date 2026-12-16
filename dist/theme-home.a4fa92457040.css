@@ -268,6 +268,8 @@
 .coach-chat .coach-resize:hover,.coach-chat .coach-resize:focus-visible{color:#d8fac3;background:#ffffff14}
 .coach-chat .coach-resize svg{width:15px;height:15px;stroke:currentColor;stroke-width:1.2;stroke-linecap:round;fill:none}
 @media(max-width:640px),(max-height:430px){.coach-chat .coach-resize,.coach-chat #coachResetWindow{display:none}.coach-chat .coach-chat-head{cursor:auto;touch-action:auto}}
+.coach-chat .coach-resize{bottom:auto;right:auto;top:1px;left:1px}
+.coach-chat .coach-resize svg{transform:rotate(180deg)}
 
 /* fieldnote-home */
 .fn-home[data-fn-view=start] #lab,.fn-home:not([data-fn-view=start]) .fn-landing,.fn-home:not([data-fn-view=workspace]) #lab,.fn-home:not([data-fn-view=check]) #check,.fn-home:not([data-fn-view=privacy]) #privacy,.fn-hidden-legacy{display:none!important}
@@ -296,3 +298,5 @@
 
 /* A due review needs a cue, not a new card. */
 .fn-home #fn-today-shortcut[data-due] small{color:#c9f5a9}
+.fn-workline:not(:has(a:not([hidden]))){display:none}
+.fn-backup{margin-top:24px;padding-top:14px;border-top:1px solid #ffffff23;scroll-margin-top:14px;grid-column:1/-1}.fn-backup h3{margin:0 0 7px;font-size:1.35rem}.fn-backup p{max-width:70ch}.fn-backup label,.fn-backup textarea{display:block}.fn-backup textarea{width:min(100%,42rem);margin-bottom:7px}.fn-backup button{cursor:pointer}.fn-backup #backup-summary:empty{display:none}
