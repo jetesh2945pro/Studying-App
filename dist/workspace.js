@@ -1,8 +1,9 @@
 'use strict';
 const el=id=>document.getElementById(id),body=el('noteBody'),title=el('noteTitle'),input=el('checkBody'),output=el('fixedText');
-function show(name){window.fnWorkspace?.(name);const extra=['notes','check','focus','spotify','tasks'].includes(name);el('baseWork').hidden=extra;el('extraWork').hidden=!extra;document.querySelectorAll('[data-pane]').forEach(n=>n.hidden=n.dataset.pane!==(name==='tasks'?'notes':name));document.querySelectorAll('[data-extra]').forEach(n=>n.setAttribute('aria-pressed',String(n.dataset.extra===name)));if(extra){document.querySelectorAll('[data-mode]').forEach(n=>n.setAttribute('aria-pressed','false'));document.dispatchEvent(new Event('aster-research-hidden'))}}
+function show(name){const planner=name==='plan';document.body.dataset.fnTaskView=String(name==='tasks'||planner);window.fnWorkspace?.(name==='goal-plan'?'plan':name);if(planner)name='tasks';const extra=['notes','check','focus','tasks'].includes(name);el('baseWork').hidden=extra;el('extraWork').hidden=!extra;document.querySelectorAll('[data-pane]').forEach(n=>n.hidden=n.dataset.pane!==(name==='tasks'?'notes':name));document.querySelectorAll('[data-extra]').forEach(n=>n.setAttribute('aria-pressed',String(n.dataset.extra===name)));if(extra){document.querySelectorAll('[data-mode]').forEach(n=>n.setAttribute('aria-pressed','false'));document.dispatchEvent(new Event('aster-research-hidden'))}}
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>show(b.dataset.mode));
 document.querySelectorAll('[data-extra]').forEach(b=>b.onclick=()=>{if(b.dataset.extra==='tasks'&&typeof taskJump==='function'){taskJump();return}show(b.dataset.extra)});
+el('fn-goal-planner').onclick=()=>{show('goal-plan');setMode('plan');el('query').focus()};
 el('openCheck').onclick=()=>show('check');
 const note=read('aster-note',{title:'',body:''});title.value=note.title;body.value=note.body;
 function stats(){const n=(body.value.trim().match(/\S+/g)||[]).length;el('words').textContent=n+' '+(n===1?'word':'words')}
@@ -22,6 +23,7 @@ function renderClock(){
  const seconds=timer.end?Math.max(0,Math.ceil((timer.end-Date.now())/1000)):timer.remaining;
  if(timer.end&&!seconds){timer.end=0;timer.remaining=0;timer.paused=false;save('aster-timer',timer);setClockText(el('timerStatus'),'Session complete.');}
  setClockText(el('clock'),String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0'));
+ const face=el('clock').parentElement, arc=Math.max(0,Math.min(1,seconds/(timer.min*60)))*360;const turn=arc+'deg';if(face.style.getPropertyValue('--clock-arc')!==turn)face.style.setProperty('--clock-arc',turn);
  el('fn-focus-end').hidden=seconds!==0;
  const focusLaunch=el('fn-focus-launch'), focusLabel=timer.end?'Open active focus session':seconds>0&&(timer.paused||seconds<timer.min*60)?'Open paused focus session':'Focus for 15 minutes';focusLaunch.setAttribute('aria-label',focusLabel);focusLaunch.title=focusLabel;
  setClockText(el('start'),timer.end?'Pause':seconds===0?'Start again':(timer.paused||seconds<timer.min*60)?'Resume':'Start');
@@ -34,13 +36,11 @@ document.querySelectorAll('[data-min]').forEach(b=>b.onclick=()=>newTimer(Number
 el('resetTimer').onclick=()=>newTimer(timer.min);
 el('start').onclick=()=>{if(timer.end){timer.remaining=Math.max(0,Math.ceil((timer.end-Date.now())/1000));timer.end=0;timer.paused=true;el('timerStatus').textContent='Paused.'}else{timer.remaining=timer.remaining||timer.min*60;timer.end=Date.now()+timer.remaining*1000;timer.paused=false;el('timerStatus').textContent='Focus session running.'}save('aster-timer',timer);renderClock()};
 document.addEventListener('visibilitychange',renderClock);renderClock();
-el('spotifyForm').onsubmit=e=>{e.preventDefault();let u;try{u=new URL(el('spotifyUrl').value)}catch{}const m=u&&u.origin==='https://open.spotify.com'&&!u.username&&!u.password&&u.pathname.match(/^\/(?:intl-[a-z]{2}(?:-[a-z]{2})?\/)?(?:embed\/)?(track|album|playlist|episode|show)\/([A-Za-z0-9]{22})\/?$/i);if(!m){el('spotStatus').textContent='Use a full open.spotify.com link for a track, playlist, album, or podcast.';return}const key=m[1].toLowerCase()+'/'+m[2],frame=document.createElement('iframe'),link=document.createElement('a');frame.src='https://open.spotify.com/embed/'+key;frame.height=m[1]==='track'?152:352;frame.title='Spotify embedded player';frame.allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';frame.referrerPolicy='strict-origin-when-cross-origin';link.href='https://open.spotify.com/'+key;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Open this item in Spotify';el('embed').replaceChildren(frame,link);el('spotStatus').textContent='Player added. If Spotify limits playback here, open the item directly.'};
 
 
 function openWorkspaceHash(){
- if(location.hash==='#spotify'){show('spotify');el('spotify').scrollIntoView({block:'start'})}
  if(location.hash==='#outlineTasks'){show('tasks');el('outlineTasks').scrollIntoView({block:'start'})}
  if(location.hash==='#notebook'){show('notes');el('noteTitle').closest('.notebook-paper').scrollIntoView({block:'start'})}
 }
 window.addEventListener('hashchange',openWorkspaceHash);
-if(['#spotify','#notebook','#outlineTasks'].includes(location.hash))requestAnimationFrame(openWorkspaceHash);
+if(['#notebook','#outlineTasks'].includes(location.hash))requestAnimationFrame(openWorkspaceHash);

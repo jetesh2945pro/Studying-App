@@ -65,7 +65,9 @@ function paintSearch(){
  if(!filterSearch(current).length)el('results').innerHTML=searchPending?'<p>Looking for more sources…</p>':'<p>No results in this view. Try another topic or use Wider web search.</p>';
 }
 async function federatedSearch(q){
- q=q.trim().slice(0,160);if(!q)return;
+ q=q.trim().replace(/\s+/g,' ').slice(0,160);if(!q)return;
+ const cacheKey=q.toLocaleLowerCase();
+ if(searchPending&&activeSearch&&!activeSearch.signal.aborted&&queryLabel.toLocaleLowerCase()===cacheKey&&mode==='research'&&!el('baseWork').hidden)return;
  const id=++activeRequest;
  activeSearch?.abort();const ctr=new AbortController();activeSearch=ctr;
  const timeout=setTimeout(()=>ctr.abort(),11500);
@@ -74,9 +76,9 @@ async function federatedSearch(q){
  el('query').value=q;linkFor(q);
  const shown=()=>id===activeRequest&&mode==='research'&&!el('baseWork').hidden;
  try{
-  const cached=cacheSearch.get(q);
+  const cached=cacheSearch.get(cacheKey);
   if(cached&&Date.now()-cached.at<5*60*1000){current=[...cached.rows];queryCache=[...current];paintSearch();announce(current.length+' results');return}
-  if(cached)cacheSearch.delete(q);
+  if(cached)cacheSearch.delete(cacheKey);
   const [w,p,b]=queryUrls(q);
   searchPending=3;paintSearch();
   async function collect(url, name, normalize){
@@ -88,12 +90,12 @@ async function federatedSearch(q){
    current=sortSources([...current,...batch],q);queryCache=[...current];
    paintSearch();
    if(!searchPending){
-    if(!sourceErrors.length&&current.length){cacheSearch.set(q,{at:Date.now(),rows:[...current]});if(cacheSearch.size>14)cacheSearch.delete(cacheSearch.keys().next().value)}
+    if(!sourceErrors.length&&current.length){cacheSearch.set(cacheKey,{at:Date.now(),rows:[...current]});if(cacheSearch.size>14)cacheSearch.delete(cacheSearch.keys().next().value)}
     announce(current.length+' results');
    }
   }
   await Promise.all([collect(w,'Wikipedia',normalizeWiki),collect(p,'Crossref',normalizePapers),collect(b,'Open Library',normalizeBooks)]);
- }finally{clearTimeout(timeout);if(id===activeRequest)searchPending=0}
+ }finally{clearTimeout(timeout);if(id===activeRequest){searchPending=0;activeSearch=null}}
 }
 let activeSearch=null;
 document.addEventListener('aster-research-hidden',()=>{activeSearch?.abort();searchPending=0});
@@ -131,14 +133,6 @@ el('toGoogle').addEventListener('click',e=>{
  el('calStatus').textContent='Review the event in Google Calendar and select Save.';
 });
 updateGoogle();
-el('spotifyForm').addEventListener('submit',()=>{
- const frame=el('embed').querySelector('iframe');if(!frame)return;
- const match=frame.getAttribute('src').match(/^https:\/\/open\.spotify\.com\/embed\/(album|track|playlist|episode|show)\/([a-zA-Z0-9]{22})$/);
- if(!match)return;
- const link=el('embed').querySelector('a');if(link){link.className='mini';link.textContent='Open Spotify app or web player'}
- el('embed').querySelector('[data-native-spotify]')?.remove();
- const direct=document.createElement('a');direct.className='mini spotifyNative';direct.dataset.nativeSpotify='true';direct.href='spotify:'+match[1]+':'+match[2];direct.textContent='Open installed Spotify app';el('embed').append(direct);
-});
 const taskKey='aster-tasks-v1';
 let tasks=read(taskKey,[]), taskFilter='open';
 function taskWrite(msg){const ok=save(taskKey,tasks);el('taskStatus').textContent=ok?msg:'Changes could not be saved in this browser.';renderTasks()}
@@ -162,13 +156,25 @@ el('selectedTask').onclick=()=>{
  const clip=body.value.slice(body.selectionStart,body.selectionEnd).trim().replace(/\s+/g,' ');
  if(!clip){vStatus.textContent='Highlight the part of your note you want to turn into a task.';return}
  if(seal&&!window.confirm('Copy this selection to To-do? To-do items are stored separately and aren’t protected by the notebook passphrase.'))return;
- taskJump();el('taskTitle').value=clip.slice(0,140);el('taskStatus').textContent='Review the task title and select Add task.';
+ taskJump();el('taskTitle').value=clip.slice(0,140);el('taskStatus').textContent='Review the task title, then press Enter to add it.';
 };
 el('taskForm').onsubmit=e=>{
  e.preventDefault();const value=el('taskTitle').value.trim();if(!value)return;
  if(tasks.length>=200){el('taskStatus').textContent='Remove an old task before adding another.';return;}
  tasks.push({id:crypto.randomUUID(),title:value,due:el('taskDue').value,done:false});taskFilter='open';e.target.reset();taskWrite('Task added.');el('taskTitle').focus();
 };
+el('taskTitle').addEventListener('paste',e=>{
+ const value=e.clipboardData?.getData('text/plain')||'';
+ if(!value.includes('\n'))return;
+ const lines=value.split(/\r?\n/).map(line=>line.trim().replace(/^(?:[-*•]|\d+[.)])\s+/,'').replace(/^\[[ xX]\]\s*/, '').trim()).filter(Boolean);
+ if(lines.length<2)return;
+ e.preventDefault();
+ const accepted=lines.slice(0,Math.max(0,200-tasks.length)), due=el('taskDue').value;
+ if(!accepted.length){el('taskStatus').textContent='Remove an old reminder before adding more.';return}
+ for(const title of accepted)tasks.push({id:crypto.randomUUID(),title:title.slice(0,140),due,done:false});
+ taskFilter='open';el('taskForm').reset();
+ taskWrite(accepted.length+' reminders added.'+(accepted.length<lines.length?' The list reached its 200-item limit.':''));
+});
 document.querySelectorAll('[data-task-filter]').forEach(b=>b.onclick=()=>{taskFilter=b.dataset.taskFilter;renderTasks()});
 el('taskList').onchange=e=>{
  const id=e.target.dataset.taskToggle;if(!id)return;

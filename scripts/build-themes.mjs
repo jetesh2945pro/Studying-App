@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 const dist=new URL('../dist/',import.meta.url), css=new URL('../styles/',import.meta.url), load=(root,name)=>readFileSync(new URL(name,root),'utf8');
 const scopes={
  core:['style','aster','observatory','fieldnote-glass'],
- home:['outline','spotify','paper-notebook','overview','doc-coach','fieldnote-home'],
+ home:['outline','paper-notebook','doc-coach','fieldnote-home'],
  study:['study','drills','math','grade-lab','notes-plus','methods','exam-prep','today','integrations','grade-easy','memory','doc-coach','fieldnote-study']
 };
 const bundles={};

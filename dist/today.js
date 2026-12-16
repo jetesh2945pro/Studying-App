@@ -13,7 +13,7 @@ const todayCore=(()=>{
   const start=new Date(now);start.setDate(start.getDate()-6);
   const currentLog=arr(log).filter(x=>x.date>=date(start)&&x.date<=day);
   const minutes=currentLog.reduce((sum,l)=>sum+l.minutes,0);
-  let next={title:'Try a quick Study Sprint',detail:'Three questions with feedback make a good warm-up.',link:'#study-sprint',label:'Open Study Sprint'};
+  let next={title:'Try a quick Study Sprint',detail:'Use your notes to make practice questions or flashcards.',link:'#study-sprint',label:'Open Study Sprint'};
   if(review.mistakes||review.sprint||review.cards){
    const path=review.mistakes?['mistake log','#ep-log']:review.sprint?['Study Sprint','#study-sprint']:['flashcards','#study-drills'];
    next={title:'Review what’s due',detail:'Start with your '+path[0]+'.',link:path[1],label:'Open due reviews'};
@@ -55,13 +55,13 @@ if(typeof document!=='undefined')(()=>{
  if(!Array.isArray(scratch))scratch=[];
  function refresh(){
   const plan=read('aster-exam-prep-v1:plan',null), now=new Date();
-  const m=base.model({plan,tasks:read('aster-tasks-v1',[]),events:read('aster-coach-schedule-v1',[]),sprints:read('aster-sprint-v1',{}),flash:read('aster-srs-v1',{}),mistakes:read('aster-exam-prep-v1:mistakes',[]),log:scratch},now);
+  const m=base.model({plan,tasks:read('aster-tasks-v1',[]),events:read('aster-coach-schedule-v1',[]),flash:read('aster-srs-v1',{}),mistakes:read('aster-exam-prep-v1:mistakes',[]),log:scratch},now);
   text('today-date',now.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}));
   text('today-next-title',m.next.title);text('today-next-detail',m.next.detail);text('today-next-link',m.next.label);$('today-next-link').href=m.next.link;
   const bar=$('today-plan-progress'), rows=Array.isArray(plan?.rows)?plan.rows:[];
   bar.hidden=!rows.length;if(rows.length){bar.max=rows.length;bar.value=rows.filter(r=>r.done).length;}
   text('today-plan-text',rows.length?(bar.value+' of '+rows.length+' sessions done.'+(m.nextPlan?' Next: '+m.nextPlan.topic+' on '+base.dateFmt(m.nextPlan.date)+'.':' Plan complete.')):'Build a countdown plan to see your next session here.');
-  text('today-reviews-text',Object.values(m.review).some(Boolean)?m.review.cards+' scheduled flashcards · '+m.review.sprint+' Sprint questions · '+m.review.mistakes+' mistakes due':'No scheduled reviews due. New cards still appear in their decks.');
+  text('today-reviews-text',Object.values(m.review).some(Boolean)?m.review.cards+' scheduled flashcards · '+m.review.mistakes+' mistakes due':'No scheduled reviews due. New cards still appear in their decks.');
   const events=$('today-events');events.replaceChildren();
   for(const t of m.items)events.append(writeEl('li',t.title+' · due'));
   for(const e of m.ahead.slice(0,Math.max(0,5-m.items.length))){

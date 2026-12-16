@@ -24,3 +24,10 @@
 .fn-study .sprint-evidence,.fn-study .sprint-explain{background:none;border-radius:0;box-shadow:none;padding-inline:0}
 .fn-study .sprint-evidence h3{font-size:1.08rem}
 .fn-study .sprint-evidence li+li{margin-top:6px}
+.fn-study .sprint-source{margin:16px 0 22px;padding-block:12px;border-block:1px solid var(--fn-edge)}
+.fn-study .sprint-source h3,.fn-study .sprint-built-in{margin-top:0}
+.fn-study .sprint-source p{max-width:64ch}
+.fn-study .sprint-source input[type=file]{display:inline-block;width:auto;max-width:100%;margin:5px 0}
+.fn-study #sprint-file-stage{margin-top:14px}
+.fn-study #sprint-file-stage form{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.fn-study #sprint-file-stage form input{min-width:12rem;flex:1}

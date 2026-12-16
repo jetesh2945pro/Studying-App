@@ -20,7 +20,7 @@ Open http://127.0.0.1:8000. Notes, timers, and study progress belong to the brow
 - `dist/` contains the browser JavaScript and the published static assets.
 - Run `bash scripts/check-student.sh` with Node.js and Python 3 installed to regenerate the site and run the tests.
 
-Publish the contents of `dist/` to a static host. The optional browser model needs a compatible desktop browser and an explicit model download. Research and Spotify use optional network services. Included Check downloads are binaries; this repository contains Fieldnote web source, not the source of the native Check apps.
+Publish the contents of `dist/` to a static host. The optional browser model needs a compatible desktop browser and an explicit model download. Research uses public source indexes. Included Check downloads are binaries; this repository contains Fieldnote web source, not the source of the native Check apps.
 
 The source export does not include saved browser data, credentials, or the original hosting account configuration.
 

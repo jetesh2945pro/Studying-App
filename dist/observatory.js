@@ -9,10 +9,9 @@
   ['saved','Saved','Revisit sources, plans, and briefs'],
   ['notes','Notebook','Write or open your browser-local note'],
   ['tasks','To-do','Add a task or pick up an open one'],
-  ['plan','Planner','Break a goal into a checklist'],
+  ['plan','Planner','Make a checklist and set reminders'],
   ['focus','Focus','Start a timer or schedule a block'],
   ['check','Check','Correct common typos without rewriting'],
-  ['spotify','Spotify','Load a link in the player']
  ];
  let cursor=0, matches=commands;
  function renderCommands(){
@@ -35,7 +34,7 @@
   target?.click();
   if(key==='tasks')return;
   byId('lab').scrollIntoView();
-  (key==='research'||key==='plan'?byId('query'):target)?.focus({preventScroll:true});
+  (key==='research'?byId('query'):key==='plan'?byId('taskTitle'):target)?.focus({preventScroll:true});
  }
  function reveal(){if(dialog.open)return;input.value='';cursor=0;renderCommands();dialog.showModal();input.focus()}
  opener.onclick=reveal;byId('commandClose').onclick=()=>dialog.close();

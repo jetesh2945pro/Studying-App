@@ -1,111 +1,70 @@
 'use strict';
-const sprintCore=(()=>{
- const decks={
-  psych:[
-   {id:'psy1',q:'You buckle up and the annoying alarm stops. You buckle up faster next time. Which learning principle fits?',a:'Negative reinforcement',d:['Positive punishment','Classical conditioning'],why:'The alarm is removed, and buckling happens more often. Removal is negative; more of a behavior is reinforcement.'},
-   {id:'psy2',q:'A survey finds students who sleep more tend to score higher. What can it establish by itself?',a:'An association, not causation',d:['Sleep caused all of the score difference','The study eliminated confounding variables'],why:'A survey measures a relationship. Stress, study habits, or another factor could influence both sleep and scores.'},
-   {id:'psy3',q:'An old password keeps coming to mind when you try to remember a new one. What is this called?',a:'Proactive interference',d:['Retroactive interference','Sensory adaptation'],why:'Old information interferes with new information. Retroactive interference goes in the opposite direction.'}
-  ],
-  algebra:[
-   {id:'alg1',q:'A pass costs $7 upfront plus $4 per visit. What is the slope of total cost against number of visits?',a:'4 dollars per visit',d:['7 dollars','11 dollars per visit'],why:'Slope is change in cost per extra visit. $7 is the starting value, not the rate.'},
-   {id:'alg2',q:'For y = (x − 2)(x + 5), which x-values make y equal zero?',a:'2 and −5',d:['−2 and 5','2 and 5'],why:'A product is zero when either factor is zero. Solve x − 2 = 0 and x + 5 = 0 separately.'},
-   {id:'alg3',q:'One equation is y = 2x + 1, and another is y = x + 4. What can you set equal to start finding their intersection?',a:'2x + 1 = x + 4',d:['2x = x','1 = 4'],why:'At the intersection both equations have the same x and y, so the full expressions for y must be equal.'}
-  ],
-  biology:[
-   {id:'bio1',q:'A cell is placed in a solution with more dissolved salt than the cell. If the membrane allows water but not salt through, which direction does water move overall?',a:'Out of the cell',d:['Into the cell','No net movement'],why:'In osmosis, water moves overall toward the side with higher solute concentration in this setup.'},
-   {id:'bio2',q:'A plant cell needs to move a substance from a lower concentration to a higher one. What type of transport is required?',a:'Active transport',d:['Simple diffusion','Osmosis'],why:'Movement against a concentration gradient uses energy. Diffusion moves down a gradient.'},
-   {id:'bio3',q:'What process directly produces a new RNA strand using DNA as a template?',a:'Transcription',d:['Translation','DNA replication'],why:'Transcription copies DNA information into RNA. Translation uses RNA to build a protein.'}
-  ]
- };
- function shuffled(values,random=Math.random){
-  const a=[...values];for(let i=a.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a;
+function sprintFileCards(text){
+ const generic = new Set('because therefore without through between however including different information another example before during important something according understand following'.split(' '));
+ const lines=String(text).slice(0,150000).split(/\n+|(?<=[.!?])\s+/).map(s=>s.replace(/^\s*(?:[-*•#]+|\d+[.)])\s*/,'').replace(/\s+/g,' ').trim());
+ const cards=[],seen=new Set();
+ for(const line of lines){
+  const d=/^([^:–—]{3,65})(?::|\s+[–—])\s+(.{8,300})$/.exec(line);
+  if(!d&&(line.length<30||line.length>320))continue;
+  const w=d?null:[...line.matchAll(/\p{L}[\p{L}\p{M}'’-]{4,}/gu)].filter(m=>!generic.has(m[0].toLowerCase())&&line.toLowerCase().split(m[0].toLowerCase()).length===2).sort((a,b)=>b[0].length-a[0].length)[0];
+  if(!d&&!w)continue;
+  const q=d?'What does “'+d[1].trim()+'” mean in your notes?':line.slice(0,w.index)+'_____'+line.slice(w.index+w[0].length);
+  const id=q.toLowerCase();if(seen.has(id))continue;
+  seen.add(id);cards.push({q,a:d?d[2]:w[0],source:line});
+  if(cards.length===16)break;
  }
- function nextReview(correct,now){
-  const d=new Date(now);d.setDate(d.getDate()+(correct?3:1));return +d;
- }
- function due(deck,progress,now){return deck.filter(q=>Number.isFinite(progress[q.id]?.at)&&progress[q.id].at<=now)}
- return {decks,shuffled,nextReview,due};
-})();
-if(typeof module!=='undefined')module.exports=sprintCore;
+ return cards;
+}
+if(typeof module!=='undefined')module.exports={fileCards:sprintFileCards};
 if(typeof document!=='undefined')(()=>{
- const $=id=>document.getElementById('sprint-'+id), stage=$('stage');if(!stage)return;
- const {decks,shuffled,nextReview,due}=sprintCore,key='aster-sprint-v1';
- let record={};try{record=JSON.parse(localStorage.getItem(key))||{}}catch{}
- const subjects=$('subject');
- const chosenDeck=()=>decks[subjects.querySelector('input:checked')?.value]||decks.psych;
- let round=null;
- const say=text=>{$('status').textContent=text};
- const make=(tag,text,css)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(css)e.className=css;return e};
- const action=(text,fn)=>{const e=make('button',text);e.type='button';e.onclick=fn;return e};
- let sprintTimer=null;
- function clock(){
-  if(sprintTimer!==null){clearTimeout(sprintTimer);sprintTimer=null;}
-  const deck=chosenDeck();if(!deck)return;
-  const now=Date.now(), pending=due(deck,record,now);
-  const caption='Review due cards ('+pending.length+')';
-  if($('due').textContent!==caption)$('due').textContent=caption;
-  $('due').disabled=!pending.length;
-  const next=deck.reduce((time,q)=>{const at=Number(record[q.id]?.at);return at>now&&at<time?at:time},Infinity);
-  if(!document.hidden&&Number.isFinite(next))sprintTimer=setTimeout(overview,Math.min(2147483000,next-now+100));
- }
- function overview(){
-  const deck=chosenDeck(), stamped=deck.map(q=>record[q.id]?.at).filter(Number.isFinite);
-  const ready=due(deck,record,Date.now()).length;
-  say(ready?ready+' '+(ready===1?'card ready':'cards ready')+' to review.':stamped.length?'Next review: '+new Date(Math.min(...stamped)).toLocaleString()+'.':'No sign-in. Your review schedule stays in this browser.');
-  clock();
- }
- function reset(){round=null;stage.hidden=true;stage.replaceChildren();overview()}
- function start(onlyDue){
-  const deck=chosenDeck(), cards=shuffled(onlyDue?due(deck,record,Date.now()):deck);
-  if(!cards.length){overview();return}
-  round={cards,i:0,correct:0,phase:'recall',unsaved:false,picked:null,certainty:'',certainWrong:0,certainCount:0};
-  stage.hidden=false;show(true);
- }
- function show(focus=false){
-  const r=round;stage.replaceChildren();if(!r)return;
-  const top=make('h3',r.i===r.cards.length?'Sprint finished':'Question '+(r.i+1)+' of '+r.cards.length);top.tabIndex=-1;
-  stage.append(top);
-  if(r.i===r.cards.length){
-   stage.append(make('p',r.correct+' of '+r.cards.length+' answered correctly. '+(r.unsaved?'Reviews are scheduled for this visit only.':'Reviews were scheduled in this browser.')));
-   if(r.certainCount)stage.append(make('p',r.certainWrong?'You felt sure but missed '+r.certainWrong+' of '+r.certainCount+' marked answers. Start the next review there.':'You got all '+r.certainCount+' answers you marked as sure.'));
-   stage.append(make('p','Teach it back: in one sentence, name the clue that separates two ideas you mixed up.'),action('Finish',()=>{reset();$('start').focus()}));
-   overview();if(focus)top.focus({preventScroll:true});return;
-  }
-  const q=r.cards[r.i], bar=make('progress');bar.max=r.cards.length;bar.value=r.i;bar.setAttribute('aria-label','Sprint progress');
-  const prompt=make('p',q.q,'sprint-question');stage.append(bar,prompt);
-  if(r.phase==='recall'){
-   const conf=make('fieldset',null,'sprint-confidence');conf.append(make('legend','Before you check: how sure are you? (optional)'));
-   for(const [value,label] of [['sure','Pretty sure'],['unsure','Not sure yet']]){
-    const l=make('label'), radio=make('input');radio.type='radio';radio.name='sprint-certainty';radio.value=value;radio.checked=r.certainty===value;radio.onchange=()=>{r.certainty=value};l.append(radio,document.createTextNode(label));conf.append(l);
+ const get=id=>document.getElementById('sprint-file'+(id?'-'+id:'')),file=get('');if(!file)return;
+ const status=get('status'),stage=get('stage'),actions=get('actions');
+ let deck=[],position=0,kind='',shown=false,epoch=0,attempt='';
+ const make=(tag,text)=>{const node=document.createElement(tag);if(text)node.textContent=text;return node};
+ const btn=(label,fn)=>{const b=make('button',label);b.type='button';b.onclick=fn;return b};
+ const say=t=>{status.textContent=t};
+ function reset(){deck=[];position=0;kind='';shown=false;attempt='';stage.hidden=true;stage.replaceChildren();actions.hidden=true}
+ async function readFile(f){
+  if(f.size>10*1024*1024)throw new RangeError('Choose a file up to 10 MB.');
+  if(/\.(?:txt|md|markdown)$/i.test(f.name))return {text:await f.text(),truncated:false};
+  if(!/\.pdf$/i.test(f.name))throw new RangeError('Choose a TXT, Markdown, or PDF file.');
+  const pdf=await import('./pdfjs/pdf.min.mjs');
+  pdf.GlobalWorkerOptions.workerSrc=new URL('./pdfjs/pdf.worker.min.mjs',document.baseURI).href;
+  const task=pdf.getDocument({data:new Uint8Array(await f.arrayBuffer()),isEvalSupported:false,disableFontFace:true,useSystemFonts:false,useWasm:false,standardFontDataUrl:new URL('./pdfjs/standard_fonts/',document.baseURI).href});
+  try{
+   const d=await task.promise,chunks=[];
+   let remaining=150000,pages=0;
+   for(let i=1;i<=Math.min(d.numPages,30)&&remaining>0;i++){
+    const page=await d.getPage(i),body=await page.getTextContent();
+    const text=body.items.map(x=>(x.str||'')+(x.hasEOL?'\n':' ')).join('');
+    chunks.push(text.slice(0,remaining));remaining-=text.length;pages++;page.cleanup();
    }
-   stage.append(make('p','Try to answer from memory before opening the choices. You can say it aloud.'),conf,action('Show choices',()=>{r.phase='choices';r.options=shuffled([q.a,...q.d]);show(true)}));
-  }else if(r.phase==='choices'){
-   const list=make('div',null,'sprint-options');list.setAttribute('role','group');list.setAttribute('aria-label','Answer choices');
-   for(const value of r.options)list.append(action(value,()=>answer(value)));
-   stage.append(list,action('I’m not sure',()=>answer(null)));
-  }else{
-   const right=r.picked===q.a;
-   const status=make('p',right?'Correct.':r.picked?'Not quite.':'Here’s the answer.','sprint-feedback');
-   stage.append(status,make('p',q.a,'sprint-answer'),make('p',q.why),make('p',right?'Review again in three days.':'Try again tomorrow.'));
-   const teach=make('div',null,'sprint-explain sh-form'), l=make('label','Optional: What clue tells you which idea applies?'), field=make('textarea');field.rows=2;field.maxLength=500;field.placeholder='Explain it like you’re teaching a friend…';l.append(field);teach.append(l,make('p','Compare your explanation with the feedback above. This draft is not saved.'));stage.append(teach);
-   stage.append(action(r.i+1===r.cards.length?'See results':'Next question',()=>{r.i++;r.phase='recall';r.picked=null;r.certainty='';show(true)}));
-  }
-  stage.append(action('End sprint',()=>{reset();$('start').focus()}));
-  if(focus)top.focus({preventScroll:true});
+   return {text:chunks.join('\n'),truncated:d.numPages>pages||remaining<0};
+  }finally{await task.destroy()}
  }
- function answer(value){
-  if(!round||round.phase!=='choices')return;
-  const q=round.cards[round.i],right=value===q.a;
-  if(right)round.correct++;
-  if(round.certainty==='sure'){round.certainCount++;if(!right)round.certainWrong++}
-  round.picked=value;round.phase='feedback';
-  record[q.id]={at:nextReview(right,Date.now())};
-  try{localStorage.setItem(key,JSON.stringify(record))}catch{round.unsaved=true}
-  clock();show(true);
+ file.addEventListener('change',async()=>{
+  reset();const f=file.files[0],stamp=++epoch;if(!f){say('');return;}say('Reading your file…');
+  try{const input=await readFile(f);if(stamp!==epoch)return;deck=sprintFileCards(input.text);actions.hidden=false;get('quiz').disabled=get('cards').disabled=!deck.length;say(deck.length?deck.length+' prompts ready from '+f.name+'.'+(input.truncated?' Used the beginning of this PDF (up to 30 pages).':''):'No usable sentences found. Try complete sentences or “term: definition” lines. Scanned PDFs are not supported.');}
+  catch(e){if(stamp!==epoch)return;file.value='';say(e instanceof RangeError?e.message:'Could not read this file. Try TXT, Markdown, or an unlocked PDF with selectable text.');}
+ });
+ get('clear').onclick=()=>{epoch++;reset();file.value='';say('File removed.');file.focus()};
+ function render(){
+  stage.replaceChildren();stage.hidden=false;
+  const card=deck[position],title=make('h4',(kind==='quiz'?'Question ':'Flashcard ')+(position+1)+' of '+deck.length);
+  title.tabIndex=-1;stage.append(title,make('p',card.q));
+  if(shown){
+   if(attempt)stage.append(make('p','You answered: '+attempt));
+   stage.append(make('p','Answer: '+card.a),make('p','From your file: '+card.source));
+   stage.append(btn(position+1===deck.length?'Finish':'Next',()=>{
+    if(position+1===deck.length){stage.hidden=true;stage.replaceChildren();say('Finished '+deck.length+(kind==='quiz'?' questions.':' flashcards.'));get(kind==='quiz'?'quiz':'cards').focus();return;}
+    position++;shown=false;attempt='';render();
+   }));
+  }else if(kind==='quiz'){
+   const form=make('form'),label=make('label','Your answer'),field=make('input'),check=make('button','Check my answer');
+   field.id='sprint-file-answer';field.maxLength=450;label.htmlFor=field.id;form.append(label,field,check);
+   form.onsubmit=e=>{e.preventDefault();attempt=field.value.trim();shown=true;render()};stage.append(form);
+  }else stage.append(btn('Reveal answer',()=>{shown=true;render()}));
+  title.focus({preventScroll:true});
  }
- subjects.addEventListener('change',reset);
- $('start').onclick=()=>start(false);
- $('due').onclick=()=>start(true);
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)clock()});
- window.addEventListener('focus',clock);overview();
+ for(const [id,k] of [['quiz','quiz'],['cards','card']])get(id).onclick=()=>{if(!deck.length)return;kind=k;position=0;shown=false;attempt='';render()};
 })();

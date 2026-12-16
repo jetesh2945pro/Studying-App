@@ -12,10 +12,10 @@
  if(typeof module!=='undefined'&&module.exports){module.exports={choose};return}
  const link=document.getElementById('fn-today-shortcut'), sub=document.getElementById('fn-today-subtitle');
  if(!link||!sub)return;
- const keys=['fieldnote-focus-recall-v1','aster-sprint-v1','aster-srs-v1'];
+ const keys=['fieldnote-focus-recall-v1','aster-srs-v1'];
  function read(key){try{return JSON.parse(localStorage.getItem(key)||'null')}catch{return null}}
  function refresh(){
-  const next=choose(...keys.map(read));
+  const next=choose(read(keys[0]),null,read(keys[1]));
   link.href=next?.href||'study.html#study-today';
   link.toggleAttribute('data-due',Boolean(next));
   const title=document.getElementById('fn-today-title');if(title)title.textContent=next?'Review':'Today';
