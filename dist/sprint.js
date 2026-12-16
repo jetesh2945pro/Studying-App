@@ -31,6 +31,8 @@ if(typeof document!=='undefined')(()=>{
  const $=id=>document.getElementById('sprint-'+id), stage=$('stage');if(!stage)return;
  const {decks,shuffled,nextReview,due}=sprintCore,key='aster-sprint-v1';
  let record={};try{record=JSON.parse(localStorage.getItem(key))||{}}catch{}
+ const subjects=$('subject');
+ const chosenDeck=()=>decks[subjects.querySelector('input:checked')?.value]||decks.psych;
  let round=null;
  const say=text=>{$('status').textContent=text};
  const make=(tag,text,css)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(css)e.className=css;return e};
@@ -38,7 +40,7 @@ if(typeof document!=='undefined')(()=>{
  let sprintTimer=null;
  function clock(){
   if(sprintTimer!==null){clearTimeout(sprintTimer);sprintTimer=null;}
-  const deck=decks[$('subject').value];if(!deck)return;
+  const deck=chosenDeck();if(!deck)return;
   const now=Date.now(), pending=due(deck,record,now);
   const caption='Review due cards ('+pending.length+')';
   if($('due').textContent!==caption)$('due').textContent=caption;
@@ -47,14 +49,14 @@ if(typeof document!=='undefined')(()=>{
   if(!document.hidden&&Number.isFinite(next))sprintTimer=setTimeout(overview,Math.min(2147483000,next-now+100));
  }
  function overview(){
-  const deck=decks[$('subject').value], stamped=deck.map(q=>record[q.id]?.at).filter(Number.isFinite);
+  const deck=chosenDeck(), stamped=deck.map(q=>record[q.id]?.at).filter(Number.isFinite);
   const ready=due(deck,record,Date.now()).length;
   say(ready?ready+' '+(ready===1?'card ready':'cards ready')+' to review.':stamped.length?'Next review: '+new Date(Math.min(...stamped)).toLocaleString()+'.':'No sign-in. Your review schedule stays in this browser.');
   clock();
  }
  function reset(){round=null;stage.hidden=true;stage.replaceChildren();overview()}
  function start(onlyDue){
-  const deck=decks[$('subject').value], cards=shuffled(onlyDue?due(deck,record,Date.now()):deck);
+  const deck=chosenDeck(), cards=shuffled(onlyDue?due(deck,record,Date.now()):deck);
   if(!cards.length){overview();return}
   round={cards,i:0,correct:0,phase:'recall',unsaved:false,picked:null,certainty:'',certainWrong:0,certainCount:0};
   stage.hidden=false;show(true);
@@ -85,7 +87,7 @@ if(typeof document!=='undefined')(()=>{
    const right=r.picked===q.a;
    const status=make('p',right?'Correct.':r.picked?'Not quite.':'Here’s the answer.','sprint-feedback');
    stage.append(status,make('p',q.a,'sprint-answer'),make('p',q.why),make('p',right?'Review again in three days.':'Try again tomorrow.'));
-   const teach=make('details',null,'sprint-explain sh-form'), l=make('label','What clue tells you which idea applies?'), field=make('textarea');field.rows=2;field.maxLength=500;field.placeholder='Explain it like you’re teaching a friend…';l.append(field);teach.append(make('summary','Explain it in your own words'),l,make('p','Compare your explanation with the feedback above. This draft is not saved.'));stage.append(teach);
+   const teach=make('div',null,'sprint-explain sh-form'), l=make('label','Optional: What clue tells you which idea applies?'), field=make('textarea');field.rows=2;field.maxLength=500;field.placeholder='Explain it like you’re teaching a friend…';l.append(field);teach.append(l,make('p','Compare your explanation with the feedback above. This draft is not saved.'));stage.append(teach);
    stage.append(action(r.i+1===r.cards.length?'See results':'Next question',()=>{r.i++;r.phase='recall';r.picked=null;r.certainty='';show(true)}));
   }
   stage.append(action('End sprint',()=>{reset();$('start').focus()}));
@@ -101,7 +103,7 @@ if(typeof document!=='undefined')(()=>{
   try{localStorage.setItem(key,JSON.stringify(record))}catch{round.unsaved=true}
   clock();show(true);
  }
- $('subject').onchange=reset;
+ subjects.addEventListener('change',reset);
  $('start').onclick=()=>start(false);
  $('due').onclick=()=>start(true);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)clock()});

@@ -11,3 +11,16 @@
 
 /* Use page-level spacing instead of a card around each study tool. */
 .fn-study .study-main .sh-panel,.fn-study .study-main #study-drills,.fn-study .study-main .am-wrap{background:none;border:0;border-radius:0;box-shadow:none;padding-inline:0}
+
+/* Today is a list, and Practice puts every subject in sight. */
+.fn-study .today-next,.fn-study .today-grid>section{border:0;border-radius:0;background:none;box-shadow:none;padding:12px 0}
+.fn-study .today-grid{grid-template-columns:minmax(0,1fr);gap:0;margin-top:12px}
+.fn-study .today-grid>section,.fn-study .today-checkin,.fn-study .sprint-evidence{border-top:1px solid var(--fn-edge)}
+.fn-study .today-grid .sh-actions{gap:15px}
+.fn-study .fn-subjects{width:100%;display:flex;flex-wrap:wrap;gap:4px 22px;margin:0 0 12px;padding:0;border:0;min-inline-size:0}
+.fn-study .fn-subjects legend{padding:0;color:var(--fn-muted)}
+.fn-study .fn-subjects label{display:inline-flex;align-items:center;gap:7px;min-height:44px;margin:0;cursor:pointer}
+.fn-study .fn-subjects input[type=radio]{width:auto;margin:0;min-height:0;accent-color:var(--fn-green)}
+.fn-study .sprint-evidence,.fn-study .sprint-explain{background:none;border-radius:0;box-shadow:none;padding-inline:0}
+.fn-study .sprint-evidence h3{font-size:1.08rem}
+.fn-study .sprint-evidence li+li{margin-top:6px}

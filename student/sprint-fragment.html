@@ -3,17 +3,22 @@
 <h2 id="sprint-title">Study Sprint</h2>
 <p>Try a quick round: recall first, mix up related problems, and come back to the ones you missed.</p>
 <div class="sprint-launch sh-form">
-<label>Subject<select id="sprint-subject"><option value="psych">CLEP Psychology</option><option value="algebra">Algebra</option><option value="biology">Biology</option></select></label>
+<fieldset id="sprint-subject" class="fn-subjects">
+<legend>Subject</legend>
+<label><input type="radio" name="sprint-subject" value="psych" checked> CLEP Psychology</label>
+<label><input type="radio" name="sprint-subject" value="algebra"> Algebra</label>
+<label><input type="radio" name="sprint-subject" value="biology"> Biology</label>
+</fieldset>
 <button id="sprint-start" type="button">Start 3-question sprint</button>
 <button id="sprint-due" type="button" disabled>Review due cards (0)</button>
 </div>
 <p id="sprint-status" class="sh-status" role="status"></p>
 <div id="sprint-stage" hidden></div>
-<details class="sprint-evidence"><summary>Why these methods</summary>
+<section class="sprint-evidence" aria-labelledby="sprint-evidence-title"><h3 id="sprint-evidence-title">Why these methods work</h3>
 <ul><li><strong>Recall first:</strong> Try to pull the answer from memory before looking. <a href="https://pubmed.ncbi.nlm.nih.gov/16507066/" target="_blank" rel="noopener noreferrer">Retrieval practice experiment</a>.</li>
 <li><strong>Mix related problems:</strong> Practice noticing which idea applies, not just repeating the previous example. <a href="https://learn.hms.harvard.edu/insights/all-insights/using-learning-sciences-enhance-student-learning-and-success-year" target="_blank" rel="noopener noreferrer">Harvard Medical School learning-science guidance</a>.</li>
 <li><strong>Try again later:</strong> Space practice across sessions. Fieldnote’s next-day and three-day intervals are simple defaults, not a universal formula. <a href="https://pubmed.ncbi.nlm.nih.gov/16719566/" target="_blank" rel="noopener noreferrer">Spacing research review</a> and <a href="https://academicresourcecenter.harvard.edu/2023/09/27/effective-learning/" target="_blank" rel="noopener noreferrer">Harvard’s student guide</a>.</li>
 <li><strong>Explain why:</strong> Say what clue points to the idea and how it differs from a similar one. <a href="https://doi.org/10.1207/s15516709cog1803_3" target="_blank" rel="noopener noreferrer">Self-explanation study</a>.</li>
 <li><strong>Check your confidence:</strong> Mark how sure you are before you see the answer, then look for confident misses. <a href="https://ablconnect.harvard.edu/reflect-learning-process" target="_blank" rel="noopener noreferrer">Harvard’s guide to reflecting on learning</a>.</li></ul>
-</details>
+</section>
 </section>
