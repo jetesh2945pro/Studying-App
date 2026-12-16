@@ -11,3 +11,8 @@ console.log('Today assertions passed: due sorting, review totals, local journal,
 const week=c.weekRows([{date:'2026-12-11',minutes:10},{date:'2026-12-11',minutes:15},{date:'2026-12-07',minutes:20},{date:'2026-12-02',minutes:99},null],now);
 a.equal(week.length,7);a.equal(week[0].date,'2026-12-05');a.equal(week[6].minutes,25);a.equal(week[6].sessions,2);a.equal(week.reduce((sum,d)=>sum+d.minutes,0),45);
 const acrossYear=c.weekRows([],new Date(2027,0,2,12));a.equal(acrossYear[0].date,'2026-12-27');a.equal(acrossYear[6].date,'2027-01-02');
+const logged={topic:'Recall, practice; one',date:'2026-12-11',minutes:25,learned:'Keep this out of the calendar',next:'Review highlights'};
+const calendar=c.sessionCalendar(logged,'2026-12-11T09:00',now);
+a.ok(calendar.text.includes('SUMMARY:Study: Recall\\, practice\\; one'));
+a.ok(!calendar.text.includes(logged.learned));a.equal(new URL(calendar.google).searchParams.get('text'),'Study: '+logged.topic);
+a.equal(c.sessionCalendar(logged,'2026-02-30T09:00',now),null);a.ok(c.sessionNotes(logged).includes('Next time: Review highlights'));

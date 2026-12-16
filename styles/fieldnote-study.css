@@ -81,3 +81,8 @@
  .fn-study .today-checkin .fn-checkin-main,.fn-study .today-checkin .fn-checkin-notes{grid-template-columns:minmax(0,1fr);gap:5px}
  .fn-study #today-logs>li{flex-wrap:wrap}
 }
+.fn-study .fn-checkin-export{max-width:46rem;border-top:1px solid var(--daily-line,var(--fn-edge));padding-top:16px;margin-top:14px}
+.fn-study .fn-checkin-export h4{margin:0;font:700 1.25rem Georgia,serif}
+.fn-study .fn-checkin-export input{width:min(100%,20rem);margin-bottom:8px}
+.fn-study .fn-checkin-export form{margin:0 0 10px}
+.fn-study .fn-checkin-row-actions{flex:0 1 auto}

@@ -28,6 +28,17 @@
 <div class="fn-checkin-week-head"><p id="today-week"></p><button id="today-log-all" type="button" class="mini" aria-pressed="true">All recent</button></div>
 <div id="today-log-days" class="fn-checkin-days" role="group" aria-label="Filter sessions by day"></div>
 <p id="today-log-filter" class="fine" role="status"></p><ol id="today-logs"></ol>
+<section id="today-share" class="fn-checkin-export" aria-labelledby="today-share-heading" hidden>
+<div class="sh-actions"><h4 id="today-share-heading" tabindex="-1">Calendar and export</h4><button id="today-share-close" type="button" class="mini">Close</button></div>
+<p id="today-share-topic"></p>
+<form id="today-share-calendar" class="sh-form">
+<label for="today-share-start">Calendar start time (local)</label><input id="today-share-start" type="datetime-local" required>
+<div class="sh-actions"><button type="submit">Apple Calendar (.ics)</button><a id="today-share-google" class="mini" href="https://calendar.google.com/" target="_blank" rel="noopener noreferrer">Google Calendar</a></div>
+</form>
+<div class="sh-actions"><button id="today-share-md" type="button">Download session notes (.md)</button><a class="mini" href="https://www.notion.so/" target="_blank" rel="noopener noreferrer">Open Notion</a><a class="mini" href="https://notebooklm.google.com/" target="_blank" rel="noopener noreferrer">Open NotebookLM</a></div>
+<p class="fine">Open the calendar draft and save it yourself. For Notion, import the notes file; for NotebookLM, add it as a source. The notes file includes what you wrote. Nothing syncs automatically.</p>
+<p id="today-share-status" role="status"></p>
+</section>
 </section>
 <p class="fine">This page reads progress saved in this browser. It does not send your tasks or schedule anywhere.</p>
 </section>

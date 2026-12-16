@@ -41,6 +41,22 @@ const todayCore=(()=>{
  }
  function escape(s){return String(s).replace(/\\/g,'\\\\').replace(/\r?\n|\r/g,'\\n').replace(/,/g,'\\,').replace(/;/g,'\\;').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g,'')}
  const utc=d=>d.toISOString().replace(/[-:]|\.\d+Z$/g,x=>x.endsWith('Z')?'Z':'');
+ const localStamp=d=>date(d)+'T'+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+ function sessionCalendar(row,value,now=new Date()){
+  if(!row||typeof row.topic!=='string'||!row.topic.trim()||!Number.isInteger(row.minutes)||row.minutes<1||row.minutes>360||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value))return null;
+  const start=new Date(value);if(!Number.isFinite(+start)||localStamp(start)!==value)return null;
+  const end=new Date(+start+row.minutes*60000),title='Study: '+row.topic.trim();
+  let hash=2166136261;for(const ch of title+'|'+value+'|'+row.minutes)hash=Math.imul(hash^ch.charCodeAt(0),16777619);
+  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Fieldnote//Study check-in//EN','CALSCALE:GREGORIAN','BEGIN:VEVENT','UID:checkin-'+(hash>>>0).toString(16)+'@fieldnote.local','DTSTAMP:'+utc(now),'DTSTART:'+utc(start),'DTEND:'+utc(end),'SUMMARY:'+escape(title),'END:VEVENT','END:VCALENDAR'];
+  const google=new URL('https://calendar.google.com/calendar/render');
+  google.search=new URLSearchParams({action:'TEMPLATE',text:title,dates:utc(start)+'/'+utc(end)});
+  return {text:lines.map(fold).join('\r\n')+'\r\n', google:google.href};
+ }
+ function sessionNotes(row){
+  const line=s=>String(s||'').replace(/[\r\n]+/g,' ').trim();
+  const title=line(row.topic).replace(/[\\#*_~`|<>\[\]]/g,ch=>'\\'+ch);
+  return ['# '+title,'','Date: '+line(row.date),'Time studied: '+row.minutes+' minutes',...(row.learned?['','What clicked: '+line(row.learned)]:[]),...(row.next?['','Next time: '+line(row.next)]:[]),''].join('\n');
+ }
  function exportPlan(plan,time,now=new Date()){
   if(!plan||!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)||!Number.isFinite(plan.minutes)||plan.minutes<5||plan.minutes>180)return {count:0,text:''};
   const rows=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Fieldnote//Study Plan//EN','CALSCALE:GREGORIAN'];let count=0;
@@ -54,7 +70,7 @@ const todayCore=(()=>{
   }
   rows.push('END:VCALENDAR');return {count,text:count?rows.map(fold).join('\r\n')+'\r\n':''};
  }
- return {model,exportPlan,date,dateFmt,weekRows};
+ return {model,exportPlan,date,dateFmt,weekRows,localStamp,sessionCalendar,sessionNotes};
 })();
 if(typeof module!=='undefined')module.exports=todayCore;
 if(typeof document!=='undefined')(()=>{
@@ -85,7 +101,8 @@ if(typeof document!=='undefined')(()=>{
  }
  const logForm=$('today-checkin'), fields=logForm.elements;
  const presets=[...logForm.querySelectorAll('[data-checkin-min]')];
- let selectedDay=null, editing=null;
+ let selectedDay=null, editing=null, shareItem=null;
+ const share=$('today-share'), startField=$('today-share-start'), google=$('today-share-google');
  const press=(node,state)=>node.setAttribute('aria-pressed',String(state));
  function syncPreset(){for(const button of presets)press(button,button.dataset.checkinMin===fields.minutes.value);}
  function setEdit(row=null){
@@ -96,6 +113,34 @@ if(typeof document!=='undefined')(()=>{
  function logButton(label,fn){
   const b=writeEl('button',label);b.type='button';b.className='mini';b.onclick=fn;return b;
  }
+ function saveDownload(data,type,name){
+  const url=URL.createObjectURL(new Blob([data],{type})),link=document.createElement('a');
+  link.href=url;link.download=name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),2500);
+ }
+ function syncCalendar(){
+  const out=base.sessionCalendar(shareItem,startField.value);
+  google.href=out?.google||'https://calendar.google.com/';return out;
+ }
+ function openShare(item){
+  shareItem=item;
+  const stamp=new Date(item.started||'');
+  startField.value=Number.isFinite(+stamp)?base.localStamp(stamp):item.date+'T16:00';
+  text('today-share-topic',item.topic+' · '+item.minutes+' min');
+  text('today-share-status','');share.hidden=false;syncCalendar();
+  $('today-share-heading').focus();
+ }
+ startField.addEventListener('input',syncCalendar);
+ google.onclick=e=>{if(!$('today-share-calendar').reportValidity()||!syncCalendar()){e.preventDefault();text('today-share-status','Choose a valid local start time.')}};
+ $('today-share-calendar').onsubmit=e=>{
+  e.preventDefault();const out=syncCalendar();if(!out){text('today-share-status','Choose a valid local start time.');return;}
+  saveDownload(out.text,'text/calendar;charset=utf-8','Fieldnote-session.ics');
+  text('today-share-status','Calendar file downloaded. Open it to review and import the event.');
+ };
+ $('today-share-md').onclick=()=>{
+  if(!shareItem)return;saveDownload(base.sessionNotes(shareItem),'text/markdown;charset=utf-8','Fieldnote-session-notes.md');
+  text('today-share-status','Notes downloaded. Import the file in Notion or add it as a source in NotebookLM.');
+ };
+ $('today-share-close').onclick=()=>{share.hidden=true;shareItem=null;$('today-log-all').focus();};
  function renderLog(now){
   if(!Array.isArray(scratch))scratch=[];
   const days=base.weekRows(scratch,now), minutes=days.reduce((sum,d)=>sum+d.minutes,0);
@@ -129,11 +174,13 @@ if(typeof document!=='undefined')(()=>{
    const remove=logButton('Remove',()=>{
     if(!window.confirm('Remove this study session from your log?'))return;
     const next=scratch.filter(x=>x!==item);
-    if(store(key,next)){scratch=next;if(editing===item)setEdit();text('today-log-status','Study session removed.');refresh();$('today-log-all').focus({preventScroll:true});}
+    if(store(key,next)){scratch=next;if(shareItem===item){shareItem=null;share.hidden=true;}if(editing===item)setEdit();text('today-log-status','Study session removed.');refresh();$('today-log-all').focus({preventScroll:true});}
     else text('today-log-status','Could not remove the saved session.');
    });
    remove.setAttribute('aria-label','Remove study log for '+item.topic);
-   actions.append(edit,remove);row.append(summary,actions);return row;
+   const shareButton=logButton('Calendar & export',()=>openShare(item));
+   shareButton.setAttribute('aria-label','Calendar and export for '+item.topic);
+   actions.append(shareButton,edit,remove);row.append(summary,actions);return row;
   }));
  }
  for(const button of presets)button.onclick=()=>{fields.minutes.value=button.dataset.checkinMin;syncPreset();};
@@ -143,11 +190,13 @@ if(typeof document!=='undefined')(()=>{
  logForm.onsubmit=e=>{
   e.preventDefault();const v=Object.fromEntries(new FormData(e.target)), topic=v.topic.trim(),minutes=+v.minutes;
   if(!topic||!Number.isInteger(minutes)||minutes<1||minutes>360)return;
-  const row={topic,minutes,date:editing?.date||base.date(new Date()),learned:v.learned.trim(),next:v.next.trim()};
+  const now=new Date(), row={topic,minutes,date:editing?.date||base.date(now),learned:v.learned.trim(),next:v.next.trim()};
+  if(editing?.started)row.started=editing.started;else if(!editing)row.started=new Date(+now-minutes*60000).toISOString();
   if(editing&&!scratch.includes(editing)){text('today-log-status','That entry changed in another tab. Cancel and reopen it to edit.');return;}
   const isEdit=Boolean(editing), next=isEdit?scratch.map(x=>x===editing?row:x):[row,...scratch].slice(0,120);
   const ok=store(key,next);
   if(isEdit&&!ok){text('today-log-status','Could not save changes. Your previous entry is unchanged.');return;}
+  if(shareItem&&editing===shareItem){share.hidden=true;shareItem=null;}
   scratch=next;selectedDay=row.date;setEdit();
   text('today-log-status',ok?(isEdit?'Changes saved.':'Session logged.'):'Session logged for this visit only.');
   refresh();fields.topic.focus({preventScroll:true});
