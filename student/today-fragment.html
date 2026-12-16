@@ -12,10 +12,22 @@
 </div>
 <section id="focus-reviews" class="fn-recall-review" aria-labelledby="fn-recall-heading"><h3 id="fn-recall-heading">Recall from your focus sessions</h3><p id="fn-review-summary">Prompts you save after a focus session will appear here.</p><div id="fn-review-card" hidden><p><strong id="fn-review-cue"></strong></p><p id="fn-review-answer" hidden></p><div class="sh-actions"><button type="button" id="fn-review-reveal">Reveal checked answer</button><button type="button" id="fn-review-done" hidden>Done with this prompt</button><button type="button" id="fn-review-later" hidden>Review tomorrow</button><button type="button" id="fn-review-close">Close prompt</button></div></div><div class="sh-actions" id="fn-review-open-actions"><button type="button" id="fn-review-open" hidden>Practice one prompt</button><button type="button" id="fn-review-undo" hidden>Undo</button></div><p role="status" id="fn-review-status"></p></section>
 <section id="study-log" class="today-checkin" aria-labelledby="today-checkin-title">
-<h3 id="today-checkin-title">Study check-in</h3><p>Close a session by recording what clicked and exactly where to pick up next time.</p>
-<form id="today-checkin" class="sh-form"><div class="today-fields"><label>What did you study?<input name="topic" maxlength="115" required placeholder="e.g. Classical conditioning"></label><label>Minutes studied<input name="minutes" type="number" min="1" max="360" value="25" required></label><label>What clicked? (optional)<input name="learned" maxlength="180"></label><label>Where will you pick up?<input name="next" maxlength="150" placeholder="e.g. Explain an example without notes"></label></div><button type="submit">Log a study session</button></form>
+<h3 id="today-checkin-title">Study check-in</h3><p>Log what you studied. Tap a day to see your sessions.</p>
+<form id="today-checkin" class="sh-form">
+<div class="fn-checkin-main">
+<label>What did you study?<input name="topic" maxlength="115" required placeholder="e.g. Classical conditioning"></label>
+<label>Minutes studied<input name="minutes" type="number" min="1" max="360" value="25" required></label>
+</div>
+<div class="fn-checkin-presets" aria-label="Quick durations" role="group">
+<button type="button" data-checkin-min="10" aria-pressed="false">10 min</button><button type="button" data-checkin-min="15" aria-pressed="false">15 min</button><button type="button" data-checkin-min="25" aria-pressed="true">25 min</button><button type="button" data-checkin-min="45" aria-pressed="false">45 min</button>
+</div>
+<div class="fn-checkin-notes"><label>What clicked? (optional)<input name="learned" maxlength="180"></label><label>Where will you pick up? (optional)<input name="next" maxlength="150"></label></div>
+<div class="sh-actions"><button id="today-log-save" type="submit">Log session</button><button id="today-log-cancel" class="mini" type="button" hidden>Cancel edit</button></div>
+</form>
 <p id="today-log-status" role="status"></p>
-<p id="today-week"></p><ol id="today-logs"></ol>
+<div class="fn-checkin-week-head"><p id="today-week"></p><button id="today-log-all" type="button" class="mini" aria-pressed="true">All recent</button></div>
+<div id="today-log-days" class="fn-checkin-days" role="group" aria-label="Filter sessions by day"></div>
+<p id="today-log-filter" class="fine" role="status"></p><ol id="today-logs"></ol>
 </section>
 <p class="fine">This page reads progress saved in this browser. It does not send your tasks or schedule anywhere.</p>
 </section>

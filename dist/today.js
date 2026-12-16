@@ -22,6 +22,18 @@ const todayCore=(()=>{
   if(items.length)next={title:items[0].title,detail:'A task deadline or reminder is due.',link:'./#outlineTasks',label:'Open To-do'};
   return {next,nextPlan,review,items:items.slice(0,4),ahead:ahead.slice(0,4),minutes,days:new Set(currentLog.map(x=>x.date)).size};
  }
+ function weekRows(log,now=new Date()){
+  const grouped=new Map();
+  for(const entry of arr(log)){
+   if(!entry||typeof entry.date!=='string'||!Number.isFinite(entry.minutes)||entry.minutes<1)continue;
+   const count=grouped.get(entry.date)||{minutes:0,sessions:0};
+   count.minutes+=entry.minutes;count.sessions++;grouped.set(entry.date,count);
+  }
+  return Array.from({length:7},(_,index)=>{
+   const day=new Date(now);day.setDate(day.getDate()+index-6);const key=date(day);
+   return {date:key,day,...(grouped.get(key)||{minutes:0,sessions:0})};
+  });
+ }
  function fold(line){
   const bytes=new TextEncoder();let part='', length=0, out=[];
   for(const c of line){const n=bytes.encode(c).length;if(length+n>75){out.push(part);part=' ';length=1}part+=c;length+=n}
@@ -42,7 +54,7 @@ const todayCore=(()=>{
   }
   rows.push('END:VCALENDAR');return {count,text:count?rows.map(fold).join('\r\n')+'\r\n':''};
  }
- return {model,exportPlan,date,dateFmt};
+ return {model,exportPlan,date,dateFmt,weekRows};
 })();
 if(typeof module!=='undefined')module.exports=todayCore;
 if(typeof document!=='undefined')(()=>{
@@ -69,20 +81,76 @@ if(typeof document!=='undefined')(()=>{
    events.append(writeEl('li',e.title+' · '+when));
   }
   if(!events.children.length)events.append(writeEl('li','No due tasks or saved upcoming calendar items.'));
-  text('today-week',m.minutes+' minutes logged on '+m.days+' '+(m.days===1?'day':'days')+' in the last seven days.');
-  $('today-logs').replaceChildren(...scratch.slice(0,4).map((item,index)=>{
-   const e=writeEl('li',base.dateFmt(item.date)+' · '+item.topic+' · '+item.minutes+' min'+(item.learned?' · Clicked: '+item.learned:'')+(item.next?' · Next: '+item.next:''));
-   const b=writeEl('button','Remove');b.type='button';b.className='mini';b.setAttribute('aria-label','Remove study log for '+item.topic);
-   b.onclick=()=>{if(!window.confirm('Remove this study session from your log?'))return;const next=scratch.filter((_,i)=>i!==index);if(store(key,next)){scratch=next;text('today-log-status','Study session removed.');refresh()}else text('today-log-status','Could not remove the saved session.')};e.append(' ',b);return e;
+  renderLog(now);
+ }
+ const logForm=$('today-checkin'), fields=logForm.elements;
+ const presets=[...logForm.querySelectorAll('[data-checkin-min]')];
+ let selectedDay=null, editing=null;
+ const press=(node,state)=>node.setAttribute('aria-pressed',String(state));
+ function syncPreset(){for(const button of presets)press(button,button.dataset.checkinMin===fields.minutes.value);}
+ function setEdit(row=null){
+  editing=row;logForm.reset();
+  if(row){fields.topic.value=row.topic;fields.minutes.value=row.minutes;fields.learned.value=row.learned||'';fields.next.value=row.next||'';}
+  $('today-log-save').textContent=row?'Save changes':'Log session';$('today-log-cancel').hidden=!row;syncPreset();
+ }
+ function logButton(label,fn){
+  const b=writeEl('button',label);b.type='button';b.className='mini';b.onclick=fn;return b;
+ }
+ function renderLog(now){
+  if(!Array.isArray(scratch))scratch=[];
+  const days=base.weekRows(scratch,now), minutes=days.reduce((sum,d)=>sum+d.minutes,0);
+  const sessions=days.reduce((sum,d)=>sum+d.sessions,0),activeDays=days.filter(d=>d.sessions).length;
+  text('today-week',minutes+' min · '+sessions+' '+(sessions===1?'session':'sessions')+' · '+activeDays+'/7 days');
+  if(selectedDay&&!days.some(day=>day.date===selectedDay))selectedDay=null;
+  press($('today-log-all'),!selectedDay);
+  const highest=Math.max(1,...days.map(d=>d.minutes));
+  const wrap=$('today-log-days'), focus=document.activeElement?.dataset?.day;
+  wrap.replaceChildren(...days.map((day,index)=>{
+   const b=logButton('',()=>{selectedDay=selectedDay===day.date?null:day.date;renderLog(new Date());});
+   const long=day.day.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'});
+   b.dataset.day=day.date;press(b,selectedDay===day.date);
+   b.setAttribute('aria-label',(index===6?'Today, ':'')+long+', '+day.minutes+' minutes, '+day.sessions+' '+(day.sessions===1?'session':'sessions'));
+   if(index===6)b.dataset.today='';
+   const bar=writeEl('span','');bar.className='fn-checkin-bar';bar.setAttribute('aria-hidden','true');bar.style.setProperty('--filled',Math.round(day.minutes/highest*100)+'%');
+   const count=writeEl('span',String(day.minutes)+'m');count.className='fn-checkin-count';
+   b.append(writeEl('span',index===6?'Today':day.day.toLocaleDateString(undefined,{weekday:'short'})),bar,count);return b;
+  }));
+  if(focus){[...wrap.children].find(b=>b.dataset.day===focus)?.focus({preventScroll:true});}
+  const items=scratch.filter(x=>x&&typeof x.topic==='string'&&(!selectedDay||x.date===selectedDay)).slice(0,selectedDay?120:8);
+  text('today-log-filter',selectedDay?(base.dateFmt(selectedDay)+' · '+(items.length?items.length+' '+(items.length===1?'session':'sessions'):'No sessions logged')):items.length?'Recent sessions':'No sessions yet. Log your first one above.');
+  $('today-logs').replaceChildren(...items.map(item=>{
+   const row=writeEl('li',''), summary=writeEl('div',''), title=writeEl('strong',item.topic), meta=writeEl('small',base.dateFmt(item.date)+' · '+item.minutes+' min');
+   summary.append(title,meta);
+   if(item.learned)summary.append(writeEl('p','Clicked: '+item.learned));
+   if(item.next)summary.append(writeEl('p','Next: '+item.next));
+   const actions=writeEl('div','');actions.className='fn-checkin-row-actions';
+   const edit=logButton('Edit',()=>{setEdit(item);text('today-log-status','Editing '+item.topic+'.');fields.topic.focus();});
+   edit.setAttribute('aria-label','Edit study log for '+item.topic);
+   const remove=logButton('Remove',()=>{
+    if(!window.confirm('Remove this study session from your log?'))return;
+    const next=scratch.filter(x=>x!==item);
+    if(store(key,next)){scratch=next;if(editing===item)setEdit();text('today-log-status','Study session removed.');refresh();$('today-log-all').focus({preventScroll:true});}
+    else text('today-log-status','Could not remove the saved session.');
+   });
+   remove.setAttribute('aria-label','Remove study log for '+item.topic);
+   actions.append(edit,remove);row.append(summary,actions);return row;
   }));
  }
- $('today-checkin').onsubmit=e=>{
-  e.preventDefault();const fields=Object.fromEntries(new FormData(e.target)), topic=fields.topic.trim(), minutes=+fields.minutes;
+ for(const button of presets)button.onclick=()=>{fields.minutes.value=button.dataset.checkinMin;syncPreset();};
+ fields.minutes.addEventListener('input',syncPreset);
+ $('today-log-all').onclick=()=>{selectedDay=null;renderLog(new Date());};
+ $('today-log-cancel').onclick=()=>{setEdit();text('today-log-status','Edit canceled.');fields.topic.focus();};
+ logForm.onsubmit=e=>{
+  e.preventDefault();const v=Object.fromEntries(new FormData(e.target)), topic=v.topic.trim(),minutes=+v.minutes;
   if(!topic||!Number.isInteger(minutes)||minutes<1||minutes>360)return;
-  scratch.unshift({topic,minutes,date:base.date(new Date()),learned:fields.learned.trim(),next:fields.next.trim()});
-  scratch=scratch.slice(0,120);const ok=store(key,scratch);
-  text('today-log-status',ok?'Session saved in this browser.':'Session logged for this visit only.');
-  e.target.reset();refresh();
+  const row={topic,minutes,date:editing?.date||base.date(new Date()),learned:v.learned.trim(),next:v.next.trim()};
+  if(editing&&!scratch.includes(editing)){text('today-log-status','That entry changed in another tab. Cancel and reopen it to edit.');return;}
+  const isEdit=Boolean(editing), next=isEdit?scratch.map(x=>x===editing?row:x):[row,...scratch].slice(0,120);
+  const ok=store(key,next);
+  if(isEdit&&!ok){text('today-log-status','Could not save changes. Your previous entry is unchanged.');return;}
+  scratch=next;selectedDay=row.date;setEdit();
+  text('today-log-status',ok?(isEdit?'Changes saved.':'Session logged.'):'Session logged for this visit only.');
+  refresh();fields.topic.focus({preventScroll:true});
  };
  $('today-calendar-form').onsubmit=e=>{
   e.preventDefault();const r=base.exportPlan(read('aster-exam-prep-v1:plan',null),$('today-calendar-time').value);

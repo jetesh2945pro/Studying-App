@@ -5,7 +5,7 @@
 <title>Study tools | Fieldnote</title><link rel="icon" href="fieldnote.svg">
 
 <script defer src="fieldnote-shell.js"></script><script defer src="focus-recall.js"></script><script defer src="study.js"></script><script defer src="drills.js"></script><script defer src="math.js"></script><script defer src="grade-engine.js"></script><script defer src="grade-lab.js"></script><script defer src="notes-plus.js"></script><script defer src="listen-lab.js"></script><script defer src="sprint.js"></script><script defer src="methods.js"></script><script defer src="exam-prep.js"></script><script defer src="exam-reflection.js"></script><script defer src="today.js"></script><script defer src="memory-lab.js"></script><script defer src="integrations.js"></script><script defer src="grade-easy.js"></script><script defer src="doc-coach-core.js"></script><script src="doc-coach.js" type="module"></script><script src="chat-window.js" defer></script>
-<link rel="stylesheet" href="theme-core.f5a2a01fd79a.css"><link rel="stylesheet" href="theme-study.7f7e45c3874a.css"></head><body class="study-body fn-shell fn-study" data-fn-section="directory">
+<link rel="stylesheet" href="theme-core.f5a2a01fd79a.css"><link rel="stylesheet" href="theme-study.75af84b959b0.css"></head><body class="study-body fn-shell fn-study" data-fn-section="directory">
 <a class="skip" href="#tools">Skip to tools</a>
 <header class="fn-top fn-frame"><nav class="fn-nav" aria-label="Main"><a class="fn-brand" href="./"><img src="fieldnote.svg" width="29" height="29" alt="">Fieldnote</a><div class="fn-navlinks"><a href="./#lab" data-fn-route="lab">Search</a><a href="#study-today" data-fn-route="study-today" aria-keyshortcuts="Alt+Shift+T">Today</a><a href="#study-sprint" data-fn-route="study-sprint" aria-keyshortcuts="Alt+Shift+P">Practice</a><a href="./#notebook" data-fn-route="notebook" aria-keyshortcuts="Alt+Shift+N">Notes</a><a href="./#focus">Focus</a></div><form class="fn-top-search" action="./#lab" method="get" role="search" aria-label="Site-wide source search"><label class="sr" for="fn-top-query">Search Fieldnote sources</label><input id="fn-top-query" name="q" type="search" maxlength="160" required placeholder="Search sources" autocomplete="off"><button type="submit" aria-label="Search Fieldnote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg></button></form><div class="fn-nav-actions"><button type="button" class="fn-ask" id="coachOpen" aria-expanded="false" aria-controls="coachPanel" aria-keyshortcuts="Alt+Shift+A">Ask</button><button type="button" class="fn-keys" id="fn-shortcuts-open" aria-label="Keyboard shortcuts" aria-haspopup="dialog" title="Keyboard shortcuts"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="13" rx="3"/><path d="M6.5 9.5h.01m3.65 0h.01m3.65 0h.01m3.65 0h.01m-11 4h.01m3.4 0h7.6"/></svg></button><button class="fn-button" type="button" id="fn-study-find">Find a tool</button></div></nav></header>
 <main id="main" class="wrap study-main">
@@ -23,10 +23,22 @@
 </div>
 <section id="focus-reviews" class="fn-recall-review" aria-labelledby="fn-recall-heading"><h3 id="fn-recall-heading">Recall from your focus sessions</h3><p id="fn-review-summary">Prompts you save after a focus session will appear here.</p><div id="fn-review-card" hidden><p><strong id="fn-review-cue"></strong></p><p id="fn-review-answer" hidden></p><div class="sh-actions"><button type="button" id="fn-review-reveal">Reveal checked answer</button><button type="button" id="fn-review-done" hidden>Done with this prompt</button><button type="button" id="fn-review-later" hidden>Review tomorrow</button><button type="button" id="fn-review-close">Close prompt</button></div></div><div class="sh-actions" id="fn-review-open-actions"><button type="button" id="fn-review-open" hidden>Practice one prompt</button><button type="button" id="fn-review-undo" hidden>Undo</button></div><p role="status" id="fn-review-status"></p></section>
 <section id="study-log" class="today-checkin" aria-labelledby="today-checkin-title">
-<h3 id="today-checkin-title">Study check-in</h3><p>Close a session by recording what clicked and exactly where to pick up next time.</p>
-<form id="today-checkin" class="sh-form"><div class="today-fields"><label>What did you study?<input name="topic" maxlength="115" required placeholder="e.g. Classical conditioning"></label><label>Minutes studied<input name="minutes" type="number" min="1" max="360" value="25" required></label><label>What clicked? (optional)<input name="learned" maxlength="180"></label><label>Where will you pick up?<input name="next" maxlength="150" placeholder="e.g. Explain an example without notes"></label></div><button type="submit">Log a study session</button></form>
+<h3 id="today-checkin-title">Study check-in</h3><p>Log what you studied. Tap a day to see your sessions.</p>
+<form id="today-checkin" class="sh-form">
+<div class="fn-checkin-main">
+<label>What did you study?<input name="topic" maxlength="115" required placeholder="e.g. Classical conditioning"></label>
+<label>Minutes studied<input name="minutes" type="number" min="1" max="360" value="25" required></label>
+</div>
+<div class="fn-checkin-presets" aria-label="Quick durations" role="group">
+<button type="button" data-checkin-min="10" aria-pressed="false">10 min</button><button type="button" data-checkin-min="15" aria-pressed="false">15 min</button><button type="button" data-checkin-min="25" aria-pressed="true">25 min</button><button type="button" data-checkin-min="45" aria-pressed="false">45 min</button>
+</div>
+<div class="fn-checkin-notes"><label>What clicked? (optional)<input name="learned" maxlength="180"></label><label>Where will you pick up? (optional)<input name="next" maxlength="150"></label></div>
+<div class="sh-actions"><button id="today-log-save" type="submit">Log session</button><button id="today-log-cancel" class="mini" type="button" hidden>Cancel edit</button></div>
+</form>
 <p id="today-log-status" role="status"></p>
-<p id="today-week"></p><ol id="today-logs"></ol>
+<div class="fn-checkin-week-head"><p id="today-week"></p><button id="today-log-all" type="button" class="mini" aria-pressed="true">All recent</button></div>
+<div id="today-log-days" class="fn-checkin-days" role="group" aria-label="Filter sessions by day"></div>
+<p id="today-log-filter" class="fine" role="status"></p><ol id="today-logs"></ol>
 </section>
 <p class="fine">This page reads progress saved in this browser. It does not send your tasks or schedule anywhere.</p>
 </section>

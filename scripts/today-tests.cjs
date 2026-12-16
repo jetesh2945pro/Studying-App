@@ -8,3 +8,6 @@ a.equal(m.next.title,'Submit essay');a.equal(m.items.length,1);a.equal(m.review.
 m=c.model({plan},now);a.equal(m.next.link,'#ep-plan');
 const e=c.exportPlan(plan,'16:00',now);a.equal(e.count,2);a.equal((e.text.match(/BEGIN:VEVENT/g)||[]).length,2);a.ok(e.text.includes('SUMMARY:Psychology study: Memory: notes\\; review\\, one'));a.ok(!e.text.includes('DTSTART:20261212'));a.equal(c.exportPlan(plan,'invalid',now).count,0);
 console.log('Today assertions passed: due sorting, review totals, local journal, and calendar escaping and filters.');
+const week=c.weekRows([{date:'2026-12-11',minutes:10},{date:'2026-12-11',minutes:15},{date:'2026-12-07',minutes:20},{date:'2026-12-02',minutes:99},null],now);
+a.equal(week.length,7);a.equal(week[0].date,'2026-12-05');a.equal(week[6].minutes,25);a.equal(week[6].sessions,2);a.equal(week.reduce((sum,d)=>sum+d.minutes,0),45);
+const acrossYear=c.weekRows([],new Date(2027,0,2,12));a.equal(acrossYear[0].date,'2026-12-27');a.equal(acrossYear[6].date,'2027-01-02');
