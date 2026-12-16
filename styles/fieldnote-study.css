@@ -8,3 +8,6 @@
 
 .fn-recall-review{border-top:1px solid #ffffff20;margin-top:18px;padding-top:12px}.fn-recall-review h3{margin:0}.fn-recall-review p{margin:7px 0}#fn-review-answer{white-space:pre-wrap}
 #fn-tool-filter{background:#202723;border:1px solid #ffffff3a;border-radius:9px;color:var(--fn-ink);font:inherit;margin:3px 0 14px;max-width:100%;padding:8px 12px;width:25rem}
+
+/* Use page-level spacing instead of a card around each study tool. */
+.fn-study .study-main .sh-panel,.fn-study .study-main #study-drills,.fn-study .study-main .am-wrap{background:none;border:0;border-radius:0;box-shadow:none;padding-inline:0}

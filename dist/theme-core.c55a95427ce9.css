@@ -84,3 +84,15 @@ html:has(.fn-shell){scroll-behavior:auto;scroll-padding-top:110px}
 .fn-shortcuts{width:min(380px,calc(100% - 32px));padding:20px;border:1px solid #ffffff34;border-radius:18px;background:#272e2a;color:#f7fcf8;box-shadow:0 20px 50px #0008}
 .fn-shortcuts::backdrop{background:#101412a6}.fn-shortcuts form{display:flex;justify-content:space-between;align-items:center;gap:8px}.fn-shortcuts h2{font-size:1.12rem;margin:0}.fn-shortcuts ul{padding:0;margin:12px 0;list-style:none}.fn-shortcuts li{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0}.fn-shortcuts kbd{background:#ffffff11;padding:2px 5px;border-radius:4px;font-size:.8rem}.fn-shortcuts p{color:#c0c9c2;font-size:.84rem;margin:14px 0 0}
 @media(max-width:350px){.fn-ask,.fn-nav-actions .fn-button{padding-inline:6px}.fn-keys{min-width:31px}}
+
+body.fn-shell{display:flex;flex-direction:column}
+body.fn-shell>main{flex:1}
+.fn-navlinks .fn-nav-focus{font:inherit;font-size:.9rem;padding:9px 12px;border:0;border-radius:10px;color:var(--fn-muted);background:transparent;cursor:pointer}
+.fn-navlinks .fn-nav-focus:hover,.fn-navlinks .fn-nav-focus[aria-current=page]{background:#ffffff12;color:var(--fn-ink)}
+.fn-privacy-corner{align-self:flex-end;margin:0 17px 14px;padding-right:env(safe-area-inset-right);font-size:.79rem}
+.fn-privacy-corner a{color:#a7afaa;text-decoration:none}.fn-privacy-corner a:hover{text-decoration:underline}
+@media(max-width:770px){.fn-navlinks .fn-nav-focus{padding:7px 9px}}
+@media(max-width:540px){.fn-navlinks .fn-nav-focus{flex:1;padding:8px 4px}}
+
+/* The workspace is one sheet. Inputs and open dialogs are still visibly interactive. */
+.fn-shell .fn-nav{background:none;border:0;backdrop-filter:none;border-radius:0;box-shadow:none;border-bottom:1px solid var(--fn-edge);padding-inline:0}

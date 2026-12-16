@@ -26,3 +26,24 @@
 .fn-home #fn-today-shortcut[data-due] small{color:#c9f5a9}
 .fn-workline:not(:has(a:not([hidden]))){display:none}
 .fn-backup{margin-top:24px;padding-top:14px;border-top:1px solid #ffffff23;scroll-margin-top:14px;grid-column:1/-1}.fn-backup h3{margin:0 0 7px;font-size:1.35rem}.fn-backup p{max-width:70ch}.fn-backup label,.fn-backup textarea{display:block}.fn-backup textarea{width:min(100%,42rem);margin-bottom:7px}.fn-backup button{cursor:pointer}.fn-backup #backup-summary:empty{display:none}
+
+/* No hero card, no shortcut cards, and no borders inside the workspace shell. */
+.fn-home .fn-landing{width:min(740px,100% - 48px)}
+.fn-home .fn-hero{overflow:visible;background:none;border:0;border-radius:0;box-shadow:none;padding:0;text-align:center}
+.fn-home .fn-glass-art,.fn-home .fn-hero .fn-kicker{display:none}
+.fn-home .fn-hero-copy{max-width:none}
+.fn-home .fn-hero h1{font-size:clamp(2.45rem,5.5vw,4.25rem);line-height:1.05;letter-spacing:-.063em}
+.fn-home .fn-hero h1 br{display:none}
+.fn-home .fn-hero p:not(.fn-kicker){max-width:none}
+.fn-home .fn-search{margin-inline:auto;width:min(100%,34rem)}
+.fn-home .fn-actions{display:flex;justify-content:center;gap:.2rem clamp(.65rem,4vw,2rem);flex-wrap:wrap;margin-top:13px}
+.fn-home .fn-action,.fn-home .fn-action+.fn-action{display:inline-flex;justify-content:center;gap:5px;width:auto;min-height:44px;padding:5px 4px;border:0;background:none}
+.fn-home .fn-action small{display:none}
+.fn-home .fn-action[data-due] small{display:block}
+.fn-home .fn-action:hover strong{text-decoration:underline;text-underline-offset:4px}
+.fn-home .fn-workline{justify-content:center;border:0;padding:2px 0 0}
+.fn-workspace .desk,.fn-workspace .rail,.fn-workspace .work,.fn-workspace .addon,.fn-workspace .result{background:none;border:0;border-radius:0;box-shadow:none}
+.fn-workspace .desk{padding:0}
+.fn-workspace .modes button:not([aria-pressed=true]){background:none;border-color:transparent}
+.fn-workspace .result,.fn-workspace #researchAssist{border-top:1px solid var(--fn-edge)}
+@media(max-width:650px){.fn-workspace .rail{border-bottom:1px solid var(--fn-edge)}}
