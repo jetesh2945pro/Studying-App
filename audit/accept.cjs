@@ -3,14 +3,14 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
 const b=await chromium.launch({channel:'chrome'}),host='http://127.0.0.1:8251/',course={name:'Fictional course',text:'Quiz: 2027-01-14. Test: 2027-02-30. Recall means remembering without hints. Spacing means separating sessions in time. Practice means doing sample exercises.',addedAt:1};
 let failures=0;
 for(const width of [390,1440]){
-const fresh=async()=>{const ctx=await b.newContext({viewport:{width,height:width===390?844:900},timezoneId:width===390?'America/Los_Angeles':'Asia/Kolkata',reducedMotion:width===390?'reduce':'no-preference'});const p=await ctx.newPage();p.setDefaultTimeout(4500);await p.route('**/*',r=>r.request().url().startsWith(host)||r.request().url().startsWith('http://127.0.0.1:8252/')||r.request().url().startsWith('file:')?r.continue():r.abort());p.on('pageerror',e=>console.log('JS error',e.message.slice(0,140)));return p};
+const fresh=async()=>{const ctx=await b.newContext({viewport:{width,height:width===390?844:900},timezoneId:width===390?'America/Los_Angeles':'Asia/Kolkata',reducedMotion:width===390?'reduce':'no-preference'});const p=await ctx.newPage();p.setDefaultTimeout(4500);await p.route('**/*',r=>r.request().url().startsWith(host)||r.request().url().startsWith('http://127.0.0.1:8252/')||r.request().url().startsWith('http://127.0.0.1:8253/')||r.request().url().startsWith('file:')?r.continue():r.abort());p.on('pageerror',e=>console.log('JS error',e.message.slice(0,140)));return p};
 async function test(name,fn){
 const p=await fresh(),go=async url=>{await p.goto(host+url);await p.waitForTimeout(350)},get=k=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),k),seed=async(data={})=>{await go('index.html');await p.evaluate(obj=>{for(const [k,v] of Object.entries(obj))localStorage.setItem(k,JSON.stringify(v))},{'fieldnote-syllabus-v1':course,...data});await p.goto('about:blank')},L=s=>p.locator(s).first(),click=s=>L(s).click(),txt=t=>p.getByText(t,{exact:true}).filter({visible:true}).first().click();
 try{await fn({p,go,get,seed,L,click,txt});console.log('TEST PASS',width,name)}
 catch(e){console.log('TEST FAIL',width,name,e.message.slice(0,350),e.stack.split('\n').find(x=>x.includes('accept.cjs')));failures++;await p.screenshot({path:'evidence/fail-'+name+width+'.png'}).catch(()=>{})}finally{await p.context().close()}}
 await test('portable',async({p,txt,click,L})=>{
 await p.goto(require('node:url').pathToFileURL(require('node:path').resolve('Fieldnote-Graphite.html')).href);
-await click('#syllabus-paste');await L('#syllabus-text').fill(course.text);await click('#syllabus-write .fn-solid');await txt('Start quick practice');await L('.fn-options button').waitFor();await txt('Today');await L('#fn-daily .fn-mast').waitFor();await txt('Desk');await L('#diary-open-globe').click();await L('.fn-globe-dialog canvas').waitFor()
+await click('#syllabus-paste');await L('#syllabus-text').fill(course.text);await click('#syllabus-write .fn-solid');await txt('Start quick practice');await L('.fn-options button').waitFor();await txt('Today');await L('#fn-daily .fn-mast').waitFor();await txt('Workspace');await L('#diary-open-globe').click();await L('.fn-globe-dialog canvas').waitFor()
 });
 await test('recovery',async({p,go,seed,L,click,get,txt})=>{
 const task='aster-tasks-v1',widgets='fieldnote.diary.widgets.v1',grades='aster-grade-lab-v1',notes='aster-note';
@@ -95,7 +95,7 @@ await test('footer',async({p,go,seed,click,L})=>{
  await control.waitFor();let initial=await control.innerText();await control.click();assert.notEqual(initial,await control.innerText());await control.click();assert.equal(initial,await control.innerText());
 });
 await test('performance',async({p,go,seed,L})=>{
-for(const origin of ['http://127.0.0.1:8252/',host]){
+for(const origin of ['http://127.0.0.1:8253/',host]){
  await p.goto(origin+'index.html');await p.evaluate(c=>localStorage.setItem('fieldnote-syllabus-v1',JSON.stringify(c)),course);
  const timings=[];
  for(let i=0;i<4;i++){

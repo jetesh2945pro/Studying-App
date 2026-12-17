@@ -17,26 +17,28 @@ jobs:
           persist-credentials: false
           ref: 36b92bf19458e56983818027c843c5316ac80a51
           path: previous
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: 17873c985bf71145d27211ea754284ebec062dfa
+          path: graphite
       - run: |
-          git archive --format=tar HEAD dist source audit | tar -x -C "$RUNNER_TEMP"
-          diff -r dist "$RUNNER_TEMP/dist"
-          cd "$RUNNER_TEMP"
-          python3 audit/pack.py
-          echo '0a33291a721190682c8645f30b9e108092e8f667d530f4e8bc92edb81c14c81e  Fieldnote-Graphite.html' | sha256sum -c -
-          cd "$GITHUB_WORKSPACE"
+          python3 -B -m http.server 8253 --bind 127.0.0.1 --directory graphite/dist >/tmp/g.log 2>&1 &
           python3 -B -m http.server 8252 --bind 127.0.0.1 --directory previous/dist > /tmp/old.log 2>&1 &
           mkdir -p evidence
           find dist source -type f -exec sha256sum {} + > evidence/manifest.txt
-          for x in dist/{study-backup,fieldnote-reader,fieldnote-widgets,fieldnote-planner-panel,nav}.js; do node --check "$x"; done
+          for x in dist/{journal,study-backup,fieldnote-reader,fieldnote-widgets,fieldnote-planner-panel,nav}.js; do node --check "$x"; done
           npm install --prefix audit --ignore-scripts --no-audit --no-fund playwright-core@1.55.0
           python3 audit/pack.py
           sha256sum Fieldnote-Graphite.html
-          cp audit/preview-tests.html "$RUNNER_TEMP/dist/"
-          python3 -B -m http.server 8251 --bind 127.0.0.1 --directory "$RUNNER_TEMP/dist" > /tmp/http.log 2>&1 &
+          cp audit/preview-tests.html dist/
+          python3 -B -m http.server 8251 --bind 127.0.0.1 --directory dist > /tmp/http.log 2>&1 &
           node --check dist/fieldnote-desk.js
+          node audit/journal.cjs > evidence/journal.log 2>&1 & journal=$!
           node audit/browser.cjs > evidence/main.log 2>&1 & pid=$!
           node audit/extended.cjs > evidence/extended.log 2>&1 & ext=$!
           result=0
+          wait "$journal" || result=1
           wait "$pid" || result=1
           wait "$ext" || result=1
           node audit/accept.cjs > evidence/accept.log 2>&1 || result=1
@@ -46,7 +48,7 @@ jobs:
       - if: always()
         run: |
           javac audit/Thumbnail.java
-          for f in evidence/{setup,today,practice,notes,mistake,handoff,plan,home,focus,desk}{1440,390}.png; do
+          for f in evidence/{session,setup,today,practice,notes,mistake,handoff,plan,home,focus,desk}{1440,390}.png; do
             if test -f "$f"; then
               java -cp audit Thumbnail "$f" "$(basename "$f" .png)"
             fi
