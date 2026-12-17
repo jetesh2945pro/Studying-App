@@ -88,3 +88,21 @@
   rail.querySelectorAll('a').forEach(a=>{if(['Notes','Focus','Desk','Check','Search'].includes(a.textContent))a.classList.add('handy')});
  }
 })();
+
+/* A tab remembers the caret, never the notebook text. */
+(()=>{
+ const page=document.getElementById('noteBody');if(!page)return;
+ const key='fn-caret-'+(window.FieldnoteProfile?.sandbox?'sample':'notes');
+ function keep(){
+  if(!page.value||!page.getClientRects().length)return;
+  try{sessionStorage.setItem(key,JSON.stringify([page.selectionStart,page.selectionEnd,page.scrollTop]))}catch{}
+ }
+ function resume(){
+  if(location.hash!=='#notebook')return;
+  requestAnimationFrame(()=>{
+   try{const pos=JSON.parse(sessionStorage.getItem(key));if(pos&&page.value){page.setSelectionRange(pos[0],pos[1]);page.scrollTop=pos[2]}}catch{}
+  })
+ }
+ page.addEventListener('blur',keep);page.addEventListener('select',keep);
+ window.addEventListener('pagehide',keep);window.addEventListener('pageshow',resume);window.addEventListener('hashchange',resume)
+})();

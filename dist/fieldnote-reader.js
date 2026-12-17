@@ -114,7 +114,7 @@ function today(){
  const cards=savedCards(),due=cards.filter(isDue),practice=run(),ready=!!practice&&!practice.finished;
  const other=rows('fieldnote-focus-recall-v1').filter(x=>x.due<=now).length;
  const legacy=Object.entries(read(SRS,{})).filter(([id,v])=>!id.startsWith(ID+':')&&!id.startsWith('mod1-psyc:seed')&&v?.at<=Date.now()).length;
- const forgotten=needsWork().filter(x=>x.due<=now&&!cards.some(c=>c.q===x.q));
+ const forgotten=progress().filter(s=>s.misses).filter(x=>x.due<=now&&!cards.some(c=>c.q===x.q));
  const count=due.length+forgotten.length;
  const next=C.recommend(tasks,read(NEXT,{}),now,count+other+legacy);
  const pending=m.dates.filter(x=>!rows(TASK).some(t=>t.id===x.id));
@@ -418,7 +418,7 @@ function practice(){
   const weak=mode==='adaptive'?needsWork().filter(r=>r.due<=C.day()).map(r=>r.id):[];
   const ids=retry||[...new Set([...weak,...cards.map(c=>c.id)])];
   const order=ids.slice(0,mode==='adaptive'?4:20);
-  const r={source:m.id,mode,order,answers:[],at:0,misses:[],retry:!!retry,finished:false,deadline:mode==='exam'?Date.now()+order.length*60000:0};
+  const r={source:m.id,mode,order,reverse:weak,answers:[],at:0,misses:[],retry:!!retry,finished:false,deadline:mode==='exam'?Date.now()+order.length*60000:0};
   if(put(RUN,r))practice();
  }
  if(!prior){begin();return}
@@ -437,7 +437,7 @@ function practice(){
  const queue=state.order,correct=state.answers.filter(a=>a.right).length;
  const feedback=(c,response)=>{
   const section=el('div','','fn-feedback');
-  const reverse=!!state.retry,solution=reverse?c.term:c.answer;
+  const reverse=!!state.retry||!!state.reverse?.includes(c.id),solution=reverse?c.term:c.answer;
   section.append(sub(response.self?'Self-check':'Source check'),head(response.right?'That fits.':'Worth another look.'));
   if(!response.right){
    const wrong=byId(response.choice);
@@ -467,6 +467,9 @@ function practice(){
   if(state.answers[i])return;
   record(c,right,text);
   state.answers.push({id:c.id,right,text,choice,self});
+  if(!right&&savedCards().some(card=>card.q===c.q)){
+   const times=read(SRS,{});for(const card of savedCards().filter(card=>card.q===c.q))delete times[ID+':'+card.id];put(SRS,times)
+  }
   if(!right&&!state.misses.includes(c.id))state.misses.push(c.id);
   if(exam)advance();else persist();
  };
@@ -484,7 +487,7 @@ function practice(){
   if(state.deadline<=Date.now()){state.finished=true;persist();return}
   clock=setInterval(tick,500);tick();
  }
- const reverse=state.retry;
+ const reverse=state.retry||mode==='adaptive'&&!!state.reverse?.includes(c.id);
  const question=title(reverse?'Which term fits “'+c.answer+'”?':c.q);question.tabIndex=-1;out.append(question);
  const response=state.answers[i];
  if(response){

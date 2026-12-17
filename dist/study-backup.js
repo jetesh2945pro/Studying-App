@@ -47,7 +47,7 @@
   'fieldnote-globe-points-v1':x=>array(x,120,p=>array(p,2,Number.isFinite)&&Math.abs(p[0])<=180&&Math.abs(p[1])<=90),
   'fieldnote.whiteboard.v1':x=>object(x)&&id(x.id)&&array(x.boards,8,b=>object(b)&&id(b.id)&&text(b.title,100)&&array(b.objects,500,o=>object(o)&&id(o.id)&&['text','line','rect','ellipse','sticky','index','flash','stroke'].includes(o.type)&&optional(o.points,ps=>array(ps,1200,p=>object(p)&&Number.isFinite(p.x)&&Number.isFinite(p.y))))&&unique(b.objects))&&unique(x.boards)&&x.boards.some(b=>b.id===x.id)&&optional(x.meta,m=>records(m,20,id,object)),
   'fieldnote-plan-v2':x=>array(x,240,s=>object(s)&&id(s.id)&&text(s.title,160)&&date(s.date)&&Number.isInteger(s.minutes)&&s.minutes>0&&s.minutes<=240&&typeof s.locked==='boolean'&&typeof s.done==='boolean')&&unique(x),
-  'fieldnote-practice-v2':x=>object(x)&&id(x.source)&&['adaptive','recall','exam','tutor','written'].includes(x.mode)&&array(x.order,60,id)&&x.order.length>0&&array(x.answers,60,a=>object(a)&&id(a.id)&&typeof a.right==='boolean'&&text(a.text,1200))&&x.answers.every((a,i)=>a.id===x.order[i])&&array(x.misses,60,i=>x.order.includes(i))&&Number.isInteger(x.at)&&x.at>=0&&x.at<=x.order.length&&Number.isFinite(x.deadline)&&optional(x.draft,d=>text(d,1200)),
+  'fieldnote-practice-v2':x=>object(x)&&id(x.source)&&['adaptive','recall','exam','tutor','written'].includes(x.mode)&&array(x.order,60,id)&&x.order.length>0&&array(x.answers,60,a=>object(a)&&id(a.id)&&typeof a.right==='boolean'&&text(a.text,1200))&&x.answers.every((a,i)=>a.id===x.order[i])&&array(x.misses,60,i=>x.order.includes(i))&&Number.isInteger(x.at)&&x.at>=0&&x.at<=x.order.length&&Number.isFinite(x.deadline)&&optional(x.draft,d=>text(d,1200))&&optional(x.reverse,items=>array(items,500,id)),
   'fieldnote-preferences-v2':x=>object(x)&&ownKeys(x,['mode','home','minutes','days','quiet'])&&optional(x.days,d=>array(d,7,n=>Number.isInteger(n)&&n>=0&&n<=6))&&optional(x.minutes,n=>Number.isInteger(n)&&n>=5&&n<=240)&&optional(x.quiet,q=>typeof q==='boolean')&&optional(x.home,v=>['resume','today','desk','adaptive'].includes(v))&&optional(x.mode,v=>['assisted','adaptive','manual'].includes(v)),
   'fieldnote-return-v2':id,
   'fieldnote-study-skills-v1':x=>object(x)&&ownKeys(x,['calibration','contrast']),
@@ -116,8 +116,12 @@
   const d=make('dialog','');d.className='fn-recovery';const close=make('button','Close');close.onclick=()=>d.close();d.append(close,make('h2','Recovery workspace'),make('p','Read-only copies. Nothing here changes your current study data.'));
   for(const [k,v] of Object.entries(data)){
    const label=Object.keys(groups).find(g=>groups[g].includes(k))||k;
-   const block=make('pre',JSON.stringify(v,null,2));block.style.whiteSpace='pre-wrap';block.style.overflowWrap='anywhere';
-   d.append(make('h3',label+' · '+k),block);
+   const block=make('pre',JSON.stringify(v,null,2));
+   if(k!==copies&&localStorage.getItem(k)!==null){
+    const local=make('pre',JSON.stringify(JSON.parse(localStorage.getItem(k)),null,2));local.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere';
+    d.append(make('h3',label+' · On this device'),local)
+   }block.style.whiteSpace='pre-wrap';block.style.overflowWrap='anywhere';
+   d.append(make('h3',label+' · '+(k===copies?'Preserved versions':'Incoming')+' · '+k),block);
   }
   d.onclose=()=>d.remove();($('tools').closest('dialog')||document.body).append(d);d.showModal()
  }
