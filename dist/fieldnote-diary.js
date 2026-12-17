@@ -16,7 +16,16 @@ function rec(review,flash,now=new Date()){
  const f=Object.values(flash||{}).filter(x=>Number.isFinite(x?.at)&&x.at<=+now).length;
  return n?{id:'recall',label:n+' recall '+(n===1?'prompt':'prompts')+' due',href:'study.html#focus-reviews'}:f?{id:'flash',label:f+' '+(f===1?'flashcard':'flashcards')+' due',href:'study.html#study-drills'}:null;
 }
-if(typeof module!=='undefined'&&module.exports){module.exports={rank,rec,dateKey};return}
+function boardText(value, columns=22){
+ const chars=Array.from(String(value).trim().replace(/\s+/g,' ').toLocaleUpperCase());
+ if(!chars.length)return [];
+ if(chars.length<=columns)return [chars.join('')];
+ let split=chars.slice(0,columns+1).lastIndexOf(' ');
+ if(split<Math.ceil(columns*.55))split=columns;
+ const tail=Array.from(chars.slice(split).join('').trimStart());
+ return [chars.slice(0,split).join('').trimEnd(),tail.length>columns?tail.slice(0,columns-1).join('').trimEnd()+'…':tail.join('')];
+}
+if(typeof module!=='undefined'&&module.exports){module.exports={rank,rec,dateKey,boardText};return}
 const $=s=>document.getElementById(s), host=$('diary-title');
 if(!host)return;
 const make=(tag,text)=>{const node=document.createElement(tag);if(text)node.textContent=text;return node};
@@ -58,12 +67,30 @@ function dateStamp(){
  $('diary-date').dateTime=localDay();
  $('diary-date').textContent=n.toLocaleDateString('en-US',{month:'short'})+' ’'+String(n.getFullYear()).slice(-2);
 }
-function flap(value, identity=value){
- if(identity===previous)return;previous=identity;
- const panel=$('diary-flap');panel.replaceChildren();
- for(const [i,c] of Array.from(value.slice(0,15).toUpperCase()).entries()){
-  const span=make('span',c===' '?'\u00a0':c);span.style.setProperty('--delay',i*23+'ms');panel.append(span);
+let lastCells=[];
+function flap(value,identity=value){
+ if(identity===previous)return;
+ previous=identity;
+ const panel=$('diary-flap'),rows=boardText(value);
+ if(!rows.length)return;
+ const frag=document.createDocumentFragment(), next=[];
+ for(const [row,line] of rows.entries()){
+  const r=make('div');r.className='split-line';
+  next[row]=Array.from(line);
+  for(const [col,ch] of next[row].entries()){
+   const old=lastCells[row]?.[col]||' ';
+   const glyph=value=>value===' '?'\u00a0':value;
+   const tile=make('div');tile.className='split-tile';
+   for(const [className,letter] of [['split-top',ch],['split-bottom',ch],['split-fall',old],['split-rise',ch]]){
+    const half=make('b');half.className='split-half '+className;half.append(make('i',glyph(letter)));tile.append(half);
+   }
+   if(ch!==old){tile.classList.add('split-changed');tile.style.setProperty('--split-delay',Math.min(410,row*45+col*17)+'ms')}
+   if(!lastCells.length&&col>0&&col%11===0&&ch!==' ')tile.classList.add('split-heat');
+   r.append(tile);
+  }
+  frag.append(r);
  }
+ panel.replaceChildren(frag);lastCells=next;
 }
 function render(){
  const ts=current(), due=review(), override=pre().override;
@@ -75,13 +102,13 @@ function render(){
  ts[0]?{type:'task',task:ts[0],why:ts[0].due?'Earliest upcoming deadline':'First open task without a deadline'}:null;
  const link=$('diary-open'), next=$('diary-next-title'), why=$('diary-next-reason');
  if(action?.type==='task'){
-  const t=action.task;flap('NEXT TASK',t.id);next.textContent=t.title;
+  const t=action.task;flap(t.title,'t:'+t.id+':'+t.title);next.textContent=t.title;
   why.textContent=action.why+(t.due?' · '+new Date(t.due+'T12:00').toLocaleDateString(undefined,{month:'short',day:'numeric'}):'')+(pre().difficulty?.[t.id]==='hard'?' · Hard':'');
   link.href='./#outlineTasks';link.textContent='Open to-do';
  }else if(action?.type==='review'){
-  flap('REVIEW DUE',action.due.label);next.textContent=action.due.label;why.textContent=action.why;link.href=action.due.href;link.textContent='Start review';
+  flap(action.due.label,'r:'+action.due.label);next.textContent=action.due.label;why.textContent=action.why;link.href=action.due.href;link.textContent='Start review';
  }else{
-  flap('READY TO STUDY');next.textContent='Choose one thing to work on';why.textContent='Add a task or start with your own study file.';link.href='study.html#study-sprint';link.textContent='Open Study Sprint';
+  flap('Ready to study');next.textContent='Choose one thing to work on';why.textContent='Add a task or start with your own study file.';link.href='study.html#study-sprint';link.textContent='Open Study Sprint';
  }
  $('diary-done').hidden=action?.type!=='task';renderProgress();
 }

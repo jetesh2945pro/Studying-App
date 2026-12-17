@@ -21,7 +21,8 @@ for(const [page,group] of [['index.html','home'],['study.html','study']]){
  const links=[bundles.core,bundles[group]].map(f=>'<link rel="stylesheet" href="'+f+'">').join('');
  if(!clean.includes('</head>'))throw Error('Missing head in '+page);
  const typography='<link rel="stylesheet" href="antonio-ink.css">';
- writeFileSync(new URL(page,dist),clean.replace(typography,'').replace('</head>',links+typography+'</head>'));
+ const motion='<link rel="stylesheet" href="fieldnote-interactions.css">';
+ writeFileSync(new URL(page,dist),clean.replace(typography,'').replace(motion,'').replace('</head>',links+typography+motion+'</head>'));
 }
 const current=Object.values(bundles).sort();
 const history=[current,...prior.filter(set=>Array.isArray(set)&&set.join(',')!==current.join(','))].slice(0,3);

@@ -1,0 +1,35 @@
+/* Split-flap motion and gooey search, implemented in native CSS/SVG. */
+.fn-shell .diary-flap{display:grid;justify-content:start;gap:4px;max-width:100%;margin:0 0 1rem;--split-w:clamp(10px,2vw,25px);--split-h:clamp(16px,3vw,38px);--split-gap:clamp(1px,.24vw,3px)}
+.split-line{display:flex;gap:var(--split-gap);min-width:0;max-width:100%;overflow:visible}
+.split-tile{position:relative;width:var(--split-w);height:var(--split-h);flex:0 0 var(--split-w);perspective:170px;isolation:isolate;font:700 clamp(.58rem,1.55vw,1.25rem)/1 ui-monospace,monospace;color:#edeef0;text-shadow:none}
+.split-tile:after{content:"";position:absolute;z-index:4;pointer-events:none;top:50%;left:0;right:0;height:1px;background:#09090a;box-shadow:-1px 0 #777b84,1px 0 #777b84}
+.split-half{position:absolute;left:0;right:0;display:block;height:50%;overflow:hidden;backface-visibility:hidden;border:1px solid #43484e;font:inherit}
+.split-half i{display:grid;place-items:center;position:absolute;width:100%;height:var(--split-h);font:inherit;left:0;top:-1px}
+.split-top,.split-fall{top:0;border-bottom:0;border-radius:3px 3px 0 0;background:linear-gradient(0deg,#28292c,#3e4247);}
+.split-bottom,.split-rise{bottom:0;border-top:0;border-radius:0 0 3px 3px;background:linear-gradient(0deg,#292c30,#191a1c);}
+.split-bottom i,.split-rise i{top:auto;bottom:-1px}
+.split-fall,.split-rise{visibility:hidden;z-index:2}
+.split-changed .split-fall{visibility:visible;animation:split-down .25s cubic-bezier(.46,.03,.84,.41) var(--split-delay) both;transform-origin:center bottom}
+.split-changed .split-rise{visibility:visible;animation:split-up .27s cubic-bezier(.17,.86,.36,1.06) calc(var(--split-delay) + .24s) both;transform-origin:center top}
+.split-changed .split-bottom{animation:split-hold .25s steps(1,jump-end) var(--split-delay) both}
+.split-heat{color:#82e5f2}.split-heat .split-top{border-top-color:#7799a5}
+@keyframes split-down{0%{transform:rotateX(0)}99%{opacity:1}100%{transform:rotateX(-90deg);opacity:0;visibility:hidden}}
+@keyframes split-up{0%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+@keyframes split-hold{0%{opacity:0}100%{opacity:1}}
+.fn-goo-definition{position:absolute;pointer-events:none}
+.fn-shell .fn-top-search{border:0;background:none;box-shadow:none;isolation:isolate;gap:6px;padding:2px 2px 2px 12px;overflow:visible;min-height:42px}
+.fn-shell .fn-goo-art{position:absolute;z-index:-1;inset:0;pointer-events:none;filter:url(#fn-goo)}
+.fn-goo-art i{position:absolute;height:38px;top:2px;background:#31363b;box-shadow:inset 0 1px 1px #a3a8ae57}
+.fn-goo-art i:first-child{left:0;right:49px;border-radius:999px;transition:right .35s cubic-bezier(.2,.85,.24,1),background .28s ease}
+.fn-goo-art i:last-child{right:0;width:38px;border-radius:50%;transition:transform .35s cubic-bezier(.2,.85,.24,1),width .35s cubic-bezier(.2,.85,.24,1),background .28s ease}
+.fn-shell .fn-top-search:before{opacity:0;transition:none}
+.fn-shell .fn-top-search:focus-within{box-shadow:none}
+.fn-top-search:focus-within .fn-goo-art i:first-child{right:22px;background:#4a5d68}
+.fn-top-search:focus-within .fn-goo-art i:last-child{transform:translateX(-6px);width:43px;background:#4a5d68}
+.fn-shell .fn-top-search input{padding:7px 4px 7px 0;min-height:36px}
+.fn-shell .fn-top-search button{flex:0 0 36px;width:36px;color:#a3e8f2;border-radius:50%}
+.fn-shell .fn-top-search:focus-within button{color:#dcf8ff}
+.fn-shell .fn-top-search input:focus-visible{outline:2px solid #74e6f3;outline-offset:2px;border-radius:6px}
+@media(max-width:690px){.fn-shell .diary-flap{--split-w:clamp(8px,3.2vw,21px);--split-h:clamp(15px,4.2vw,28px)}.split-tile{font-size:clamp(.54rem,2.3vw,.93rem)}}
+@media(prefers-reduced-motion:reduce){.split-tile .split-half{animation:none!important}.split-tile :is(.split-fall,.split-rise){visibility:hidden}.fn-goo-art i{transition:none!important}}
+@media(forced-colors:active){.split-tile .split-half{background:Canvas;color:CanvasText;border-color:ButtonText}.fn-shell .fn-top-search{border:1px solid ButtonText}.fn-goo-art{display:none}}

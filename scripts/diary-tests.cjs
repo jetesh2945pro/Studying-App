@@ -9,3 +9,10 @@ assert.equal(rec([{q:'x',a:'y',due:'2026-12-16'}],{a:{at:+dt-5}},dt).id,'recall'
 assert.equal(rec([{q:'x',a:'y',due:'2026-12-17'}],{a:{at:+dt-5}},dt).id,'flash');
 assert.equal(rec([{q:'x',a:'y',due:'malformed'}],{},dt),null);
 console.log('Diary: overdue ordering, difficulty tie-break and due reviews verified.');
+const {boardText}=require('../dist/fieldnote-diary.js');
+assert.deepEqual(boardText(' Read   chapter 1 '),['READ CHAPTER 1']);
+const lines=boardText('Read this and then check what you can remember');
+assert.equal(lines[0],'READ THIS AND THEN');
+assert.match(lines[1],/^CHECK WHAT YOU CAN R.*…$/);
+assert.ok(boardText('A'.repeat(90)).every(l=>Array.from(l).length<=22));
+assert.equal(boardText('').length,0);
