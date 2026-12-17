@@ -144,7 +144,7 @@ if($('backup-tools')&&!get()){
  restore.type='button';restore.textContent='Restore a backup';
  restore.onclick=()=>{
   moved.append(backup);part('entry').hidden=true;part('title').textContent='Restore saved work';
-  part('caption').textContent='Preview the categories first. Only empty ones can be restored.';
+  part('caption').textContent='Preview the categories first. Existing work is protected. Review the merge before saving.';
   const close=document.createElement('button');close.textContent='Back to setup';moved.append(close);
   backup.querySelectorAll('details').forEach(d=>d.open=true);
   close.onclick=()=>{parent.insertBefore(backup,following);moved.replaceChildren();view('entry')};
