@@ -1,0 +1,87 @@
+/* The Journal edition. Keep paper for reading and graphite for controls. */
+:root{--j-hot:#ff7256;--j-ink:#191a1b;--j-rule:#54565a;--j-berry:#a22435;--j-paper:#faf6eb}
+body :is(button,a,input,textarea,summary,[tabindex]):focus-visible{outline:3px solid #ffa14e!important;outline-offset:3px;box-shadow:0 0 0 5px #231f20!important}
+body .jump-items a{overflow-wrap:anywhere;min-width:0;white-space:normal}
+body .fn-nav .fn-brand img{filter:hue-rotate(251deg) saturate(170%)}
+body .fn-nav .fn-brand{min-width:0}
+body.fn-shell .book-header .fn-navlinks a.j-workspace,body .j-workspace{font-weight:740;color:#ffc2b2!important;letter-spacing:-.02em}
+body.fn-shell .fn-top.book-header .fn-navlinks a.search-short,body.fn-shell .fn-top.book-header .fn-top-search,body.fn-shell .fn-top.book-header .fn-nav .fn-ask{display:none!important}
+body .jump-key{display:inline-flex;align-items:center;gap:10px;font:650 14px system-ui;color:#f8f7f5;min-height:42px}
+body .jump-key:before{content:'';display:inline-block;width:11px;height:11px;border:2px solid #f3f2ed;border-radius:50%;box-shadow:6px 6px 0 -6px #fff}
+.j-sheet,.j-sheet *{box-sizing:border-box}
+body dialog.j-sheet{position:fixed;inset:0;margin:auto!important;width:min(540px,95vw);padding:0 24px 20px;border:1px solid #62656a;border-radius:18px;max-height:90dvh;overflow:auto;background:#1e2023;color:white;font:16px/1.45 system-ui;box-shadow:0 26px 120px #0008;overscroll-behavior:contain;color-scheme:dark}
+.j-sheet::backdrop{background:#060709be}
+.j-sheet header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 0;border-bottom:1px solid var(--j-rule);margin-bottom:16px}
+.j-sheet h2,.j-sheet h3{font:normal 35px/1.06 Georgia,serif;letter-spacing:-.045em;margin:0;overflow-wrap:anywhere;color:inherit}
+.j-sheet h2:focus{outline:none!important;box-shadow:none!important}
+.j-sheet p{margin:12px 0 18px;color:#e6e7e8;overflow-wrap:anywhere}
+.j-sheet label,.j-sheet .j-eyebrow,.j-sheet .j-budget{display:block;color:#ffb6a6;font:680 13px/1.45 system-ui;letter-spacing:.04em;margin-top:1rem}
+.j-sheet label input,.j-edit input{font:16px/1.3 system-ui;display:block;padding:.68rem;border-radius:8px;border:1px solid #82858d;width:100%;min-width:0;color:white;background:#131517;margin-top:6px}
+body .j-edit input{color:#171719;background:white;border:1px solid #777}
+body .j-sheet :is(a,button),body .j-picks :is(a,button),body .j-actions button,body .j-causes button,body .j-edit button,body .j-edit-btn{
+ display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:42px;max-width:100%;font:650 14px/1.3 system-ui;text-decoration:none;background:#303337;border:1px solid #5b5e62;border-radius:9px;color:#f9f7f1;padding:8px 13px;cursor:pointer;overflow-wrap:anywhere;white-space:normal;box-shadow:0 1px 2px #0002}
+body .j-sheet :is(a,button):hover,body .j-actions button:hover,body .j-picks button:hover{border-color:#ff987e}
+body .j-sheet .j-hot,body .j-picks [aria-pressed=true],body .j-causes [aria-pressed=true],body .j-actions .j-build{color:#240f0c;background:var(--j-hot);border-color:#ff937d}
+.j-picks,.j-causes,.j-actions,.j-edit{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-block:12px}
+.j-picks{max-height:140px;overflow:auto;padding:4px}
+.j-body>:is(a,button){margin:6px 7px 0 0}
+.j-sheet .j-small{font-size:14px;color:#babdc3}
+.j-sheet .j-status{color:#ffb19d;margin:0}
+.j-sheet progress{width:100%;accent-color:var(--j-hot);height:8px}
+.j-steps{padding:0;margin:6px 0 12px}
+.j-steps li{display:grid;align-items:center;grid-template-columns:1fr 61px 44px;gap:6px;padding:5px 0;border-top:1px solid var(--j-rule);min-height:44px;font-size:15px}
+.j-steps li span{font-variant-numeric:tabular-nums;color:#d7d9dd}
+body .fn-reminder-item{flex-wrap:wrap;align-items:center}
+body .fn-reminder-item .fn-reminder-label{flex:1;min-width:0}
+body .fn-reminder-item .j-edit-btn{font-size:13px;padding:6px 10px;color:#832318;background:transparent;border:0;box-shadow:none}
+.j-edit{width:100%;box-sizing:border-box}.j-edit input{box-sizing:border-box}
+body .diary-lead{min-height:0;padding-block:clamp(20px,3vw,50px)}
+body .diary-lead #diary-title{display:none}
+body .diary-lead .diary-flap{margin:1.1rem 0}
+body .diary-lead #diary-next-title{font:normal clamp(36px,4vw,70px)/1.06 Georgia,serif;letter-spacing:-.045em;max-width:23ch}
+body .diary-lead .diary-label,body .diary-mast .diary-edition span{color:#ff967a}
+body .diary-hero-art{filter:hue-rotate(315deg) saturate(1.3)}
+body #desk>.j-actions{border-top:1px solid var(--j-rule);padding-top:12px}
+body .j-fold summary,body #fn-log-tools>summary{display:list-item!important;cursor:pointer;min-height:44px;padding-block:10px;font:650 15px/1.5 system-ui}
+body #fn-daily{--accent:var(--j-berry);color:#191a1b}
+body #fn-daily .fn-mast{font:740 clamp(48px,6.5vw,99px)/1.1 Antonio,Impact,sans-serif;letter-spacing:-.048em;text-transform:uppercase;text-align:center;margin:0 0 18px}
+body #fn-daily .fn-datebar{border-top:3px double #1b1b19;border-bottom:1px solid #2d2925;font:650 15px system-ui}
+body #fn-daily .fn-front{align-items:center;border-bottom:none;padding-block:clamp(18px,2vw,34px)}
+body #fn-daily .fn-front h2{font:500 clamp(38px,4.8vw,78px)/1.04 Georgia,serif;letter-spacing:-.05em;margin:12px 0}
+body #fn-daily .fn-front .fn-solid,body #fn-daily .j-actions .j-build{border-radius:4px;color:white;background:#a4261c;border:1px solid #7e1915;text-decoration:none}
+body #fn-daily .daily-resume .fn-solid,body #fn-daily .j-add{background:#212225;color:#fff;border-radius:4px}
+body #fn-daily .j-flap{display:flex;gap:2px;margin:0;perspective:280px}
+body #fn-daily .j-flap span{background:linear-gradient(#27282a 49%,#000 49%,#000 54%,#17191b 54%);border-radius:3px;color:white;display:grid;place-items:center;width:23px;height:30px;font:750 19px/1.1 ui-monospace,monospace;letter-spacing:0;box-shadow:0 2px 0 #999}
+body #fn-daily .j-flap span:nth-child(5){visibility:hidden;width:7px}
+.j-week{display:flex;align-items:center;gap:24px;flex-wrap:wrap;border-top:1px solid #292623;border-bottom:3px double #292623;padding:10px 0;font:650 14px/1.3 system-ui}
+.j-week .j-actions{margin:0}
+.j-days{display:flex;flex:1;justify-content:space-evenly;min-width:min(100%,260px)}
+.j-days span{text-align:center;font-size:12px;color:#525356;display:grid;gap:2px}
+.j-days b{font-variant-numeric:tabular-nums;font-size:15px}
+.j-days .logged b{color:var(--j-berry)}
+body #fn-daily .fn-columns{margin-top:1rem;padding-top:0;border-top:0}
+body #fn-daily .fn-columns h3{font-style:italic}
+body #fn-quiz .fn-options button{border-left:3px solid #73777e}
+body #fn-quiz .fn-options button:is(:hover,:focus-visible){border-left-color:#ff7956;background:#383336}
+body #fn-quiz .fn-modes button[aria-pressed=true]{color:#ffbea9;box-shadow:inset 0 -2px var(--j-hot)}
+body #fn-quiz .fn-feedback,body #reviews .fn-review{border-left:3px solid var(--j-hot);padding-left:clamp(12px,2vw,28px)}
+body #fn-notice{pointer-events:none}
+@media(max-width:800px){
+ body .jump-key:before{display:none}
+ body.fn-shell .fn-top.book-header .fn-navlinks a.handy{font-size:13px;padding-inline:4px}
+ body #fn-daily .fn-mast{font-size:clamp(26px,8.6vw,55px);line-height:1.15;margin-bottom:12px}
+ body #fn-daily .fn-datebar{font-size:12px;flex-wrap:wrap}
+ body #fn-daily .fn-front{padding-block:14px}
+ body #fn-daily .fn-front h2{font-size:clamp(30px,8.8vw,52px);margin-block:9px}
+ body #fn-daily .j-flap span{font-size:14px;width:17px;height:22px}
+ .j-week{gap:10px;justify-content:space-between}
+ .j-week .j-actions{order:-1;justify-content:space-between;width:100%}
+ body #fn-daily .j-actions button{font-size:13px;padding:8px}
+ body dialog.j-sheet{padding-inline:16px}
+ .j-sheet h2,.j-sheet h3{font-size:28px}
+ body .diary-lead #diary-next-title{font-size:35px}
+ .j-sheet .j-picks button{font-size:13px;padding:7px 9px}
+ body .j-causes button{min-height:44px}
+ body .j-sheet input[type=date]{appearance:none;min-height:44px}
+}
+@media(prefers-reduced-motion:reduce){body .j-flap span,body .diary-flap *{animation:none!important;transition:none!important}}

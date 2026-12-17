@@ -5,7 +5,7 @@
  function sync(){
   pending=false;
   for(const d of document.querySelectorAll('details')){
-   if(sections.has(d))continue;
+   if(sections.has(d)||d.id==='fn-log-tools'||d.matches('.j-fold'))continue;
    sections.add(d);const attachment=d.id==='coachDocuments';if(!attachment)d.open=true;d.classList.add('fn-inline-section');
    const caption=d.querySelector(':scope > summary');if(!caption)continue;
    const heading=document.createElement('div');heading.className='fn-inline-heading';heading.setAttribute('role','heading');heading.setAttribute('aria-level','3');

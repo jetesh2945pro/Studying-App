@@ -43,12 +43,19 @@
  const node=(tag,text,cls)=>{const n=document.createElement(tag);n.textContent=text;n.className=cls||'';return n};
  const link=id=>{const a=node('a',paths[id][0]);a.href=paths[id][1];a.dataset.fnRoute=id;return a};
  if(rail)rail.querySelector('[data-fn-route=planning]').before(link('reviews'));
- const palette=node('dialog','','jump-palette');palette.setAttribute('aria-label','Find a tool');
+ const desk=(rail||nav).querySelector('[data-fn-route=desk]')||link('desk');
+ desk.textContent='Workspace';desk.className='handy j-workspace';desk.title='Desk, notebook and quick tools';
+ if(!rail)nav.append(desk);
+ const palette=node('dialog','','jump-palette');palette.setAttribute('aria-label','Search Fieldnote');
  const search=node('input',''),list=node('div','','jump-items'),bar=node('div','','jump-bar'),close=node('button','Close'),open=node('button','Find ⌘K','jump-key');
- search.placeholder='Find a tool or workspace';search.type='search';search.setAttribute('aria-label','Filter tools');
+ search.placeholder='Search tools, notes and plans';search.type='search';search.setAttribute('aria-label','Search your Fieldnote');
  close.onclick=()=>palette.close();open.type=close.type='button';bar.append(search,close);
  const hint=node('p','Pin up to four shortcuts. Press Enter to open the first result.');hint.role='status';
- palette.append(bar,hint,list);document.body.append(palette);
+ const quick=node('div','','j-picks'),start=node('button','My session'),capture=node('button','+ Capture');
+ start.onclick=()=>{palette.close();Journal.plan()};capture.onclick=()=>{palette.close();Journal.capture()};
+ const research=link('lab');research.textContent='Research sources ↗';research.onclick=()=>palette.close();
+ quick.append(start,capture,research);
+ palette.append(bar,quick,hint,list);document.body.append(palette);
  const pinned=node('div','','jump-pins');pinned.setAttribute('aria-label','Pinned tools');
  const readPins=()=>{const value=S.read(key,[]);return Array.isArray(value)?value.filter(k=>Object.hasOwn(paths,k)).slice(0,4):[]};
  function refresh(){
@@ -65,13 +72,29 @@
    };
    a.onclick=()=>palette.close();row.append(a,pin);list.append(row);
   }
-  if(!list.children.length)list.append(node('p','No tools found. Try “notes” or “review”.'))
+  const q=search.value.toLowerCase().trim();
+  if(q){
+   const add=(key,kind,label,body='')=>{
+    if(!label&&!body||list.children.length>=36)return;
+    const content=(label+' '+body).replace(/\s+/g,' '),i=content.toLowerCase().indexOf(q);if(i<0)return;
+    const a=link(key),row=node('div');a.textContent=kind+' · '+(i>32?'…':'')+content.slice(Math.max(0,i-32),i+65);a.onclick=()=>palette.close();row.append(a);list.append(row)
+   };
+   if(!S.read('aster-notebook-vault-v1')){
+    const note=S.read('aster-note');if(note)add('notebook','Notebook',note.title,note.body)
+   }
+   for(const [k,route,label] of [['aster-tasks-v1','planning','Reminder'],['fieldnote-plan-v2','planning','Session'],['fn-progress-v3','reviews','Topic'],['prism-shelf','saved','Saved source']]){
+    const rows=S.read(k);if(Array.isArray(rows))for(const r of rows)if(r)add(route,label,r.title||r.term||r.name||'',r.due||r.date||'')
+   }
+   const notes=S.read('fieldnote.diary.widgets.v1')?.notes;
+   if(Array.isArray(notes))for(const n of notes)add('diary','Sticky',n.text);
+   hint.textContent=list.children.length?list.children.length+' local results · Enter opens the first destination.':'No local matches. Try “notes” or “practice”.'
+  }else hint.textContent='Search stays on this device. Pin up to four shortcuts.';
  }
  function show(){if(document.querySelector('dialog[open]'))return;search.value='';refresh();palette.showModal();search.focus()}
  search.oninput=refresh;search.onkeydown=e=>{if(e.key==='Enter')list.querySelector('a')?.click()};open.onclick=show;
  window.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'&&!e.isComposing){e.preventDefault();e.stopImmediatePropagation();if(palette.open)palette.close();else show()}},true);
  nav.append(open,pinned);refresh();
- open.textContent=matchMedia('(max-width:800px)').matches?'Find':/Mac|iPhone|iPad/.test(navigator.platform)?'Find ⌘K':'Find Ctrl K';
+ open.textContent='Search';open.title='Search your work (⌘K or Ctrl K)';
  const help=document.querySelector('#fn-shortcuts-open');
  if(help){const shortcuts=node('button','Keyboard shortcuts');shortcuts.onclick=()=>{palette.close();help.click()};palette.append(shortcuts)}
  for(const a of document.querySelectorAll('a[href^="downloads/"]'))if(typeof window.previewAsset==='function'||!location.protocol.startsWith('file')){
@@ -84,7 +107,7 @@
  const mark=()=>{for(const a of dock.children)a.setAttribute('aria-current',S.route()===a.dataset.fnRoute?'page':'false')};mark();window.addEventListener('hashchange',mark);
  const home=nav.querySelector('.fn-brand');if(home){home.href='index.html#diary';home.setAttribute('aria-label','Fieldnote Home')}
  if(rail){
-  const searchLink=link('lab');searchLink.className='search-short';rail.append(searchLink);
+  const searchLink=link('lab');searchLink.className='search-short';searchLink.textContent='Research';rail.append(searchLink);
   rail.querySelectorAll('a').forEach(a=>{if(['Notes','Focus','Desk','Check','Search'].includes(a.textContent))a.classList.add('handy')});
  }
 })();
