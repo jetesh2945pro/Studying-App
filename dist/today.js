@@ -85,6 +85,7 @@ if(typeof document!=='undefined')(()=>{
   const plan=read('aster-exam-prep-v1:plan',null), now=new Date();
   const m=base.model({plan,tasks:read('aster-tasks-v1',[]),events:read('aster-coach-schedule-v1',[]),flash:read('aster-srs-v1',{}),mistakes:read('aster-exam-prep-v1:mistakes',[]),log:scratch},now);
   text('today-date',now.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}));
+  const edition=$('today-edition');if(edition){edition.dateTime=base.date(now);edition.textContent=now.toLocaleDateString('en-US',{month:'short'})+' ’'+String(now.getFullYear()).slice(-2)}
   text('today-next-title',m.next.title);text('today-next-detail',m.next.detail);text('today-next-link',m.next.label);$('today-next-link').href=m.next.link;
   const bar=$('today-plan-progress'), rows=Array.isArray(plan?.rows)?plan.rows:[];
   bar.hidden=!rows.length;if(rows.length){bar.max=rows.length;bar.value=rows.filter(r=>r.done).length;}

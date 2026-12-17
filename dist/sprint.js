@@ -15,15 +15,21 @@ function sprintFileCards(text){
  }
  return cards;
 }
-if(typeof module!=='undefined')module.exports={fileCards:sprintFileCards};
+function sprintStudyGuide(text){
+ const source=String(text).slice(0,150000);
+ const cards=sprintFileCards(source);
+ const highlights=Array.from(new Set(source.split(/\n+|(?<=[.!?])\s+/).map(s=>s.trim()).filter(s=>s.length>=15&&s.length<=500))).slice(0,8);
+ return {highlights,prompts:cards.slice(0,6)};
+}
+if(typeof module!=='undefined')module.exports={fileCards:sprintFileCards,studyGuide:sprintStudyGuide};
 if(typeof document!=='undefined')(()=>{
  const get=id=>document.getElementById('sprint-file'+(id?'-'+id:'')),file=get('');if(!file)return;
  const status=get('status'),stage=get('stage'),actions=get('actions'),drop=document.getElementById('sprint-drop'),label=get('label');
- let deck=[],position=0,kind='',shown=false,epoch=0,attempt='';
+ let guide={highlights:[],prompts:[]},deck=[],position=0,kind='',shown=false,epoch=0,attempt='';
  const make=(tag,text)=>{const node=document.createElement(tag);if(text)node.textContent=text;return node};
  const btn=(label,fn)=>{const b=make('button',label);b.type='button';b.onclick=fn;return b};
  const say=t=>{status.textContent=t};
- function reset(){deck=[];position=0;kind='';shown=false;attempt='';stage.hidden=true;stage.replaceChildren();actions.hidden=true}
+ function reset(){guide={highlights:[],prompts:[]};stage.classList.remove('fn-flashcard-depth');deck=[];position=0;kind='';shown=false;attempt='';stage.hidden=true;stage.replaceChildren();actions.hidden=true}
  async function readFile(f){
   if(f.size>10*1024*1024)throw new RangeError('Choose a file up to 10 MB.');
   if(/\.(?:txt|md|markdown)$/i.test(f.name))return {text:await f.text(),truncated:false};
@@ -47,7 +53,7 @@ if(typeof document!=='undefined')(()=>{
   if(!f){if(label)label.textContent='Drop a study file here';say('');return;}
   if(label)label.textContent=f.name;
   say('Reading your file…');
-  try{const input=await readFile(f);if(stamp!==epoch)return;deck=sprintFileCards(input.text);actions.hidden=false;get('quiz').disabled=get('cards').disabled=!deck.length;say(deck.length?deck.length+' prompts ready from '+f.name+'.'+(input.truncated?' Used the beginning of this PDF (up to 30 pages).':''):'No usable sentences found. Try complete sentences or “term: definition” lines. Scanned PDFs are not supported.');}
+  try{const input=await readFile(f);if(stamp!==epoch)return;deck=sprintFileCards(input.text);guide=sprintStudyGuide(input.text);actions.hidden=false;get('guide').disabled=!guide.highlights.length&&!guide.prompts.length;get('quiz').disabled=get('cards').disabled=!deck.length;say(deck.length?deck.length+' prompts ready from '+f.name+'.'+(input.truncated?' Used the beginning of this PDF (up to 30 pages).':''):'No usable sentences found. Try complete sentences or “term: definition” lines. Scanned PDFs are not supported.');}
   catch(e){if(stamp!==epoch)return;file.value='';if(label)label.textContent='Drop a study file here';say(e instanceof RangeError?e.message:'Could not read this file. Try TXT, Markdown, or an unlocked PDF with selectable text.');}
  }
  file.addEventListener('change',()=>loadStudyFile(file.files[0]));
@@ -64,9 +70,24 @@ if(typeof document!=='undefined')(()=>{
    file.value='';loadStudyFile(incoming[0]);
   });
  }
+ get('replace').onclick=()=>file.click();
+ get('guide').onclick=()=>{
+  if(!guide.highlights.length&&!guide.prompts.length)return;
+  stage.replaceChildren();stage.classList.remove('fn-flashcard-depth');stage.hidden=false;
+  const title=make('h3','Study guide from your file');title.tabIndex=-1;
+  stage.append(title,make('p','Read the key excerpts, then try the practice prompts without looking back.'));
+  const highlights=make('ul');
+  for(const line of guide.highlights)highlights.append(make('li',line));
+  if(highlights.children.length)stage.append(make('h4','Key excerpts'),highlights);
+  if(guide.prompts.length)stage.append(make('h4','Practice prompts'));
+  for(const prompt of guide.prompts){
+   const item=make('details');item.append(make('summary',prompt.q),make('p',prompt.a));stage.append(item);
+  }
+  title.focus({preventScroll:true});
+ };
  get('clear').onclick=()=>{epoch++;reset();file.value='';if(label)label.textContent='Drop a study file here';say('File removed.');file.focus()};
  function render(){
-  stage.replaceChildren();stage.hidden=false;
+  stage.replaceChildren();stage.hidden=false;stage.classList.toggle('fn-flashcard-depth',kind==='card');
   const card=deck[position],title=make('h4',(kind==='quiz'?'Question ':'Flashcard ')+(position+1)+' of '+deck.length);
   title.tabIndex=-1;stage.append(title,make('p',card.q));
   if(shown){

@@ -1,17 +1,17 @@
 [
   [
     "theme-core.f5a2a01fd79a.css",
+    "theme-home.0606bdc7adcb.css",
+    "theme-study.22bb1f787a9e.css"
+  ],
+  [
+    "theme-core.f5a2a01fd79a.css",
+    "theme-home.1fa49d10ba04.css",
+    "theme-study.94dc84a635e1.css"
+  ],
+  [
+    "theme-core.f5a2a01fd79a.css",
     "theme-home.93fc7354540e.css",
     "theme-study.98791250b020.css"
-  ],
-  [
-    "theme-core.f5a2a01fd79a.css",
-    "theme-home.93fc7354540e.css",
-    "theme-study.75af84b959b0.css"
-  ],
-  [
-    "theme-core.f5a2a01fd79a.css",
-    "theme-home.93fc7354540e.css",
-    "theme-study.7f7e45c3874a.css"
   ]
 ]

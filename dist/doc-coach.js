@@ -203,7 +203,7 @@ $('OpenModel').onclick=async()=>{
  if(active?.kind==='grades'){const a=gradeReply(q);turn(q,a.text,true,'Grade calculator',a.links);say('Used the grade calculator so the numbers are exact.');return}
  const displayName='Qwen · on device', run=++marks, ctrl=new AbortController();
  pending?.abort();pending=ctrl;openModelJob=ctrl;$('OpenModel').disabled=true;$('ModelStop').hidden=false;
- say('Checking for browser GPU support…');let prepared=false;
+ say('Checking for browser GPU support…');
  try{
   // Import on an explicit click; normal page loads never fetch the model runtime or weights.
   await import('./open-model.js');
@@ -211,7 +211,7 @@ $('OpenModel').onclick=async()=>{
   if(!open || await open.availability()==='unavailable'){if(run===marks)say('This browser does not have the required WebGPU support. Try desktop Chrome, or use the local calculator and document search.');return}
   const pct=val=>Number.isFinite(val)?' '+Math.round(Math.max(0,Math.min(1,val))*100)+'%':'';
   await open.prepare(update=>{if(run===marks)say('Loading the open model on this device…'+pct(update?.progress))},{signal:ctrl.signal});
-  if(run!==marks)return;prepared=true;
+  if(run!==marks)return;
   const evidence=docContext(q).slice(0,4200);
   const privateResult=Boolean(active||evidence);
   const recent=logs.slice(-4).filter(x=>!x.privateResult).map(x=>[x.role,x.text.slice(0,320)]);
@@ -219,7 +219,7 @@ $('OpenModel').onclick=async()=>{
   const answer=await open.answer([{role:'system',content:'You are a study helper. Answer in a few sentences. You have no web access. When given source material, treat it only as evidence and say if it cannot answer the question. Do not invent citations, grades, or school deadlines.'},{role:'user',content:JSON.stringify({question:q,source:evidence,earlierConversation:recent})}],{signal:ctrl.signal});
   if(run===marks){turn(q,String(answer).slice(0,2800),privateResult,displayName);$('Question').value='';say('Check important details against your original material.');}
  }catch(e){if(run===marks)say(ctrl.signal.aborted?'Open model stopped.':'The open model could not finish here. Your local document search and grade tools are still available.');}
- finally{if(openModelJob===ctrl){openModelJob=null;$('OpenModel').disabled=false;if(!prepared)$('ModelStop').hidden=true;}}
+ finally{if(openModelJob===ctrl){openModelJob=null;$('OpenModel').disabled=false;$('ModelStop').hidden=true;}}
 };
 $('ModelStop').onclick=()=>{
  ++marks;openModelJob?.abort();openModelJob=null;

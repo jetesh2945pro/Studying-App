@@ -8,7 +8,7 @@ if(header){
  function revealHeader(){body.removeAttribute('data-fn-nav-hidden');travel=0;}
  function syncHeader(){
   frame=0;
-  const y=Math.max(0,window.scrollY), delta=y-last;last=y;
+  const y=Math.max(0,window.scrollY), delta=y-last;last=y;body.toggleAttribute('data-fn-nav-small',y>36);
   if(y<24||header.querySelector(':focus-visible')){revealHeader();return;}
   if(!delta)return;
   if(Math.sign(travel)!==Math.sign(delta))travel=0;

@@ -5,7 +5,7 @@
 <title>Study tools | Fieldnote</title><link rel="icon" href="fieldnote.svg">
 
 <script defer src="fieldnote-shell.js"></script><script defer src="focus-recall.js"></script><script defer src="study.js"></script><script defer src="drills.js"></script><script defer src="math.js"></script><script defer src="grade-engine.js"></script><script defer src="grade-lab.js"></script><script defer src="notes-plus.js"></script><script defer src="listen-lab.js"></script><script defer src="sprint.js"></script><script defer src="methods.js"></script><script defer src="exam-prep.js"></script><script defer src="exam-reflection.js"></script><script defer src="today.js"></script><script defer src="memory-lab.js"></script><script defer src="integrations.js"></script><script defer src="grade-easy.js"></script><script defer src="doc-coach-core.js"></script><script src="doc-coach.js" type="module"></script><script src="chat-window.js" defer></script>
-<link rel="stylesheet" href="theme-core.f5a2a01fd79a.css"><link rel="stylesheet" href="theme-study.98791250b020.css"></head><body class="study-body fn-shell fn-study" data-fn-section="directory">
+<link rel="stylesheet" href="theme-core.f5a2a01fd79a.css"><link rel="stylesheet" href="theme-study.22bb1f787a9e.css"></head><body class="study-body fn-shell fn-study" data-fn-section="directory">
 <a class="skip" href="#tools">Skip to tools</a>
 <header class="fn-top fn-frame"><nav class="fn-nav" aria-label="Main"><a class="fn-brand" href="./"><img src="fieldnote.svg" width="29" height="29" alt="">Fieldnote</a><div class="fn-navlinks"><a href="./#lab" data-fn-route="lab">Search</a><a href="#study-today" data-fn-route="study-today" aria-keyshortcuts="Alt+Shift+T">Today</a><a href="#study-sprint" data-fn-route="study-sprint" aria-keyshortcuts="Alt+Shift+P">Practice</a><a href="./#notebook" data-fn-route="notebook" aria-keyshortcuts="Alt+Shift+N">Notes</a><a href="./#focus">Focus</a></div><form class="fn-top-search" action="./#lab" method="get" role="search" aria-label="Site-wide source search"><label class="sr" for="fn-top-query">Search Fieldnote sources</label><input id="fn-top-query" name="q" type="search" maxlength="160" required placeholder="Search sources" autocomplete="off"><button type="submit" aria-label="Search Fieldnote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg></button></form><div class="fn-nav-actions"><button type="button" class="fn-ask" id="coachOpen" aria-expanded="false" aria-controls="coachPanel" aria-keyshortcuts="Alt+Shift+A">Ask</button><button type="button" class="fn-keys" id="fn-shortcuts-open" aria-label="Keyboard shortcuts" aria-haspopup="dialog" title="Keyboard shortcuts"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="13" rx="3"/><path d="M6.5 9.5h.01m3.65 0h.01m3.65 0h.01m3.65 0h.01m-11 4h.01m3.4 0h7.6"/></svg></button><button class="fn-button" type="button" id="fn-study-find">Find a tool</button></div></nav></header>
 <main id="main" class="wrap study-main">
@@ -13,7 +13,7 @@
 <header class="fn-daily-masthead">
 <p class="fn-daily-name">The Fieldnote Daily</p>
 <h2 id="today-title">Today</h2>
-<p id="today-date"></p>
+<p id="today-date"></p><time class="fn-today-edition" id="today-edition"></time>
 </header>
 <div class="today-next"><div><span>THE LEAD STORY</span><h3 id="today-next-title">Choose one thing to study.</h3><p id="today-next-detail">Fieldnote will suggest a next step as you use the tools.</p></div><a class="primary sh-cta" id="today-next-link" href="#study-sprint">Open Study Sprint</a></div>
 <div class="today-grid">
@@ -65,7 +65,7 @@
 </div>
 <p class="fine" id="sprint-file-private">Your file stays in this tab. Nothing is uploaded or saved.</p>
 <p id="sprint-file-status" class="sh-status" role="status"></p>
-<div class="sh-actions" id="sprint-file-actions" hidden><button id="sprint-file-quiz" type="button">Ask me questions</button><button id="sprint-file-cards" type="button">Study flashcards</button><button id="sprint-file-clear" type="button">Remove file</button></div>
+<div class="sh-actions" id="sprint-file-actions" hidden><button id="sprint-file-quiz" type="button">Ask me questions</button><button id="sprint-file-cards" type="button">Study flashcards</button><button id="sprint-file-guide" type="button">Build study guide</button><button id="sprint-file-replace" type="button">Replace file</button><button id="sprint-file-clear" type="button">Remove file</button></div>
 <div id="sprint-file-stage" hidden></div>
 </div>
 </section>
@@ -326,7 +326,18 @@
 </ul><p id="shelf-status" role="status" class="sh-status"></p></section>
 <section class="sh-panel aster-integrations" id="integrations" aria-labelledby="aster-int-title">
   <header><div class="eyebrow">KEEP YOUR SCHOOL TOOLS</div><h2 id="aster-int-title">Connected tools</h2><p>Move work between Fieldnote and the apps you already use. These are imports and handoffs, not account connections or background sync.</p></header>
+  <nav class="fn-handoff-path" aria-label="Study export workflow"><a href="#study-log">Log study session</a><span aria-hidden="true"></span><a href="#aster-int-calendar">Calendar &amp; export</a></nav>
   <div class="aster-int-grid">
+    <section class="aster-int-card" aria-labelledby="aster-int-calendar">
+      <p class="aster-int-tag">EXPORT · EVENT DRAFT</p><h3 id="aster-int-calendar">Apple &amp; Google Calendar</h3>
+      <p>Use Calendar &amp; export on a logged session to download an Apple Calendar file or open an editable Google Calendar draft.</p>
+      <a href="#study-log" class="mini">Open study check-in</a>
+    </section>
+    <section class="aster-int-card" aria-labelledby="aster-int-notebooklm">
+      <p class="aster-int-tag">EXPORT · TEXT SOURCE</p><h3 id="aster-int-notebooklm">NotebookLM</h3>
+      <p>Download your study draft as a text file. Add it as a source in a notebook you choose.</p>
+      <div class="aster-int-actions"><button type="button" id="aster-int-txt" class="mini" disabled>Download text</button><a href="https://notebooklm.google.com/" target="_blank" rel="noopener noreferrer" class="mini">Open NotebookLM</a></div>
+    </section>
     <section class="aster-int-card" aria-labelledby="aster-int-notion">
       <p class="aster-int-tag">EXPORT · MARKDOWN</p><h3 id="aster-int-notion">Notion</h3>
       <p>Turn the draft below into a Notion page. Download it, then in Notion choose <b>Settings → Import → Text &amp; Markdown</b> and select the file.</p>
@@ -355,7 +366,7 @@
       <label for="aster-int-subject">Title</label><input class="field" id="aster-int-subject" maxlength="96" autocomplete="off" placeholder="e.g. Biology: cell structure">
       <label for="aster-int-text">Notes or outline</label><textarea class="field" id="aster-int-text" rows="5" maxlength="18000" placeholder="Paste your own outline, notes, or project brief."></textarea>
       <div class="aster-int-actions"><button type="button" id="aster-int-template" class="mini">Start with a study template</button><button type="button" id="aster-int-cornell" class="mini">Use my Cornell notes</button></div>
-      <p class="aster-int-small" id="aster-int-draft-status" role="status">Nothing is sent to Notion or Canva from this page. Import or paste it yourself when ready.</p>
+      <p class="aster-int-small" id="aster-int-draft-status" role="status">Nothing is sent to Notion, NotebookLM, or Canva from this page. Import or paste it yourself when ready.</p>
     </section>
   </div>
 </section>
@@ -391,4 +402,4 @@
 </form>
 </div><button type="button" id="coachResizeHandle" class="coach-resize" aria-label="Resize chat window with arrow keys" title="Drag to resize"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="m4 14 10-10m-5 10 5-5m-1 5 1-1"/></svg></button></aside>
 
-<dialog class="fn-shortcuts" id="fn-shortcuts" aria-labelledby="fn-shortcuts-title"><form method="dialog"><h2 id="fn-shortcuts-title">Keyboard shortcuts</h2><button class="fn-ask" autofocus>Close</button></form><ul><li><span>Today</span><span><kbd data-fn-alt>Alt</kbd> + <kbd>Shift</kbd> + <kbd>T</kbd></span></li><li><span>Practice</span><span><kbd data-fn-alt>Alt</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd></span></li><li><span>Notes</span><span><kbd data-fn-alt>Alt</kbd> + <kbd>Shift</kbd> + <kbd>N</kbd></span></li><li><span>Ask</span><span><kbd data-fn-alt>Alt</kbd> + <kbd>Shift</kbd> + <kbd>A</kbd></span></li></ul><p>Shortcuts are off while you type.</p></dialog></body></html>
+<dialog class="fn-shortcuts" id="fn-shortcuts" aria-labelledby="fn-shortcuts-title"><form method="dialog"><h2 id="fn-shortcuts-title">Keyboard shortcuts</h2><button class="fn-ask" autofocus>Close</button></form><ul><li><span>Today</span><span><kbd data-fn-alt>Alt</kbd> + <kbd>Shift</kbd> + <kbd>T</kbd></span></li><li><span>Practice</span><span><kbd data-fn-alt>Alt</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd></span></li><li><span>Notes</span><span><kbd data-fn-alt>Alt</kbd> + <kbd>Shift</kbd> + <kbd>N</kbd></span></li><li><span>Ask</span><span><kbd data-fn-alt>Alt</kbd> + <kbd>Shift</kbd> + <kbd>A</kbd></span></li></ul><div class="diary-keyboard" aria-label="Shortcut keys at a glance"><div><kbd>Esc</kbd><kbd>Option / Alt</kbd><kbd>Shift</kbd></div><div><kbd>T</kbd><kbd>P</kbd><kbd>N</kbd><kbd>A</kbd></div></div><p>Shortcuts are off while you type.</p></dialog></body></html>

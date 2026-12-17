@@ -1,0 +1,150 @@
+'use strict';
+(()=>{
+const dateKey=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+const keyPattern=/^\d{4}-\d\d-\d\d$/;
+const levels=['normal','easy','hard'];
+function rank(list, difficulty, now=new Date()){
+ const today=dateKey(now);
+ const due=t=>keyPattern.test(t.due||'')?t.due:'9999-12-31';
+ const score=t=>({hard:2,normal:1,easy:0}[difficulty[t.id]]??1);
+ return (Array.isArray(list)?list:[]).filter(t=>t&&typeof t.id==='string'&&typeof t.title==='string'&&!t.done)
+ .slice().sort((a,b)=>Number(due(b)<today)-Number(due(a)<today)||due(a).localeCompare(due(b))||score(b)-score(a));
+}
+function rec(review,flash,now=new Date()){
+ const t=dateKey(now);
+ const n=(Array.isArray(review)?review:[]).filter(x=>typeof x?.q==='string'&&typeof x.a==='string'&&keyPattern.test(x.due||'')&&x.due<=t).length;
+ const f=Object.values(flash||{}).filter(x=>Number.isFinite(x?.at)&&x.at<=+now).length;
+ return n?{id:'recall',label:n+' recall '+(n===1?'prompt':'prompts')+' due',href:'study.html#focus-reviews'}:f?{id:'flash',label:f+' '+(f===1?'flashcard':'flashcards')+' due',href:'study.html#study-drills'}:null;
+}
+if(typeof module!=='undefined'&&module.exports){module.exports={rank,rec,dateKey};return}
+const $=s=>document.getElementById(s), host=$('diary-title');
+if(!host)return;
+const make=(tag,text)=>{const node=document.createElement(tag);if(text)node.textContent=text;return node};
+const nodeBtn=(text,action)=>{const n=make('button',text);n.type='button';n.className='diary-small';n.onclick=action;return n};
+const get=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}};
+const put=(k,data)=>{try{localStorage.setItem(k,JSON.stringify(data));return true}catch{return false}};
+const box=key=>{const v=get(key,{});return v&&typeof v==='object'&&!Array.isArray(v)?v:{}};
+const entryKey='fieldnote-diary-v1', prefsKey='fieldnote-diary-next-v1', doneKey='fieldnote-diary-done-v1';
+const note=$('diary-note'), restart=$('diary-next'), day=$('diary-day'), status=$('diary-status');
+const pre=()=>box(prefsKey);
+const todo=()=>{const result=get('aster-tasks-v1',[]);return Array.isArray(result)?result:[]};
+const current=()=>rank(todo(),pre().difficulty||{});
+const review=()=>rec(get('fieldnote-focus-recall-v1',[]),get('aster-srs-v1',{}));
+const localDay=()=>dateKey(new Date());
+let selected='', previous='', action=null, refreshDay=localDay();
+function readDay(){
+ const s=box(entryKey)[day.value]||{};note.value=typeof s.note==='string'?s.note:'';restart.value=typeof s.next==='string'?s.next:'';
+ status.textContent='';renderProgress();
+}
+function saveEntry(){
+ if(!keyPattern.test(day.value))return;
+ const data=box(entryKey);
+ if(note.value.trim()||restart.value.trim())data[day.value]={note:note.value,next:restart.value};else delete data[day.value];
+ status.textContent=put(entryKey,data)?'Saved on this device.':'Not saved: browser storage is unavailable.';
+}
+function renderProgress(){
+ const raw=get('aster-study-checkin-v1',[]), sessions=(Array.isArray(raw)?raw:[]).filter(t=>t&&t.date===day.value&&Number.isFinite(t.minutes)&&typeof t.topic==='string');
+ const completed=box(doneKey)[day.value], done=Array.isArray(completed)?completed:[];
+ const list=$('diary-finished');list.replaceChildren();
+ const summary=[];
+ if(sessions.length)summary.push(sessions.reduce((a,b)=>a+b.minutes,0)+' min studied');
+ if(done.length)summary.push(done.length+' '+(done.length===1?'task':'tasks')+' completed');
+ $('diary-totals').textContent=summary.length?summary.join(' · '):'Your completed tasks and logged sessions will show here.';
+ for(const t of done)if(typeof t?.title==='string')list.append(make('li',t.title));
+ for(const s of sessions)list.append(make('li',s.topic+' · '+s.minutes+' min'));
+}
+function dateStamp(){
+ const n=new Date();
+ $('diary-date').dateTime=localDay();
+ $('diary-date').textContent=n.toLocaleDateString('en-US',{month:'short'})+' ’'+String(n.getFullYear()).slice(-2);
+}
+function flap(value, identity=value){
+ if(identity===previous)return;previous=identity;
+ const panel=$('diary-flap');panel.replaceChildren();
+ for(const [i,c] of Array.from(value.slice(0,15).toUpperCase()).entries()){
+  const span=make('span',c===' '?'\u00a0':c);span.style.setProperty('--delay',i*23+'ms');panel.append(span);
+ }
+}
+function render(){
+ const ts=current(), due=review(), override=pre().override;
+ const picked=ts.find(t=>override==='t:'+t.id);
+ action=picked?{type:'task',task:picked,why:'Pinned by you'}:
+ due&&override==='r:'+due.id?{type:'review',due,why:'Pinned by you'}:
+ ts[0]?.due&&ts[0].due<localDay()?{type:'task',task:ts[0],why:'Earliest overdue deadline'}:
+ due?{type:'review',due,why:'A review is due now'}:
+ ts[0]?{type:'task',task:ts[0],why:ts[0].due?'Earliest upcoming deadline':'First open task without a deadline'}:null;
+ const link=$('diary-open'), next=$('diary-next-title'), why=$('diary-next-reason');
+ if(action?.type==='task'){
+  const t=action.task;flap('NEXT TASK',t.id);next.textContent=t.title;
+  why.textContent=action.why+(t.due?' · '+new Date(t.due+'T12:00').toLocaleDateString(undefined,{month:'short',day:'numeric'}):'')+(pre().difficulty?.[t.id]==='hard'?' · Hard':'');
+  link.href='./#outlineTasks';link.textContent='Open to-do';
+ }else if(action?.type==='review'){
+  flap('REVIEW DUE',action.due.label);next.textContent=action.due.label;why.textContent=action.why;link.href=action.due.href;link.textContent='Start review';
+ }else{
+  flap('READY TO STUDY');next.textContent='Choose one thing to work on';why.textContent='Add a task or start with your own study file.';link.href='study.html#study-sprint';link.textContent='Open Study Sprint';
+ }
+ $('diary-done').hidden=action?.type!=='task';renderProgress();
+}
+function logTask({id,title,done}){
+ if(typeof id!=='string'||typeof title!=='string')return;
+ const data=box(doneKey), d=localDay();
+ for(const k of Object.keys(data))if(Array.isArray(data[k])){data[k]=data[k].filter(x=>x?.id!==id);if(!data[k].length)delete data[k]}
+ if(done)data[d]=[...(data[d]||[]),{id,title}].slice(-200);
+ put(doneKey,data);renderProgress();
+}
+function complete(){
+ if(action?.type!=='task')return;
+ const t=typeof tasks!=='undefined'&&Array.isArray(tasks)?tasks.find(t=>t.id===action.task.id):null;
+ if(!t||typeof taskWrite!=='function')return;
+ t.done=true;logTask(t);taskWrite('Task completed.');$('diary-open').focus();
+}
+function addTask(title){
+ if(typeof tasks==='undefined'||!Array.isArray(tasks)||tasks.length>=200||typeof taskWrite!=='function')return false;
+ if(typeof title!=='string'||!title.trim())return false;
+ tasks.push({id:crypto.randomUUID(),title:title.trim().slice(0,140),due:'',done:false});
+ taskWrite('Task added from the study diary.');return true;
+}
+const dialog=$('diary-choice');
+function populate(){
+ const options=$('diary-options'), state=pre(), r=review();options.replaceChildren();
+ const pin=id=>{const p=pre();p.override=id;
+  if(!put(prefsKey,p)){dialog.close();status.textContent='The selection could not be saved.';return}
+  dialog.close();render();
+ };
+ options.append(nodeBtn('Use recommended next step',()=>pin('')));
+ if(r)options.append(nodeBtn(r.label,()=>pin('r:'+r.id)));
+ for(const t of current()){
+  const row=make('div');row.className='diary-choose-row';
+  const label=make('label','Difficulty '), pick=make('select');pick.setAttribute('aria-label','Difficulty for '+t.title);
+  for(const value of levels){const option=make('option',value[0].toUpperCase()+value.slice(1));option.value=value;pick.append(option)}
+  pick.value=state.difficulty?.[t.id]||'normal';
+  pick.onchange=()=>{const p=pre();p.difficulty={...(p.difficulty||{}),[t.id]:pick.value};if(!put(prefsKey,p))status.textContent='Difficulty could not be saved.';render()};
+  label.append(pick);row.append(nodeBtn(t.title,()=>pin('t:'+t.id)),label);options.append(row);
+ }
+}
+$('diary-override').onclick=()=>{populate();if(!dialog.open)dialog.showModal()};
+$('diary-done').onclick=complete;
+day.value=day.max=localDay();dateStamp();day.onchange=readDay;note.oninput=restart.oninput=saveEntry;readDay();render();
+document.addEventListener('fieldnote-task-toggle',e=>logTask(e.detail||{}));
+document.addEventListener('fieldnote-tasks-change',render);
+function update(){if(localDay()!==refreshDay){if(day.value===refreshDay){day.value=localDay();readDay()}refreshDay=localDay();day.max=refreshDay;dateStamp()}render()}
+addEventListener('pageshow',update);addEventListener('storage',update);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()});
+const desk=$('diary-desk-stage'), loadDesk=$('diary-load-desk');
+let pending;
+function loadAsset(tag,attr,url){return new Promise((ok,fail)=>{const el=make(tag);el[attr]=url;if(tag==='link')el.rel='stylesheet';el.onload=ok;el.onerror=()=>{el.remove();fail(Error('Could not load the desk asset.'))};document.head.append(el)})}
+loadDesk.onclick=async()=>{
+ if(!desk.hidden){desk.hidden=true;loadDesk.textContent='Open the desk';loadDesk.setAttribute('aria-expanded','false');return}
+ loadDesk.disabled=true;loadDesk.textContent='Opening…';
+ try{
+  if(!pending)pending=Promise.all([loadAsset('link','href','fieldnote-desk.css'),window.FieldnoteDesk?Promise.resolve():loadAsset('script','src','fieldnote-desk.js')]);
+  await pending;
+  if(!desk.dataset.mounted){window.FieldnoteDesk.mount(desk);desk.dataset.mounted='1'}
+  desk.hidden=false;loadDesk.textContent='Hide desk';loadDesk.setAttribute('aria-expanded','true');
+ }catch{pending=null;loadDesk.textContent='Retry opening the desk';status.textContent='The desk didn’t load. The other study tools still work.'}
+ finally{loadDesk.disabled=false}
+};
+window.FieldnoteWidgets?.mount($('diary-widgets'),{addTask,openTool:id=>{
+ if(id==='focus')$('fn-focus-launch').click();else location.href='study.html#focus-reviews';
+}});
+})();

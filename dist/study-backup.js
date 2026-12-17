@@ -5,7 +5,9 @@
   'Cornell notes':['aster-cornell-v1'],
   'To-do':['aster-tasks-v1'],
   'Flashcards and reviews':['aster-study-decks-v1','aster-srs-v1','aster-sprint-v1','fieldnote-focus-recall-v1'],
-  'Study check-ins':['aster-study-checkin-v1']
+  'Study check-ins':['aster-study-checkin-v1'],
+  'Study diary':['fieldnote-diary-v1','fieldnote-diary-done-v1','fieldnote-diary-next-v1'],
+  'Desk and widgets':['fieldnote-desk-v1','fieldnote.diary.widgets.v1']
  };
  const keys=Object.values(groups).flat(), max=1800000;
  const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
@@ -15,7 +17,14 @@
  const id=x=>text(x,130)&&/^[A-Za-z0-9:_-]+$/.test(x)&&!['constructor','prototype','__proto__'].includes(x);
  const array=(x,n,fn)=>Array.isArray(x)&&x.length<=n&&x.every(fn);
  const ownKeys=(x,allowed)=>Object.keys(x).every(k=>allowed.includes(k));
+ const records=(x,max,key,value)=>object(x)&&Object.entries(x).length<=max&&Object.entries(x).every(([k,v])=>key(k)&&value(v));
+ const widget=x=>object(x)&&ownKeys(x,['pinned','notes','goal','areas','sent'])&&array(x.pinned,6,v=>['focus','review','capture','day','goals','notes'].includes(v))&&array(x.notes,30,v=>object(v)&&ownKeys(v,['id','text'])&&id(v.id)&&text(v.text,2000))&&text(x.goal,160)&&array(x.areas,8,v=>object(v)&&ownKeys(v,['name','actions'])&&text(v.name,90)&&array(v.actions,8,t=>text(t,160)))&&array(x.sent,80,v=>object(v)&&ownKeys(v,['text','day'])&&text(v.text,160)&&text(v.day,32));
  const expected={
+  'fieldnote-diary-v1':x=>records(x,400,date,v=>object(v)&&ownKeys(v,['note','next'])&&text(v.note,12000)&&text(v.next,280)),
+  'fieldnote-diary-done-v1':x=>records(x,400,date,v=>array(v,200,t=>object(t)&&ownKeys(t,['id','title'])&&id(t.id)&&text(t.title,140))),
+  'fieldnote-diary-next-v1':x=>object(x)&&ownKeys(x,['override','difficulty'])&&(x.override==null||text(x.override,135))&&(x.difficulty==null||records(x.difficulty,500,id,v=>['normal','easy','hard'].includes(v))),
+  'fieldnote-desk-v1':x=>array(x,4,v=>v===null||(Array.isArray(v)&&v.length===2&&v.every(n=>Number.isFinite(n)&&n>=0&&n<=100))),
+  'fieldnote.diary.widgets.v1':widget,
   'aster-note':x=>object(x)&&ownKeys(x,['title','body'])&&text(x.title,100)&&text(x.body,220000),
   'aster-notebook-vault-v1':x=>object(x)&&ownKeys(x,['salt','iv','cipher'])&&base64(x.salt,40)&&x.salt.length===24&&base64(x.iv,16)&&x.iv.length===16&&base64(x.cipher,1400000),
   'aster-cornell-v1':x=>object(x)&&ownKeys(x,['cn-title','cn-cues','cn-notes','cn-summary'])&&['cn-title','cn-cues','cn-notes','cn-summary'].every(k=>text(x[k],12000)),

@@ -1,0 +1,11 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {rank,rec,dateKey}=require('../dist/fieldnote-diary.js');
+const dt=new Date(2026,11,16,12);
+const t=(id,due,done=false)=>({id,title:id,due,done});
+assert.equal(dateKey(dt),'2026-12-16');
+assert.deepEqual(rank([t('late','2026-12-15'),t('not-yet','2026-12-17'),t('done','2026-12-12',true),t('easy','2026-12-14'),t('hard','2026-12-14'),t('no-date','')],{easy:'easy',hard:'hard'},dt).map(t=>t.id),['hard','easy','late','not-yet','no-date']);
+assert.equal(rec([{q:'x',a:'y',due:'2026-12-16'}],{a:{at:+dt-5}},dt).id,'recall');
+assert.equal(rec([{q:'x',a:'y',due:'2026-12-17'}],{a:{at:+dt-5}},dt).id,'flash');
+assert.equal(rec([{q:'x',a:'y',due:'malformed'}],{},dt),null);
+console.log('Diary: overdue ordering, difficulty tie-break and due reviews verified.');

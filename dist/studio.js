@@ -135,7 +135,7 @@ el('toGoogle').addEventListener('click',e=>{
 updateGoogle();
 const taskKey='aster-tasks-v1';
 let tasks=read(taskKey,[]), taskFilter='open';
-function taskWrite(msg){const ok=save(taskKey,tasks);el('taskStatus').textContent=ok?msg:'Changes could not be saved in this browser.';renderTasks()}
+function taskWrite(msg){const ok=save(taskKey,tasks);el('taskStatus').textContent=ok?msg:'Changes could not be saved in this browser.';renderTasks();document.dispatchEvent(new Event('fieldnote-tasks-change'))}
 function visibleTasks(){return tasks.filter(t=>taskFilter==='all'||t.done===(taskFilter==='done'))}
 function renderTasks(){
  const pending=tasks.filter(x=>!x.done).length;if(typeof renderTaskReminders==='function')renderTaskReminders();
@@ -178,7 +178,7 @@ el('taskTitle').addEventListener('paste',e=>{
 document.querySelectorAll('[data-task-filter]').forEach(b=>b.onclick=()=>{taskFilter=b.dataset.taskFilter;renderTasks()});
 el('taskList').onchange=e=>{
  const id=e.target.dataset.taskToggle;if(!id)return;
- const t=tasks.find(x=>x.id===id);if(t){t.done=e.target.checked;taskWrite(t.done?'Task completed.':'Task reopened.');document.querySelector('[data-task-filter][aria-pressed=true]')?.focus()}
+ const t=tasks.find(x=>x.id===id);if(t){t.done=e.target.checked;document.dispatchEvent(new CustomEvent('fieldnote-task-toggle',{detail:{id:t.id,title:t.title,done:t.done}}));taskWrite(t.done?'Task completed.':'Task reopened.');document.querySelector('[data-task-filter][aria-pressed=true]')?.focus()}
 };
 el('taskList').onclick=e=>{
  const b=e.target.closest('button');if(!b)return;

@@ -3,8 +3,8 @@ import { createHash } from 'node:crypto';
 const dist=new URL('../dist/',import.meta.url), css=new URL('../styles/',import.meta.url), load=(root,name)=>readFileSync(new URL(name,root),'utf8');
 const scopes={
  core:['style','aster','observatory','fieldnote-glass'],
- home:['outline','paper-notebook','doc-coach','fieldnote-home'],
- study:['study','drills','math','grade-lab','notes-plus','methods','exam-prep','today','integrations','grade-easy','memory','doc-coach','fieldnote-study']
+ home:['outline','paper-notebook','doc-coach','fieldnote-home','fieldnote-diary','fieldnote-widgets'],
+ study:['study','drills','math','grade-lab','notes-plus','methods','exam-prep','today','integrations','grade-easy','memory','doc-coach','fieldnote-study','fieldnote-diary','fieldnote-study-polish']
 };
 const bundles={};
 const historyFile=new URL('theme-history.json',import.meta.url);

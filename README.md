@@ -1,6 +1,6 @@
 # Fieldnote
 
-A browser-first study workspace with source search, notes, practice, focus sessions, recall reviews, and a compact study chat.
+A browser-first study diary with a Next Up board, interactive study desk, local widgets, source search, notes, practice, focus sessions, and recall reviews.
 
 ## Run it
 

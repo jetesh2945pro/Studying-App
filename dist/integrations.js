@@ -2,8 +2,10 @@
 (() => {
  const byId=id=>document.getElementById(id), get=id=>byId('aster-int-'+id);
  if(!byId('integrations'))return;
- const subject=get('subject'), text=get('text'), md=get('md'), copy=get('copy'), draftStatus=get('draft-status');
+ const subject=get('subject'), text=get('text'), md=get('md'), txt=get('txt'), copy=get('copy'), draftStatus=get('draft-status');
  const school=get('school'), portal=get('portal'), linkStatus=get('link-status'), canvasStatus=get('canvas-status');
+ const path=document.querySelector('.fn-handoff-path');
+ path?.addEventListener('click',()=>{path.classList.remove('is-active');requestAnimationFrame(()=>path.classList.add('is-active'))});
  const template='## Big idea\n\n## Key terms\n- \n\n## Practice question\n\n## Source links\n- ';
  function draft(){
   const title=subject.value.replace(/[\r\n\t]+/g,' ').trim()||'Fieldnote study notes';
@@ -11,7 +13,7 @@
   return {title,content};
  }
  function state(){
-  const has=Boolean(draft().content);md.disabled=!has;copy.disabled=!has;get('template').disabled=has;
+  const has=Boolean(draft().content);md.disabled=!has;txt.disabled=!has;copy.disabled=!has;get('template').disabled=has;
  }
  subject.addEventListener('input',state);
  text.addEventListener('input',state);
@@ -36,6 +38,13 @@
   const a=document.createElement('a');a.href=url;a.download=filename+'.md';a.click();
   setTimeout(()=>URL.revokeObjectURL(url),3000);
   draftStatus.textContent='Markdown download started. In Notion use Settings → Import → Text & Markdown.';
+ });
+ txt.addEventListener('click',()=>{
+  const {title,content}=draft();if(!content)return;
+  const url=URL.createObjectURL(new Blob([title+'\n\n'+content+'\n'],{type:'text/plain;charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download='fieldnote-notebooklm-source.txt';a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),3000);
+  draftStatus.textContent='Text download started. Add the file as a source in your NotebookLM notebook.';
  });
  copy.addEventListener('click',async()=>{
   const {title,content}=draft();if(!content)return;
