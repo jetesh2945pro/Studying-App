@@ -56,6 +56,28 @@ await test('research',async({p,go,seed,click,L,get})=>{
  await p.route(/wikipedia[.]org[/]/,r=>r.fulfill({json:{query:{pages:[{pageid:12,title:'Mock learning source',extract:'A fictional excerpt.'}]}}}));
  await L('#query').fill('fictional learning again');await click('#run');await click('#results [data-book]');await go('index.html#saved-tool');assert.equal((await get('prism-shelf'))[0].title,'Mock learning source');await p.getByText('Mock learning source',{exact:true}).first().waitFor()
 });
+await test('continuous-day',async({p,go,click,L,txt,get})=>{
+ await go('index.html');await click('#syllabus-paste');
+ await L('#syllabus-text').fill('Learning and memory.\nQuiz Alpha: 2027-03-18.\nExam Beta: 2027-03-18.\nLab: 2027-04-02.\nReflection due TBD.\nRecall means remembering without hints.\nSpacing means separating sessions in time.\nPractice means doing sample exercises.');
+ await click('#syllabus-write .fn-solid');await txt('Plan deadlines');
+ await L('.fn-import').waitFor();for(const box of await p.locator('.fn-import input[type=checkbox]').all())await box.check();
+ await txt('Approve selected');const all=await get('aster-tasks-v1');assert(all.length>=3);
+ const groups=p.locator('.fn-planner-options').filter({hasText:'Difficulty for'});
+ await groups.filter({hasText:'Quiz Alpha'}).getByLabel('Easy',{exact:true}).check();await groups.filter({hasText:'Exam Beta'}).getByLabel('Hard',{exact:true}).check();
+ await click('.fn-navlinks [data-fn-route=study-today]:visible');assert.match(await L('.fn-front h2').innerText(),/Exam Beta/);
+ await txt('Focus on this');await click('#start');assert.match((await get('aster-timer')).goal,/Exam Beta/);
+ await click('#start');await click('.fn-navlinks [data-fn-route=study-sprint]:visible');await txt('Short answer');await L('#fn-quiz textarea').fill('Incorrect');await txt('Reveal answer');await txt('I missed it');await txt('Forgot a detail');await txt('Review mistakes →');await txt('Reveal answer');await txt('Again tomorrow');await txt('Plan next review');await click('#reviews .fn-schedule button');await L('.fn-planner-panel').waitFor();
+ assert((await get('fieldnote-plan-v2')).some(x=>x.title.startsWith('Retry')));
+ await click('.fn-reminder-label');await go('index.html#diary');await L('#diary-next-title').waitFor();assert(JSON.stringify(await get('fieldnote-diary-done-v1')).includes('id'));
+ await click('.fn-navlinks [data-fn-route=study-today]:visible');await click('.daily-resume .fn-solid');await L('#start').waitFor();assert((await get('aster-timer')).paused);await click('#resetTimer')
+});
+await test('cancel-import',async({p,go,click,L,get})=>{
+ await go('index.html');
+ await p.route('**/pdfjs/**',async r=>{await new Promise(resolve=>setTimeout(resolve,800));await r.abort().catch(()=>{})});
+ await L('#syllabus-file').setInputFiles({name:'delay.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.5')});
+ await click('#syllabus-cancel-file');await click('#syllabus-paste');await L('#syllabus-text').fill(course.text);await click('#syllabus-write .fn-solid');await p.waitForTimeout(850);
+ assert.equal((await get('fieldnote-syllabus-v1')).text,course.text);assert.doesNotMatch(await L('#syllabus-status').innerText(),/lacks the optional/);
+});
 await test('pdf-failure',async({p,go,L})=>{
 await go('index.html');await p.route('**/pdfjs/**',r=>r.abort());await L('#syllabus-file').setInputFiles({name:'failed.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.5')});await p.getByText(/lacks the optional PDF/).first().waitFor()
 });
@@ -95,17 +117,25 @@ await test('footer',async({p,go,seed,click,L})=>{
  await control.waitFor();let initial=await control.innerText();await control.click();assert.notEqual(initial,await control.innerText());await control.click();assert.equal(initial,await control.innerText());
 });
 await test('performance',async({p,go,seed,L})=>{
+await p.addInitScript(()=>{
+  const m=window.fieldMetrics={lcp:0,cls:0};
+  new PerformanceObserver(list=>{for(const e of list.getEntries())m.lcp=e.startTime}).observe({type:'largest-contentful-paint',buffered:true});
+  new PerformanceObserver(list=>{for(const e of list.getEntries())if(!e.hadRecentInput)m.cls+=e.value}).observe({type:'layout-shift',buffered:true});
+ });
 for(const origin of ['http://127.0.0.1:8253/',host]){
  await p.goto(origin+'index.html');await p.evaluate(c=>localStorage.setItem('fieldnote-syllabus-v1',JSON.stringify(c)),course);
- const timings=[];
+ const timings=[],metrics=[];
  for(let i=0;i<7;i++){
   await p.goto('about:blank');await p.goto(origin+'study.html#study-today');await L('#fn-daily .fn-mast').waitFor();
+  await p.waitForTimeout(450);
+  if(i)metrics.push(await p.evaluate(()=>[Math.round(window.fieldMetrics.lcp),+window.fieldMetrics.cls.toFixed(4),performance.getEntriesByType('resource').length,Math.round(performance.memory.usedJSHeapSize/1024)]));
   const result=await p.evaluate(async()=>{let load=performance.getEntriesByType('navigation')[0].loadEventEnd;
    const a=[...document.querySelectorAll('.fn-navlinks [data-fn-route="study-sprint"]')].find(x=>x.offsetWidth);const t=performance.now();a.click();
    for(let i=0;i<120;i++){await new Promise(requestAnimationFrame);if(document.querySelector('.fn-options button')?.offsetWidth)break}
    return [Math.round(load),Math.round(performance.now()-t),!!document.querySelector('.fn-options button')?.offsetWidth]});
   assert(result[2]);if(i)timings.push(result.slice(0,2))
  }
+ console.log('METRICS',width,origin===host?'new':'old',JSON.stringify(metrics));
  console.log('PERF',width,origin===host?'new':'old',JSON.stringify(timings))
 }
 });

@@ -135,3 +135,12 @@ body .fn-reader .fn-planner-options input,body .fn-reader .fn-import input[type=
  body .j-sheet .fn-schedule{display:block}
  body .j-sheet .fn-schedule label{margin:9px 0}
 }
+
+html{scroll-padding-top:110px;scroll-padding-bottom:80px}
+body .fn-privacy-corner a,body .fn-widgets a,body #focus .fn-focus-plan a,body #fn-resume:not([hidden]),body .wb-header a,body .fm-notice a{display:inline-flex;min-height:32px;align-items:center}
+body .fn-reader .fn-planner-options label,body .fn-local-settings,body .fn-shell label:has(input[type=checkbox]){min-height:36px}
+body .fn-reader .fn-planner-options input[type=radio],body #fn-quiet,body [data-pane=notes] input[type=checkbox]{width:24px!important;height:24px!important;min-width:24px!important;vertical-align:middle}
+body input[type=range]{min-height:28px}
+body .wb-header a{min-height:42px}
+body #fn-quiz h2,body .fn-feedback{scroll-margin-top:3rem}
+@media(max-width:800px){html{scroll-padding-top:155px}body .fn-privacy-corner a{min-height:34px}}

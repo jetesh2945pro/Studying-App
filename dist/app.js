@@ -5,7 +5,7 @@ function read(k,fallback){try{return JSON.parse(localStorage.getItem(k))??fallba
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}
 let mode='research', scope='30 min', activeRequest=0, current=[], stored=read('prism-shelf',[]), planState=read('prism-plan',null);
 const settings={
- research:{label:'RESEARCH / LIVE SOURCE SEARCH',title:'Find sources worth keeping.',desc:'Search overviews and research papers, filter results, or ask AI.',placeholder:'Search topics, questions, or sources',button:'Search',samples:[],fine:'Searches Wikipedia, Crossref, and Open Library. Use Wider web search to search beyond those sources.'},
+ research:{label:'RESEARCH / LIVE SOURCE SEARCH',title:'Find sources worth keeping.',desc:'Search published work and save useful sources. For your own notes and tasks, use Search in the top bar.',placeholder:'Search topics, questions, or sources',button:'Find sources',samples:[],fine:'Submitting sends this query to Wikipedia, Crossref and Open Library. Keep private details out.'},
  plan:{label:'PLAN / LOCAL CHECKLIST',title:'What do you want to finish?',desc:'Turn a goal into a short checklist. No model call.',placeholder:'Enter a goal, e.g. outline my history essay',button:'Build plan',samples:['15 min','30 min','60 min'],fine:'Choose a time budget, then enter your goal. Your last plan stays in this browser.'},
  saved:{label:'SAVED / YOUR LOCAL SHELF'}};
 const announce=s=>{byId('announce').textContent=s};

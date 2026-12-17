@@ -43,7 +43,11 @@ function material(){
  cache={text:s.text,name:s.name,body,cards,dates:C.deadlines(s.text),id:C.hash(s.text+'\n'+body),examples:source.examples.concat(extra.examples),objectives:source.objectives.concat(extra.objectives)};
  return cache;
 }
-function run(){const r=read(RUN);return r&&(r.source===material().id||r.course===C.hash(syllabus().text))&&Array.isArray(r.order)&&Array.isArray(r.answers)&&r.order.every(id=>material().cards.some(c=>c.id===id))?r:null}
+function run(){
+ const r=read(RUN);if(!r||!Array.isArray(r.order)||!Array.isArray(r.answers))return null;
+ const m=material();if(r.source!==m.id&&r.course!==C.hash(m.text))return null;
+ const keys=new Set(m.cards.map(c=>c.id));return r.order.every(id=>keys.has(id))?r:null
+}
 function deckSave(q,a,origin){
  q=q.trim();a=a.trim();
  if(!q||!a||q.length>600||a.length>1800){notify('Add a question and answer within the character limits.');return false}
@@ -537,7 +541,7 @@ function practice(){
  const bar=line(),counter=sub((state.retry?'Retry':'Question')+' '+(i+1)+' of '+queue.length);
  bar.append(counter,link('guide','Study guide'),link('reviews','Saved cards'));
  out.append(bar);
- const progress=el('progress');progress.max=queue.length;progress.value=i;progress.setAttribute('aria-label','Questions completed');out.append(progress);
+ const meter=el('progress');meter.max=queue.length;meter.value=i;meter.setAttribute('aria-label','Questions completed');out.append(meter);
  if(exam){
   const time=el('output');time.setAttribute('role','timer');bar.append(time);
   function tick(){

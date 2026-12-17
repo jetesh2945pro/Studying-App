@@ -28,7 +28,7 @@ gate.id='syllabus-dialog';gate.setAttribute('aria-labelledby','syllabus-title');
 gate.innerHTML='<div class="fn-book-art" aria-hidden="true"><div class="fn-volume"><span>Fieldnote</span><i></i><b>STUDY JOURNAL</b></div></div>'+
  '<div class="fn-setup"><div class="fn-wordmark"><img src="fieldnote.svg" width="26" height="26" alt=""> Fieldnote</div>'+
  '<h1 id="syllabus-title" tabindex="-1">Start from your syllabus</h1><p id="syllabus-caption"></p>'+
- '<div id="syllabus-entry"><button id="syllabus-pick" class="fn-solid" type="button"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 14v6h16v-6"/></svg>Upload a file</button><input type="file" hidden id="syllabus-file" accept=".txt,.md,.markdown,.csv,.pdf"><button id="syllabus-paste">Paste syllabus text</button><button id="syllabus-sample">Try a sample</button><small id="syllabus-formats">TXT, Markdown or CSV · up to 20 MB and 160,000 characters. Text PDFs up to 80 pages require the optional PDF reader.</small></div>'+
+ '<div id="syllabus-entry"><button id="syllabus-pick" class="fn-solid" type="button"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 14v6h16v-6"/></svg>Upload a file</button><input type="file" hidden id="syllabus-file" accept=".txt,.md,.markdown,.csv,.pdf"><button id="syllabus-paste">Paste syllabus text</button><button id="syllabus-sample">Try a fictional sample</button><small id="syllabus-formats">TXT, Markdown or CSV · up to 20 MB and 160,000 characters. Text PDFs up to 80 pages require the optional PDF reader.</small></div>'+
  '<form id="syllabus-write" hidden><label for="syllabus-name">Course name (optional)</label><input id="syllabus-name" maxlength="120"><label for="syllabus-text">Syllabus text</label><textarea id="syllabus-text" rows="6" maxlength="160000"></textarea><button class="fn-solid">Use this text</button><button id="syllabus-back" type="button">Back</button></form>'+
  '<div id="syllabus-actions" hidden></div><p role="alert" id="syllabus-status"></p><button id="syllabus-close" hidden>Cancel</button><small class="fn-local">Saved only in this browser. No account needed.</small></div>';
 document.body.append(gate);
@@ -99,9 +99,10 @@ async function choose(f){
  if(!f||busy)return;
  busy=true;part('entry').querySelectorAll('button').forEach(b=>b.disabled=true);fail('Reading file…');
  const ticket=++serial;
+ const cancel=document.createElement('button');cancel.id='syllabus-cancel-file';cancel.type='button';cancel.textContent='Cancel import';cancel.onclick=()=>{serial++;cancel.remove();busy=false;part('entry').querySelectorAll('button').forEach(b=>b.disabled=false);part('file').value='';fail('Import canceled.');part('pick').focus()};part('entry').append(cancel);
  try{const text=await extract(f);if(ticket===serial&&gate.open)save(f.name,text)}
- catch(e){fail(e.name==='PasswordException'?'Unlock the PDF first or paste the text.':e.message||'Unable to read that file.')}
- finally{busy=false;part('file').value='';part('entry').querySelectorAll('button').forEach(b=>b.disabled=false)}
+ catch(e){if(ticket===serial)fail(e.name==='PasswordException'?'Unlock the PDF first or paste the text.':e.message||'Unable to read that file.')}
+ finally{cancel.remove();if(ticket===serial){busy=false;part('file').value='';part('entry').querySelectorAll('button').forEach(b=>b.disabled=false)}}
 }
 let serial=0;
 part('pick').onclick=()=>part('file').click();part('file').onchange=()=>choose(part('file').files[0]);
@@ -115,8 +116,8 @@ part('sample').onclick=()=>{
  try{sessionStorage.setItem('fn-show-sample','1');profile.enter({name:'Learning & Memory · Fictional sample',text,addedAt:Date.now()})}
  catch{fail('Temporary storage is blocked. Try pasting text instead.')}
 };
-part('close').onclick=()=>{if(get()){serial++;gate.close();if(!route()&&document.body.matches('.fn-home'))goHome()}};
-gate.oncancel=e=>{serial++;if(!get()){e.preventDefault();if(!part('write').hidden)view('entry')}};
+part('close').onclick=()=>{if(get()){if(busy)part('cancel-file')?.click();serial++;gate.close();if(!route()&&document.body.matches('.fn-home'))goHome()}};
+gate.oncancel=e=>{if(busy)part('cancel-file')?.click();serial++;if(!get()){e.preventDefault();if(!part('write').hidden)view('entry')}};
 gate.onclose=()=>{if(!get())view('entry')};
 function goHome(){
  const h=settings().home||'adaptive';

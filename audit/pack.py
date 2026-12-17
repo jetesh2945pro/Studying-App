@@ -7,7 +7,12 @@ def uri(name):
  p=root/name
  if not p.exists():return name
  return 'data:'+('font/ttf' if name.endswith('.ttf') else 'image/svg+xml')+';base64,'+base64.b64encode(p.read_bytes()).decode()
+# Keep every archived style in source. Only package styles actually linked
+# by the preview. Old studies embed two more copies of the same large SVG.
+pages=''.join(p.read_text() for p in root.glob('*.html'))
 for p in sorted(root.rglob('*')):
+ if p.name.startswith(('theme-home.','theme-study.')) and p.name not in pages:continue
+ if p.name=='field.svg':continue
  if p.suffix not in ['.html','.css','.svg','.js','.mjs'] or p.name in ['404.html','preview-tests.html','spotify.js'] or 'vendor' in p.parts:continue
  name=p.relative_to(root).as_posix()
  s=p.read_text()

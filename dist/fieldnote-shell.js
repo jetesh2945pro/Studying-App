@@ -13,7 +13,7 @@ if(header){
   if(!delta)return;
   if(Math.sign(travel)!==Math.sign(delta))travel=0;
   travel+=delta;
-  if(travel>16&&y>header.offsetHeight){body.setAttribute('data-fn-nav-hidden','');travel=0;}
+  if(travel>16&&y>header.offsetHeight){revealHeader();}
   else if(travel< -12)revealHeader();
  }
  header.addEventListener('focusin',revealHeader);

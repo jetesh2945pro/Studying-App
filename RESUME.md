@@ -13,3 +13,6 @@ Run 50156733863 confirmed 42 inherited cases. The new capture test left a modal 
 
 ## Second pass • e6593a1
 50157416620 verified capture, editing, break timing, corrected log and backup migration of the new session at 320, 390 and 1440 px. Escape cleared the search field while the sheet kept intercepting clicks. Fixed Escape to close on the first press. Added direct step access and next-session booking, protected ongoing drafts when source IDs survive a note edit, refined clock centering, kept guide answers covered and removed duplicate startup renders. Recheck the portable session, both Graphite migrations, Grade Lab and Stickies.
+
+## Preflight • 2844e4d
+50158207702 passed Search, Grade Lab, Stickies and booking. Adaptive practice startup failed because a local progress element shadowed the progress reader. Renamed it and added a continuous study-day test and slow PDF cancellation check. Increased tap areas, retained the header while scrolling, clarified external research, excluded four unused styles and their obsolete illustration from the portable file and refreshed audit/files.sha256. Run the complete workflow on this exact tree and inspect real screenshots. Do not publish.
