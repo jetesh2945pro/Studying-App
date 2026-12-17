@@ -1,0 +1,1 @@
+{"name":"fieldnote-aceternity","version":"1.0.0","private":true,"type":"module","dependencies":{"@tabler/icons-react":"3.59.0","@tailwindcss/cli":"4.3.5","clsx":"2.1.1","esbuild":"0.25.12","lucide-react":"0.468.0","motion":"12.43.0","react":"19.3.1","react-dom":"19.3.1","react-dropzone":"14.4.1","tailwind-merge":"3.7.3","tailwindcss":"4.3.5"}}

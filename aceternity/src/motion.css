@@ -1,0 +1,22 @@
+@import "tailwindcss" source(none);
+@import "./study/study-cues.css";
+@source "./**/*.{ts,tsx}";
+@source "../../dist/motion-studio.html";
+:root{color-scheme:dark;color:#edeef0;background:#111113}
+body{margin:0;font-family:system-ui,sans-serif}
+.fm-shell{width:min(70rem,calc(100% - 2rem));margin:auto;padding:1.2rem 0 3rem}
+.fm-header{display:flex;align-items:center;justify-content:space-between;padding:.5rem 0 1.1rem;border-bottom:1px solid #363a3f;gap:1rem}
+.fm-header a,.fm-notice a{color:#b2e5ed;text-underline-offset:4px}
+.fm-hero{padding:2.5rem 0 1rem}.fm-hero h1{font:700 clamp(2.7rem,7vw,5.5rem)/.95 Georgia,serif;letter-spacing:-.055em;margin:.35rem 0 .85rem}
+.fm-hero p,.fm-sub{color:#b0b4ba;max-width:48ch}.fm-kicker{text-transform:uppercase;letter-spacing:.12em;font-size:.78rem;color:#9de0e7;font-weight:700}
+.fm-tabs{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin:1rem 0;z-index:5;position:relative}
+.fm-control,.fm-tab{font-weight:650;font-size:.9rem;min-height:2.6rem;padding:.44rem .8rem;border:1px solid #515860;border-radius:.55rem;background:#212225;color:#edeef0;cursor:pointer}
+.fm-tab[aria-pressed=true]{color:#13191c;background:#a6e5ed;border-color:#a6e5ed}
+.fm-stage{border-block:1px solid #43484e;padding:1rem 0;min-height:21rem}.fm-stage h2{font-size:1.32rem;font-weight:700;margin:0 0 .5rem}
+.fm-stage .fm-controls{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:.8rem;flex-wrap:wrap}
+.fm-canvas{isolation:isolate;border-radius:.7rem;overflow:hidden;margin:1rem 0;background:#131518}
+.fm-mini-menu{margin-left:auto;padding:0 .4rem}.fm-mini-menu button{color:#18191b}
+.fm-notice{font-size:.9rem;color:#b0b4ba;padding-top:.7rem}
+:focus-visible{outline:2px solid #a6e5ed;outline-offset:3px}
+@media(max-width:560px){.fm-shell{width:calc(100% - 1rem)}.fm-mini-menu{margin:0}.fm-stage{min-height:0}.fm-hero{padding-top:1.6rem}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}}
