@@ -13,7 +13,7 @@ function rank(list, difficulty, now=new Date()){
 function rec(review,flash,now=new Date()){
  const t=dateKey(now);
  const n=(Array.isArray(review)?review:[]).filter(x=>typeof x?.q==='string'&&typeof x.a==='string'&&keyPattern.test(x.due||'')&&x.due<=t).length;
- const f=Object.values(flash||{}).filter(x=>Number.isFinite(x?.at)&&x.at<=+now).length;
+ const f=Object.entries(flash||{}).filter(([id,x])=>!/^mod1-psyc:seed(?:[0-9]|10|11)$/.test(id)&&Number.isFinite(x?.at)&&x.at<=+now).length;
  return n?{id:'recall',label:n+' recall '+(n===1?'prompt':'prompts')+' due',href:'study.html#focus-reviews'}:f?{id:'flash',label:f+' '+(f===1?'flashcard':'flashcards')+' due',href:'study.html#study-drills'}:null;
 }
 function boardText(value, columns=22){
@@ -280,7 +280,7 @@ async function showDesk(){
  if(!desk.hidden)return true;
  loadDesk.disabled=globeButton.disabled=true;loadDesk.textContent='Opening…';
  try{
-  if(!pending)pending=Promise.all([loadAsset('link','href','fieldnote-desk.css?v=40'),window.FieldnoteDesk?Promise.resolve():loadAsset('script','src','fieldnote-desk.js?v=40'),window.FieldnoteMat?Promise.resolve():loadAsset('script','src','fieldnote-mat.js'),window.FieldnotePile?Promise.resolve():loadAsset('script','src','fieldnote-pile.js'),loadAsset('link','href','fieldnote-pile.css')]);
+  if(!pending)pending=Promise.all([loadAsset('link','href','fieldnote-desk.css?v=44'),window.FieldnoteDesk?Promise.resolve():loadAsset('script','src','fieldnote-desk.js?v=44'),window.FieldnoteMat?Promise.resolve():loadAsset('script','src','fieldnote-mat.js'),window.FieldnotePile?Promise.resolve():loadAsset('script','src','fieldnote-pile.js'),loadAsset('link','href','fieldnote-pile.css')]);
   await pending;
   if(!desk.dataset.mounted){window.FieldnoteDesk.mount(desk);window.FieldnoteMat?.mount(desk);mountDeskFocus(desk);mountStudyPile(desk);desk.dataset.mounted='1'}
   desk.hidden=false;loadDesk.textContent='Hide desk';loadDesk.setAttribute('aria-expanded','true');return true;

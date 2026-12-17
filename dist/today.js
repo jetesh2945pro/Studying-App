@@ -9,7 +9,7 @@ const todayCore=(()=>{
   const items=arr(tasks).filter(x=>!x.done&&(x.due&&x.due<=day||x.remindAt&&Date.parse(x.remindAt)<=+now&&!x.reminderCleared)).sort((a,b)=>String(a.due||a.remindAt).localeCompare(String(b.due||b.remindAt)));
   const ahead=arr(events).filter(x=>Number.isFinite(x.instant)?x.instant>=+now:x.date>=day).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
   const due=v=>Object.values(v||{}).filter(x=>Number.isFinite(x?.at)&&x.at<=+now).length;
-  const review={mistakes:arr(mistakes).filter(x=>x.due<=day).length,sprint:due(sprints),cards:due(flash)};
+  const review={mistakes:arr(mistakes).filter(x=>x.due<=day).length,sprint:due(sprints),cards:Object.entries(flash||{}).filter(([id,x])=>!/^mod1-psyc:seed(?:[0-9]|10|11)$/.test(id)&&Number.isFinite(x?.at)&&x.at<=+now).length};
   const start=new Date(now);start.setDate(start.getDate()-6);
   const currentLog=arr(log).filter(x=>x.date>=date(start)&&x.date<=day);
   const minutes=currentLog.reduce((sum,l)=>sum+l.minutes,0);

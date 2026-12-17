@@ -1,0 +1,278 @@
+/* A printed Today edition and a genuine three-hole, college-ruled notebook.
+   Scoped to these two surfaces, so the rest of Fieldnote stays dark. */
+.fn-study .study-main #study-today {
+  --edition-paper:#faf5e8;
+  --edition-ink:#26231f;
+  --edition-muted:#605749;
+  --edition-line:#bcb2a1;
+  --edition-strong:#4e4335;
+  --edition-red:#8b252d;
+  --daily-paper:var(--edition-ink);
+  --daily-line:var(--edition-line);
+  --fn-ink:var(--edition-ink);
+  --fn-muted:var(--edition-muted);
+  --fn-edge:var(--edition-line);
+  --fn-green:var(--edition-red);
+  --ink:var(--edition-ink);
+  --mute:var(--edition-muted);
+  --line:var(--edition-line);
+  background:linear-gradient(105deg,#fbf7ed 0%,var(--edition-paper) 72%,#f0e8d8 100%);
+  color:var(--edition-ink);
+  color-scheme:light;
+  box-shadow:0 .55rem 1.4rem #08070645;
+  border:1px solid #d5cabb;
+  border-radius:3px;
+  box-sizing:border-box;
+  max-width:74rem;
+  padding:clamp(.88rem,3.5vw,2.8rem);
+  font:400 1.05rem/1.5 Georgia,'Times New Roman',serif;
+  scroll-margin-top:7rem;
+}
+#study-today .fn-daily-masthead {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  align-items:center;
+  margin:0 0 1.22rem;
+  padding:.85rem 0 0;
+  border-block:4px double var(--edition-strong);
+  text-align:start;
+}
+#study-today .fn-daily-masthead .fn-daily-name {
+  grid-row:1;grid-column:1/-1;
+  font:750 clamp(2.12rem,7.6vw,6.1rem)/.95 Georgia,'Times New Roman',serif;
+  text-transform:none;
+  letter-spacing:-.074em;
+  max-width:none;
+  text-align:center;
+  color:var(--edition-ink);
+  margin:0 0 .85rem;
+  text-wrap:balance;
+}
+#study-today .fn-daily-masthead #today-title,
+#study-today .fn-daily-masthead #today-date,
+#study-today .fn-today-edition {
+  grid-row:2;
+  border-block-start:1px solid var(--edition-line);
+  background:none;
+  font:750 clamp(.69rem,1.6vw,.83rem)/1.4 system-ui,sans-serif;
+  text-transform:uppercase;
+  letter-spacing:.055em;
+  padding:.52rem .2rem;
+  margin:0;
+  max-width:none;
+  color:var(--edition-muted);
+  align-self:stretch;
+}
+#study-today .fn-daily-masthead #today-title {grid-column:1;color:var(--edition-red)}
+#study-today .fn-daily-masthead #today-date {grid-column:2;text-align:center}
+#study-today .fn-today-edition {grid-column:3;text-align:end;white-space:nowrap;border-radius:0}
+#study-today .today-next {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) max-content;
+  align-items:end;
+  gap:.7rem 1.1rem;
+  margin:0;
+  padding:.3rem 0 1.25rem;
+  border-bottom:2px solid var(--edition-strong);
+}
+#study-today .today-next span {
+  display:inline-block;
+  color:var(--edition-red);
+  font:800 .74rem/1.35 system-ui,sans-serif;
+  text-transform:uppercase;
+  letter-spacing:.13em;
+}
+#study-today .today-next h3 {
+  color:var(--edition-ink);
+  font:750 clamp(1.85rem,5vw,3.5rem)/.98 Georgia,'Times New Roman',serif;
+  letter-spacing:-.052em;
+  margin:.24rem 0 .45rem;
+  max-width:28ch;
+  text-wrap:balance;
+}
+#study-today .today-next p {
+  color:var(--edition-muted);
+  font-size:clamp(1rem,2.3vw,1.2rem);
+  line-height:1.35;
+}
+#study-today .today-grid {
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  margin:0;
+  border-bottom:1px solid var(--edition-strong);
+}
+#study-today .today-grid>section {
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  align-items:start;
+  border:0;
+  padding:1.07rem 1rem 1.13rem;
+}
+#study-today .today-grid>section:first-child {padding-inline-start:0}
+#study-today .today-grid>section:last-child {padding-inline-end:0}
+#study-today .today-grid>section+section {border-inline-start:1px solid var(--edition-line)}
+#study-today .today-grid h3,
+#study-today .fn-recall-review h3,
+#study-today .today-checkin h3,
+#study-today .fn-checkin-export h4 {
+  font:750 clamp(1.31rem,2.7vw,1.85rem)/1.08 Georgia,'Times New Roman',serif;
+  letter-spacing:-.024em;
+  margin:0 0 .38rem;
+  color:var(--edition-ink);
+}
+#study-today p,
+#study-today .fine,
+#study-today #today-logs :is(p,small) {color:var(--edition-muted)}
+#study-today .today-grid :is(p,ul) {margin:0 0 .74rem;line-height:1.38}
+#study-today .today-grid .sh-actions {margin-top:auto;gap:.15rem .78rem}
+#study-today .today-grid>section>a {margin-top:auto}
+#study-today a:not(.primary) {
+  color:#762831;
+  text-underline-offset:.15em;
+  text-decoration-thickness:.08em;
+}
+#study-today .today-grid progress {accent-color:var(--edition-red)}
+#study-today :is(button,.mini,.primary) {
+  box-sizing:border-box;
+  display:inline-block;
+  border:1px solid var(--edition-line);
+  border-radius:2px;
+  background:#fffaf0;
+  color:var(--edition-ink);
+  box-shadow:none;
+  min-height:2.75rem;
+  padding:.48rem .72rem;
+  font:650 .83rem/1.28 system-ui,sans-serif;
+  white-space:normal;
+}
+#study-today :is(.primary,#today-log-save) {
+  background:var(--edition-red);
+  border-color:var(--edition-red);
+  color:#fffaf2;
+  text-decoration:none;
+  text-align:center;
+}
+#study-today :is(button,a,input):focus-visible {
+  outline:2px solid #a11e31;
+  outline-offset:3px;
+}
+#study-today :is(button,.mini):not(:disabled):hover {border-color:var(--edition-red)}
+#study-today :is(button,[type=button])[aria-pressed=true] {
+  background:#f7e4df;
+  color:#712329;
+  border-color:#9b4248;
+}
+#study-today .fn-recall-review,
+#study-today .today-checkin,
+#study-today .fn-checkin-export {
+  margin-block-start:1rem;
+  padding-block-start:.95rem;
+  border-top:1px solid var(--edition-line);
+}
+#study-today .fn-recall-review {border-top:0;margin-top:0}
+#study-today .today-checkin .sh-form {margin:0}
+#study-today .sh-form :is(input,label) {
+  color:var(--edition-ink);
+  font-family:system-ui,sans-serif;
+}
+#study-today .sh-form label {font-size:.85rem;font-weight:650}
+#study-today .sh-form input {
+  background:#fffcf4;
+  border:1px solid #a79c89;
+  border-radius:2px;
+  box-shadow:none;
+  min-height:2.7rem;
+}
+#study-today .sh-form input::placeholder {color:#655a49;opacity:1}
+#study-today .fn-checkin-days button {
+  display:grid;
+  background:transparent;
+  border-color:transparent;
+  border-block-end:2px solid transparent;
+  min-height:3.3rem;
+  padding:.35rem .08rem;
+  font-size:clamp(.63rem,1.7vw,.8rem);
+}
+#study-today .fn-checkin-days button[data-today] {color:var(--edition-red);font-weight:800}
+#study-today .fn-checkin-days button:is(:hover,[aria-pressed=true]) {
+  background:#f5e4dc;
+  border-block-end-color:#9b4248;
+}
+#study-today .fn-checkin-bar {
+  background:linear-gradient(to right,#91343b var(--filled),#d4c9b9 var(--filled));
+}
+#study-today #today-logs>li {border-color:var(--edition-line)}
+#study-today > .fine {
+  border-top:3px double var(--edition-line);
+  padding-top:.75rem;
+  max-width:none;
+  font-size:.85rem;
+}
+@media(max-width:680px){
+  #study-today .today-next {grid-template-columns:minmax(0,1fr);justify-items:start}
+  #study-today .today-grid {grid-template-columns:minmax(0,1fr)}
+  #study-today .today-grid>section {padding:.85rem 0}
+  #study-today .today-grid>section+section {border-inline-start:0;border-top:1px solid var(--edition-line)}
+}
+
+/* Narrow blue rules track the editor's existing text baseline exactly. */
+[data-pane="notes"] {
+  --note-paper:#fbf7ea;
+  --note-paper-edge:#d8c9a9;
+  --note-ink:#24303a;
+  --note-rule:#adbfda;
+  --note-margin:#b54e59;
+  --note-leading:27px;
+  --note-gutter:clamp(22px,5vw,50px);
+}
+[data-pane="notes"] .notebook-paper {
+  min-width:0;
+  border-radius:2px 5px 5px 2px;
+  background:
+    linear-gradient(90deg,#c9b79724,transparent 12%),
+    linear-gradient(114deg,#fcf9ed,#fbf7ea 79%,#f4ead6);
+  box-shadow:0 12px 20px #03030448,0 3px 0 #d4c5a4,0 5px 0 #0f1013;
+}
+[data-pane="notes"] .notebook-paper::before {
+  width:1px;
+  background:var(--note-margin);
+  opacity:.87;
+  box-shadow:2px 0 #bc52603b;
+}
+[data-pane="notes"] .notebook-paper::after {
+  inset:0 auto 0 0;
+  width:var(--note-gutter);
+  --punch:radial-gradient(circle at center,#252729 0 32%,#3c3c39 44%,#bca780a0 48%,#e3d6b7 52%,transparent 58%);
+  background-image:var(--punch),var(--punch),var(--punch);
+  background-repeat:no-repeat;
+  background-position:center 12%,center 50%,center 88%;
+  background-size:clamp(.87rem,4vw,1.44rem) clamp(.87rem,4vw,1.44rem);
+}
+[data-pane="notes"] .notebook-paper :is(#noteBody,#notePreview) {
+  min-height:calc(10 * var(--note-leading) + 9px);
+}
+@media(forced-colors:active){
+  .fn-study .study-main #study-today {background:Canvas;color:CanvasText;box-shadow:none;border-color:CanvasText}
+  #study-today :is(button,.mini,.primary) {background:ButtonFace;color:ButtonText;border-color:ButtonText}
+  #study-today a:not(.primary) {color:LinkText}
+  [data-pane="notes"] .notebook-paper {background:Canvas;color:CanvasText;box-shadow:none}
+  [data-pane="notes"] .notebook-paper::after {display:none}
+}
+/* A small flip at section transitions; landing art keeps the hot end visible. */
+.fn-edition-flap{display:inline-block;perspective:450px}
+#study-today .fn-edition-flap,.diary-desk .fn-edition-flap{color:#f5f5f4;background:#25262a;border-radius:2px;padding:.1em .35em;box-shadow:inset 0 -1px #ffffff26}
+.fn-edition-turn{animation:fn-edition-flip .58s cubic-bezier(.25,.75,.24,1) both;transform-origin:center center}
+@keyframes fn-edition-flip{0%{transform:perspective(320px) rotateX(-78deg);opacity:.25}100%{transform:perspective(320px) rotateX(0);opacity:1}}
+@media(prefers-reduced-motion:reduce){.fn-edition-turn{animation:none}}
+.fn-home .diary-hero-art i{background:linear-gradient(100deg,#3859f2 0%,#26d5ec 26%,#63dcb0 45%,#ffd85b 61%,#ff773c 74%,#ff352c 85%,#fc3c58 100%) border-box}
+.fn-home .diary-hero-art{background:linear-gradient(90deg,#18191b 0%,#18191b 26%,#18191bc9 46%,transparent 76%),radial-gradient(ellipse at 88% 49%,#56252a 0%,#1e272d 34%,#18191b 69%)}
+.fn-study-strategies{border-block:3px double #bcb2a1;margin:1.15rem 0;padding:.85rem 0}
+.fn-study-strategies h3{margin:0 0 .5rem}
+.fn-study-strategies details{margin:.45rem 0;padding:.25rem 0;border:0;border-block-end:1px solid #bcb2a1;background:transparent;color:#26231f}
+.fn-study-strategies summary{cursor:pointer;font-weight:700;padding:.45rem 0}
+.fn-study-strategies form{display:flex;gap:.5rem;flex-wrap:wrap;align-items:end;padding:.35rem 0}
+.fn-study-strategies label{display:flex;flex-direction:column;gap:.25rem;font:650 .82rem/1.3 system-ui}
+#study-today .fn-study-strategies input{border:1px solid #a79c89;color:#26231f;background:#fffcf4;padding:.5rem;border-radius:.15rem;min-height:2.6rem;max-width:100%;font:500 .9rem/1.3 system-ui}
+.fn-study-strategies input[type=number]{width:9rem}
+.fn-study-strategies #strategy-clue{width:min(21rem,71vw)}
+.fn-study-strategies p[role=status]:empty{display:none}

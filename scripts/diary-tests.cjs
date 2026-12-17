@@ -16,3 +16,6 @@ assert.equal(lines[0],'READ THIS AND THEN');
 assert.match(lines[1],/^CHECK WHAT YOU CAN R.*…$/);
 assert.ok(boardText('A'.repeat(90)).every(l=>Array.from(l).length<=22));
 assert.equal(boardText('').length,0);
+
+assert.equal(rec([],{ 'mod1-psyc:seed0':{at:+dt-5} },dt),null);
+assert.equal(rec([],{ 'mod1-psyc:seed0':{at:+dt-5}, 'course:card':{at:+dt-1} },dt).label,'1 flashcard due');

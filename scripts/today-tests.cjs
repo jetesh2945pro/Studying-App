@@ -16,3 +16,5 @@ const calendar=c.sessionCalendar(logged,'2026-12-11T09:00',now);
 a.ok(calendar.text.includes('SUMMARY:Study: Recall\\, practice\\; one'));
 a.ok(!calendar.text.includes(logged.learned));a.equal(new URL(calendar.google).searchParams.get('text'),'Study: '+logged.topic);
 a.equal(c.sessionCalendar(logged,'2026-02-30T09:00',now),null);a.ok(c.sessionNotes(logged).includes('Next time: Review highlights'));
+
+a.equal(c.model({flash:{'mod1-psyc:seed11':{at:0},'course:card':{at:0}}}).review.cards,1);

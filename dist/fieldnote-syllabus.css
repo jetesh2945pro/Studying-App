@@ -1,0 +1,15 @@
+#syllabus-dialog{max-height:calc(100dvh - 2rem);overflow:auto;color:#f0f1f2;background:#18191d;border:1px solid #474952;border-radius:1.15rem;width:min(92vw,32rem);padding:clamp(1.15rem,4vw,2rem);box-shadow:0 24px 100px #000a;position:fixed;inset:0;margin:auto}
+#syllabus-dialog:not([open]){display:none}
+#syllabus-dialog::backdrop{background:#101114d9;backdrop-filter:blur(12px)}
+#syllabus-dialog h1{font:700 clamp(1.65rem,5vw,2.7rem)/1.03 Georgia,serif;letter-spacing:-.04em;margin:.35rem 0 .7rem}
+#syllabus-dialog p{color:#c7c9ce;font:400 .96rem/1.5 system-ui,sans-serif;margin:.4rem 0 .85rem}
+#syllabus-dialog .syllabus-kicker{font:750 .77rem/1.2 system-ui;letter-spacing:.12em;color:#ff7770}
+#syllabus-dialog button,[data-syllabus-open]{font:650 .88rem/1.2 system-ui,sans-serif;cursor:pointer}
+#syllabus-dialog button{border-radius:.6rem;border:1px solid #51535d;padding:.65rem .85rem;background:#23252a;color:#f0f1f2;min-height:42px}
+#syllabus-dialog #syllabus-pick{width:100%;min-height:6rem;background:#282124;border:1px dashed #f17670;color:#ffd8d5;font-size:1rem}
+#syllabus-dialog .syllabus-entry[data-hover] #syllabus-pick,#syllabus-dialog #syllabus-pick:hover{background:#3a262a;border-color:#ffd0ce}
+#syllabus-dialog small{display:block;margin:.55rem 0;color:#b0b4ba;font:500 .78rem/1.4 system-ui}
+#syllabus-status:empty{display:none}
+#syllabus-dialog :focus-visible,[data-syllabus-open]:focus-visible{outline:2px solid #ffa39e;outline-offset:3px}
+[data-syllabus-open]{color:inherit;background:transparent;border:1px solid #555860;border-radius:.55rem;padding:.42rem .63rem;min-height:38px}
+[data-syllabus-open]:hover{background:#28262a;border-color:#ff7770}

@@ -48,12 +48,38 @@ if(typeof document!=='undefined')(()=>{
    return {text:chunks.join('\n'),truncated:d.numPages>pages||remaining<0};
   }finally{await task.destroy()}
  }
+ function prepare(text, name, truncated=false){
+  deck=sprintFileCards(text);guide=sprintStudyGuide(text);actions.hidden=false;
+  get('guide').disabled=!guide.highlights.length&&!guide.prompts.length;
+  get('quiz').disabled=get('cards').disabled=!deck.length;
+  say(deck.length?deck.length+' prompts ready from '+name+'.'+(truncated?' Used the beginning of this PDF (up to 30 pages).':''):'No usable sentences found. Try complete sentences or “term: definition” lines. Scanned PDFs are not supported.');
+ }
+ function syllabus(){
+  const current=window.FieldnoteSyllabus?.get();
+  return typeof current?.text==='string'&&current.text.trim()?current:null;
+ }
+ if(!get('use-syllabus')){
+  const controls=make('div');controls.className='sh-actions';
+  const use=btn('Use uploaded syllabus',()=>{
+   const current=syllabus();if(!current){syncSyllabus();return}
+   epoch++;reset();file.value='';
+   const name=typeof current.name==='string'&&current.name.trim()?current.name:'your syllabus';
+   if(label)label.textContent=name;
+   prepare(current.text,name);
+  });
+  use.id='sprint-file-use-syllabus';controls.append(use);status.before(controls);
+  function syncSyllabus(){controls.hidden=!syllabus();}
+  document.addEventListener('fieldnote-syllabus-change',syncSyllabus);
+  document.addEventListener('DOMContentLoaded',syncSyllabus,{once:true});
+  window.addEventListener('pageshow',syncSyllabus);
+  syncSyllabus();
+ }
  async function loadStudyFile(f){
   reset(); const stamp=++epoch;
   if(!f){if(label)label.textContent='Drop a study file here';say('');return;}
   if(label)label.textContent=f.name;
   say('Reading your file…');
-  try{const input=await readFile(f);if(stamp!==epoch)return;deck=sprintFileCards(input.text);guide=sprintStudyGuide(input.text);actions.hidden=false;get('guide').disabled=!guide.highlights.length&&!guide.prompts.length;get('quiz').disabled=get('cards').disabled=!deck.length;say(deck.length?deck.length+' prompts ready from '+f.name+'.'+(input.truncated?' Used the beginning of this PDF (up to 30 pages).':''):'No usable sentences found. Try complete sentences or “term: definition” lines. Scanned PDFs are not supported.');}
+  try{const input=await readFile(f);if(stamp!==epoch)return;prepare(input.text,f.name,input.truncated);}
   catch(e){if(stamp!==epoch)return;file.value='';if(label)label.textContent='Drop a study file here';say(e instanceof RangeError?e.message:'Could not read this file. Try TXT, Markdown, or an unlocked PDF with selectable text.');}
  }
  file.addEventListener('change',()=>loadStudyFile(file.files[0]));

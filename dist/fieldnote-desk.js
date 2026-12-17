@@ -17,12 +17,19 @@ function distanceKm(a,b){
  const d=Math.PI/180,x=Math.sin((b[1]-a[1])*d/2)**2+Math.cos(a[1]*d)*Math.cos(b[1]*d)*Math.sin((b[0]-a[0])*d/2)**2;
  return 12742*Math.asin(Math.sqrt(clamp(x,0,1)));
 }
-if(typeof module!=='undefined'&&module.exports){module.exports={wheelTurn,wrap,matchPlaces,guessPosition,distanceKm};return}
+function arcPoints(a,b){
+ const d=Math.PI/180,toVec=([x,y])=>[Math.cos(y*d)*Math.cos(x*d),Math.cos(y*d)*Math.sin(x*d),Math.sin(y*d)];
+ const u=toVec(a),v=toVec(b),h=Math.acos(clamp(u.reduce((sum,x,i)=>sum+x*v[i],0),-1,1)),sh=Math.sin(h);
+ if(Math.abs(sh)<1e-8)return [];
+ return Array.from({length:41},(_,i)=>{const t=i/40,f=Math.sin((1-t)*h)/sh,g=Math.sin(t*h)/sh;
+  const [x,y,z]=u.map((q,k)=>q*f+v[k]*g);return [Math.atan2(y,x)/d,Math.atan2(z,Math.hypot(x,y))/d]});
+}
+if(typeof module!=='undefined'&&module.exports){module.exports={wheelTurn,wrap,matchPlaces,guessPosition,distanceKm,arcPoints};return}
 function mount(host){
 if(!host||host.dataset.deskReady)return;host.dataset.deskReady="1";
 const tools=[["Notebook","/#notebook","✎",24,38],["Focus timer","/#focus","◴",51,53],["Flashcards","/study#study-drills","▤",61,24],["Globe",null,"◉",78,64]];
 host.classList.add("fn-desk");
-host.innerHTML='<h2>Study desk</h2><p>Open a tool or move it to make the desk yours.</p><div class="fn-stage"><div class="fn-thermal" aria-hidden="true"></div><div class="fn-mat" aria-hidden="true"></div></div><button class="fn-reset" type="button">Reset desk</button><p class="fn-status" role="status"></p><dialog class="fn-globe-dialog" aria-label="Explore Earth"><h3>Explore Earth</h3><p>Drag, swipe, or scroll over the globe to rotate it. Click a marker or search selected cities below.</p><canvas width="360" height="360" tabindex="0" aria-label="Interactive globe. Use the arrow keys to rotate.">Use the rotation buttons or the city search below.</canvas><div class="fn-globe-tools"></div><label class="fn-globe-places">Search selected cities <input type="search" maxlength="80" placeholder="City or country" autocomplete="off"></label><div class="fn-city-results" aria-label="Matching cities"></div><p class="fn-globe-credit">Coastlines: Natural Earth 1:110m when available.</p><p class="fn-place-info" role="status"></p><div class="fn-pin-tools"><button type="button" class="fn-pin-toggle" disabled>Pin city</button><button type="button" class="fn-find-mode">Find It quiz</button></div><div class="fn-pinned" aria-label="Pinned cities"></div><section class="fn-quiz" aria-label="Find It quiz" hidden><p class="fn-quiz-prompt" role="status"></p><p>Tap a spot on the globe or rotate it under the crosshair and choose Guess center.</p><button type="button" class="fn-guess">Guess center</button><button type="button" class="fn-reveal">Reveal answer</button><button type="button" class="fn-next-city">Next city</button><p class="fn-quiz-feedback" role="status"></p></section><form method="dialog"><button>Close</button></form></dialog>';
+host.innerHTML='<h2>Study desk</h2><p>Open a tool or move it to make the desk yours.</p><div class="fn-stage"><div class="fn-thermal" aria-hidden="true"></div><div class="fn-mat" aria-hidden="true"></div></div><button class="fn-reset" type="button">Reset desk</button><p class="fn-status" role="status"></p><dialog class="fn-globe-dialog" aria-label="Explore Earth"><h3>Explore Earth</h3><p>Drag, swipe, or scroll over the globe to rotate it. Click a marker or search selected cities below.</p><canvas width="360" height="360" tabindex="0" aria-label="Interactive globe. Use the arrow keys to rotate.">Use the rotation buttons or the city search below.</canvas><div class="fn-globe-tools"></div><label class="fn-globe-places">Search selected cities <input type="search" maxlength="80" placeholder="City or country" autocomplete="off"></label><div class="fn-city-results" aria-label="Matching cities"></div><p class="fn-globe-credit">Coastlines: Natural Earth 1:110m when available.</p><p class="fn-place-info" role="status"></p><div class="fn-pin-tools"><button type="button" class="fn-pin-toggle" disabled>Pin city</button><button type="button" class="fn-find-mode">Find It quiz</button></div><div class="fn-pinned" aria-label="Pinned cities"></div><section class="fn-globe-explore" aria-label="Globe tools"><div class="fn-globe-explore-controls"><button type="button" class="fn-route-start" disabled>Set route start</button><button type="button" class="fn-route-center" disabled>View route</button><button type="button" class="fn-globe-copy" disabled>Copy coordinates</button><button type="button" class="fn-globe-grid" aria-pressed="true">Grid lines</button></div><p class="fn-globe-route" role="status">Choose a city to compare it with another.</p><p class="fn-globe-copied" role="status"></p></section><section class="fn-quiz" aria-label="Find It quiz" hidden><p class="fn-quiz-prompt" role="status"></p><p>Tap a spot on the globe or rotate it under the crosshair and choose Guess center.</p><button type="button" class="fn-guess">Guess center</button><button type="button" class="fn-reveal">Reveal answer</button><button type="button" class="fn-next-city">Next city</button><p class="fn-quiz-feedback" role="status"></p></section><form method="dialog"><button>Close</button></form></dialog>';
 const stage=host.querySelector(".fn-stage"), status=host.querySelector(".fn-status"), dialog=host.querySelector("dialog");
 let layout=[];try{layout=JSON.parse(localStorage.getItem("fieldnote-desk-v1"))||[];if(!Array.isArray(layout))layout=[]}catch{}
 let angle=0,latitude=0,zoom=1,opener;
@@ -52,7 +59,26 @@ let picked=-1, map=null, mapRequested=false, projected=null;
 const pinsKey="fieldnote-globe-pins-v1",pinsBox=dialog.querySelector(".fn-pinned"),pinButton=dialog.querySelector(".fn-pin-toggle");
 const quiz=dialog.querySelector(".fn-quiz"), mode=dialog.querySelector(".fn-find-mode"),prompt=dialog.querySelector(".fn-quiz-prompt"),feedback=dialog.querySelector(".fn-quiz-feedback");
 const guessButton=dialog.querySelector(".fn-guess"),revealButton=dialog.querySelector(".fn-reveal"),nextButton=dialog.querySelector(".fn-next-city");
-let pins=new Set(),target=-1,lastTarget=-1,guess=null,revealed=false;
+const explore=dialog.querySelector(".fn-globe-explore"),routeStartButton=explore.querySelector(".fn-route-start"),routeCenter=explore.querySelector(".fn-route-center"),routeText=explore.querySelector(".fn-globe-route"),copyButton=explore.querySelector(".fn-globe-copy"),copyStatus=explore.querySelector(".fn-globe-copied"),gridButton=explore.querySelector(".fn-globe-grid");
+let pins=new Set(),target=-1,lastTarget=-1,guess=null,revealed=false,routeStart=-1,route=[],gridOn=true;
+function renderExplore(){
+ const active=places[picked], start=places[routeStart];
+ routeStartButton.disabled=!active&&routeStart<0;
+ routeStartButton.textContent=routeStart>=0?"Clear route start":"Set route start";
+ copyButton.disabled=!active;route=[];routeCenter.disabled=true;
+ if(start&&active&&picked!==routeStart){
+  const a=start.slice(1,3),b=active.slice(1,3),km=distanceKm(a,b);
+  route=arcPoints(a,b);routeCenter.disabled=!route.length;
+  routeText.textContent=start[0]+" to "+active[0]+" · "+Math.round(km).toLocaleString()+" km ("+Math.round(km*.621371).toLocaleString()+" mi) along the globe.";
+ }else routeText.textContent=start?"Starting city: "+start[0]+". Choose another city to compare.":"Choose a city to compare it with another.";
+}
+routeStartButton.onclick=()=>{routeStart=routeStart>=0?-1:picked;renderExplore();draw()};
+routeCenter.onclick=()=>{if(!route.length)return;const mid=route[Math.floor(route.length/2)];angle=mid[0];latitude=clamp(mid[1],-75,75);zoom=1;draw()};
+gridButton.onclick=()=>{gridOn=!gridOn;gridButton.setAttribute("aria-pressed",String(gridOn));draw()};
+copyButton.onclick=async()=>{const p=places[picked];if(!p)return;const coords=p[2].toFixed(2)+", "+p[1].toFixed(2);
+ try{await navigator.clipboard.writeText(coords);copyStatus.textContent="Copied "+p[0]+": "+coords+"."}
+ catch{copyStatus.textContent="Latitude, longitude: "+coords+". You can select and copy these numbers."}
+};
 try{const saved=JSON.parse(localStorage.getItem(pinsKey));if(Array.isArray(saved))pins=new Set(saved.filter(name=>places.some(p=>p[0]===name)))}catch{}
 function renderPins(){
  pinsBox.replaceChildren();
@@ -70,7 +96,7 @@ function nextCity(){
 }
 function quizMode(on){
  quiz.hidden=!on;mode.textContent=on?"Exit Find It":"Find It quiz";mode.setAttribute("aria-pressed",String(on));
- for(const node of [choice.closest("label"),results,pinsBox,pinButton,placeInfo])node.hidden=on;
+ for(const node of [choice.closest("label"),results,pinsBox,pinButton,placeInfo,explore])node.hidden=on;
  if(on){nextCity();canvas.focus()}else{target=-1;guess=null;revealed=false;renderPins();draw()}
 }
 mode.onclick=()=>quizMode(quiz.hidden);
@@ -86,7 +112,7 @@ nextButton.onclick=nextCity;
 renderPins();
 function selectPlace(i,rotate=false){
  const place=places[i];if(!place)return;
- picked=i;renderPins();
+ picked=i;renderPins();copyStatus.textContent="";renderExplore();
  if(rotate){angle=place[1];latitude=clamp(place[2],-75,75)}
  placeInfo.textContent=place[0]+" · "+Math.abs(place[2]).toFixed(1)+"° "+(place[2]>=0?"N":"S")+" · "+Math.abs(place[1]).toFixed(1)+"° "+(place[1]>=0?"E":"W");
  draw();
@@ -107,7 +133,7 @@ function decodeLand(data){
  const arcs=data.arcs.map(arc=>{let x=0,y=0;return arc.map(([dx,dy])=>{x+=dx;y+=dy;return [x*scale[0]+translate[0],y*scale[1]+translate[1]]})});
  const atlas=document.createElement("canvas");atlas.width=1024;atlas.height=512;
  const c=atlas.getContext("2d",{willReadFrequently:true});
- c.fillStyle="#b1d9bd";
+ c.fillStyle="#bcbcbc";
  for(const geometry of data.objects.land.geometries){
   for(const polygon of geometry.type==="MultiPolygon"?geometry.arcs:[geometry.arcs]){
    c.beginPath();
@@ -161,22 +187,27 @@ if(fill)ctx.fill();else ctx.stroke();
 }
 function draw(){
 if(!ctx)return;canvas.dataset.longitude=String(Math.round(angle*10)/10);const r=147*zoom;ctx.clearRect(0,0,360,360);ctx.save();ctx.beginPath();ctx.arc(180,180,r,0,Math.PI*2);ctx.clip();
-const sea=ctx.createRadialGradient(130,110,10,180,180,r*1.1);sea.addColorStop(0,"#10698a");sea.addColorStop(1,"#142c47");ctx.fillStyle=sea;ctx.fillRect(0,0,360,360);
-ctx.strokeStyle="#8ddbf44a";ctx.lineWidth=.65;
+const sea=ctx.createRadialGradient(130,110,10,180,180,r*1.1);sea.addColorStop(0,"#494949");sea.addColorStop(1,"#242424");ctx.fillStyle=sea;ctx.fillRect(0,0,360,360);
+if(map) detailedLand(r);else{ctx.fillStyle="#bcbcbc";for(const p of land)trace(p,r,true);}
+if(gridOn){ctx.strokeStyle="#ffffff30";ctx.lineWidth=.65;
 for(let l=-180;l<180;l+=30){const pts=[];for(let b=-89;b<=89;b+=2)pts.push([l,b]);trace(pts,r,false)}
 for(let b=-60;b<=60;b+=30){const pts=[];for(let l=-180;l<=180;l+=4)pts.push([l,b]);trace(pts,r,false)}
-if(map) detailedLand(r);else{ctx.fillStyle="#79c9a2";for(const p of land)trace(p,r,true);}
-function marker(lon,lat,color,size){const m=point(lon,lat);if(m[2]<.03)return;ctx.beginPath();ctx.arc(180+m[0]*r,180-m[1]*r,size,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();ctx.strokeStyle="#142c47";ctx.lineWidth=1;ctx.stroke()}
-if(target<0){for(const [i,p] of places.entries())marker(p[1],p[2],i===picked?"#fff3a4":pins.has(p[0])?"#7ef6ad":"#fb975d",i===picked?5:pins.has(p[0])?4.8:3.4)}
-else{
- if(guess)marker(...guess,"#fff3a4",6);
- if(revealed)marker(...places[target].slice(1,3),"#7ef6ad",8);
- else{ctx.beginPath();ctx.moveTo(170,180);ctx.lineTo(190,180);ctx.moveTo(180,170);ctx.lineTo(180,190);ctx.strokeStyle="#fff3a4";ctx.lineWidth=2;ctx.stroke()}
 }
-ctx.restore();ctx.strokeStyle="#a6d6e9";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(180,180,r,0,Math.PI*2);ctx.stroke();
+if(target<0&&route.length){
+ const paintRoute=(stroke,width)=>{let pen=false;ctx.beginPath();for(const p of route){const [x,y,z]=point(...p);if(z<0){pen=false;continue}ctx[pen?"lineTo":"moveTo"](180+x*r,180-y*r);pen=true}ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke()};
+ paintRoute("#141414",4);paintRoute("#f3f3f3",1.75);
+}
+function marker(lon,lat,color,size){const m=point(lon,lat);if(m[2]<.03)return;ctx.beginPath();ctx.arc(180+m[0]*r,180-m[1]*r,size,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();ctx.strokeStyle="#181818";ctx.lineWidth=1.2;ctx.stroke()}
+if(target<0){for(const [i,p] of places.entries())marker(p[1],p[2],i===picked||i===routeStart?"#ffffff":pins.has(p[0])?"#e2e2e2":"#656565",i===picked||i===routeStart?5.7:pins.has(p[0])?4.8:3.1)}
+else{
+ if(guess)marker(...guess,"#ffffff",6);
+ if(revealed)marker(...places[target].slice(1,3),"#e2e2e2",8);
+ else{ctx.beginPath();ctx.moveTo(170,180);ctx.lineTo(190,180);ctx.moveTo(180,170);ctx.lineTo(180,190);ctx.strokeStyle="#ffffff";ctx.lineWidth=2;ctx.stroke()}
+}
+ctx.restore();ctx.strokeStyle="#d0d0d0";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(180,180,r,0,Math.PI*2);ctx.stroke();
 }
 const turn=(dx,dy=0)=>{angle=wrap(angle+dx);latitude=clamp(latitude+dy,-75,75);draw()};
-for(const [name,callback] of [["Left",()=>turn(-15)],["Right",()=>turn(15)],["Up",()=>turn(0,15)],["Down",()=>turn(0,-15)],["Zoom in",()=>{zoom=Math.min(1.4,zoom+.1);draw()}],["Zoom out",()=>{zoom=Math.max(.65,zoom-.1);draw()}],["Reset globe",()=>{angle=latitude=0;zoom=1;picked=-1;choice.value="";showPlaces();placeInfo.textContent="";renderPins();draw()}]]){
+for(const [name,callback] of [["Left",()=>turn(-15)],["Right",()=>turn(15)],["Up",()=>turn(0,15)],["Down",()=>turn(0,-15)],["Zoom in",()=>{zoom=Math.min(1.4,zoom+.1);draw()}],["Zoom out",()=>{zoom=Math.max(.65,zoom-.1);draw()}],["Reset globe",()=>{angle=latitude=0;zoom=1;picked=routeStart=-1;choice.value="";showPlaces();placeInfo.textContent=copyStatus.textContent="";renderPins();renderExplore();draw()}]]){
  const b=document.createElement("button");b.type="button";b.textContent=name;b.addEventListener("click",callback);dialog.querySelector(".fn-globe-tools").append(b);
 }
 canvas.addEventListener("wheel",e=>{

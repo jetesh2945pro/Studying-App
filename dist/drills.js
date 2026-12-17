@@ -5,24 +5,6 @@ if(!root)return;
 const find=id=>root.querySelector('#aster-drill-'+id);
 const deckSelect=find('deck'),stage=find('stage'),author=find('author'),form=find('form'),title=find('title'),lines=find('lines'),status=find('author-status'),live=find('live');
 const day=86400000, minute=60000, reviewKey='aster-srs-v1', deckKey='aster-study-decks-v1', scoreKey='aster-study-scores-v1';
-const example={
- id:'mod1-psyc',
- name:'CLEP Intro Psychology · Research methods',
- cards:[
-  ['What does an independent variable tell you?','It is the factor the researcher changes to test its effect.'],
-  ['What is a dependent variable?','The outcome the researcher measures.'],
-  ['What is a confound?','A factor that varies with the independent variable and gives an alternative explanation for the result.'],
-  ['What is the purpose of random assignment?','To make groups more comparable before a treatment by assigning each participant by chance.'],
-  ['What is the purpose of random sampling?','To give members of a population a chance to be selected, helping the sample represent that population.'],
-  ['Can a correlation by itself establish causation?','No. Another variable might affect both, or the direction of influence may be unclear.'],
-  ['When is a case study useful?','When you want an in-depth look at one person, group, or situation, often something rare.'],
-  ['What is an operational definition?','A specific description of how a variable will be measured or manipulated in a study.'],
-  ['What does a control group do?','It gives researchers a comparison against which to judge the effect of the treatment.'],
-  ['When is there a negative correlation?','When higher values of one variable tend to occur with lower values of the other.'],
-  ['What is informed consent?','A voluntary agreement to participate after receiving relevant information about the research.'],
-  ['Why might researchers debrief participants?','To explain the study after participation, including any deception, and address questions or concerns.']
- ].map(([q,a],i)=>({id:'seed'+i,q,a}))
-};
 function read(key,fallback){try{const raw=localStorage.getItem(key);return raw===null?fallback:JSON.parse(raw)}catch{return fallback}}
 function write(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true}catch{return false}}
 const validCard=x=>x&&typeof x.id==='string'&&typeof x.q==='string'&&typeof x.a==='string';
@@ -31,10 +13,10 @@ let custom=Array.isArray(storedDecks)?storedDecks.filter(d=>d&&typeof d.id==='st
 let rawReview=read(reviewKey,{}), rawScores=read(scoreKey,{});
 let reviews=Object.assign(Object.create(null),rawReview&&typeof rawReview==='object'?rawReview:{});
 let scores=Object.assign(Object.create(null),rawScores&&typeof rawScores==='object'?rawScores:{});
-let deck=example,mode='cards',cardIndex=0,flip=false, test=null,review=null,recall=null,editId=null;
+let deck=custom[0]||null,mode='cards',cardIndex=0,flip=false, test=null,review=null,recall=null,editId=null;
 const cardKey=c=>deck.id+':'+c.id;
 const due=(c,time=Date.now())=>!(Number(reviews[cardKey(c)]?.at)>time);
-const countDue=()=>deck.cards.filter(c=>due(c)).length;
+const countDue=()=>deck?.cards.filter(c=>due(c)).length||0;
 const tag=(name,content,cls)=>{const out=document.createElement(name);if(content!==undefined)out.textContent=content;if(cls)out.className=cls;return out};
 const btn=(name,action,primary=false)=>{const out=tag('button',name,primary?'ad-primary':'');out.type='button';out.dataset.adAction=action;return out};
 const row=(...children)=>{const out=tag('div',undefined,'ad-actions');out.append(...children);return out};
@@ -44,24 +26,24 @@ const heading=text=>{const h=tag('h3',text);h.tabIndex=-1;return h};
 const kicker=text=>tag('p',text,'ad-kicker');
 const speak=text=>{live.textContent=text};
 const publish=(nodes,focus)=>{stage.replaceChildren(...nodes);if(focus==='heading')stage.querySelector('h3')?.focus();else if(focus)stage.querySelector('[data-ad-action="'+focus+'"]')?.focus()};
-const link=(text,url)=>{const a=tag('a',text);a.href=url;a.target='_blank';a.rel='noopener';return a};
 let nextReviewTimer=null;
 function updateCounts(){
  const badge=find('due'), description='('+countDue()+' due)';
  if(badge.textContent!==description)badge.textContent=description;
  if(nextReviewTimer!==null){clearTimeout(nextReviewTimer);nextReviewTimer=null;}
- if(document.hidden)return;
+ if(document.hidden||!deck)return;
  const now=Date.now(), next=deck.cards.reduce((t,c)=>{const at=Number(reviews[cardKey(c)]?.at);return at>now&&at<t?at:t},Infinity);
  if(Number.isFinite(next))nextReviewTimer=setTimeout(()=>{
   if(mode==='review'&&(!review||review.index>=review.queue.length))render();else updateCounts();
  },Math.min(2147483000,next-now+100));
 }
 function rebuildDeckSelect(){
- deckSelect.replaceChildren(...[example,...custom].map(d=>{const o=tag('option',d.name+' · '+d.cards.length+(d.cards.length===1?' card':' cards'));o.value=d.id;return o}));
- deckSelect.value=deck.id;
+ deckSelect.replaceChildren(...custom.map(d=>{const o=tag('option',d.name+' · '+d.cards.length+(d.cards.length===1?' card':' cards'));o.value=d.id;return o}));
+ if(!custom.length){const placeholder=tag('option','No decks yet');placeholder.value='';deckSelect.append(placeholder)}
+ deckSelect.disabled=!custom.length;deckSelect.value=deck?.id||'';
 }
 function setDeck(id){
- deck=[example,...custom].find(d=>d.id===id)||example;
+ deck=custom.find(d=>d.id===id)||custom[0]||null;
  cardIndex=0;flip=false;test=review=recall=null;rebuildDeckSelect();render();
 }
 function switchMode(next){
@@ -75,8 +57,7 @@ function cardsUI(focus){
  card.append(tag('span',flip?'Answer · Click to see question':'Question · Click to reveal answer'),tag('strong',flip?current.a:current.q));
  const prev=btn('Previous card','prev'),next=btn('Next card','next');prev.disabled=next.disabled=deck.cards.length<2;
  const pieces=[heading('Flashcards'),kicker('Card '+(cardIndex+1)+' of '+deck.cards.length),card,row(prev,next)];
- if(deck.id===example.id){const ref=muted('Read more: ');ref.append(link('OpenStax Psychology: Approaches to Research','https://openstax.org/books/psychology-2e/pages/2-2-approaches-to-research'));pieces.push(ref)}
- else if(custom.some(d=>d.id===deck.id)){
+ if(custom.some(d=>d.id===deck.id)){
   pieces.push(row(btn('Edit deck','edit-deck'),btn('Delete this deck','delete-deck')));
   if(/^\d{4}-\d\d-\d\d$/.test(current.sourceDay||'')){const a=tag('a','Open source diary entry');a.href='./?diary='+current.sourceDay+'#diary-entry-title';pieces.push(a)}
  }
@@ -176,7 +157,14 @@ function recallUI(focus){
 }
 function render(focus){
  updateCounts();
- for(const control of root.querySelectorAll('[data-ad-mode]'))control.setAttribute('aria-pressed',String(control.dataset.adMode===mode));
+ for(const control of root.querySelectorAll('[data-ad-mode]')){
+  control.disabled=!deck;control.setAttribute('aria-pressed',String(control.dataset.adMode===mode));
+ }
+ if(!deck){
+  const upload=tag('a','Open Study Sprint');upload.href='#study-sprint';
+  publish([heading('Start with your own material'),muted('Make a deck from your notes, or upload a study file in Study Sprint for a quick practice round.'),row(btn('Create a deck','author',true),upload)],focus);
+  return;
+ }
  if(mode==='cards')cardsUI(focus);
  if(mode==='quiz')quizUI(focus);
  if(mode==='review')reviewUI(focus);
@@ -211,13 +199,13 @@ if(initialDeck&&custom.some(d=>d.id===initialDeck))setDeck(initialDeck);else{reb
 window.addEventListener('pageshow',()=>{if(!document.hidden)updateCounts()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(mode==='review'&&(!review||review.index>=review.queue.length))render();else updateCounts()}});
 
-deckSelect.addEventListener('change',()=>{setDeck(deckSelect.value);speak('Selected '+deck.name)});
+deckSelect.addEventListener('change',()=>{setDeck(deckSelect.value);if(deck)speak('Selected '+deck.name)});
 form.addEventListener('submit',e=>{
  e.preventDefault();
  const name=title.value.trim(), {out,invalid}=parseCards(lines.value);
  const warn=message=>{status.classList.add('ad-warning');status.textContent=message};
  if(!name){warn('Enter a deck name.');title.focus();return}
- if(custom.some(x=>x.id!==editId&&x.name.toLowerCase()===name.toLowerCase())||example.name.toLowerCase()===name.toLowerCase()){warn('That deck name is already in use.');title.focus();return}
+ if(custom.some(x=>x.id!==editId&&x.name.toLowerCase()===name.toLowerCase())){warn('That deck name is already in use.');title.focus();return}
  if(invalid.length){warn('Check '+(invalid.length===1?'line ':'lines ')+invalid.slice(0,6).join(', ')+'. Every line needs a question and answer separated by | or Tab.');return}
  if(!out.length||out.length>100){warn('Enter 1 to 100 distinct cards.');return}
  const editing=custom.find(d=>d.id===editId);
@@ -243,12 +231,12 @@ form.addEventListener('submit',e=>{
 });
 root.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||!root.contains(b))return;
- if(b.dataset.adMode){switchMode(b.dataset.adMode);return}
+ if(b.dataset.adMode){if(deck)switchMode(b.dataset.adMode);return}
  const action=b.dataset.adAction;
  switch(action){
  case 'author': editor(null,!author.hidden&&!editId);break;
  case 'author-close': editor(null,true);break;
- case 'edit-deck': if(deck.id!==example.id)editor(deck);break;
+ case 'edit-deck': if(deck)editor(deck);break;
  case 'flip':
   flip=!flip;render('flip');speak(flip?'Answer revealed.':'Question shown.');break;
  case 'prev': case 'next':
@@ -291,14 +279,14 @@ root.addEventListener('click',e=>{
   if(action==='recall-good')recall.known++;
   recall.i++;recall.revealed=false;recall.draft='';render('heading');break;
  case 'delete-deck':
-  if(deck.id!==example.id&&window.confirm('Delete “'+deck.name+'” and its review history from this browser?')){
+  if(deck&&window.confirm('Delete “'+deck.name+'” and its review history from this browser?')){
    const keep=custom.filter(d=>d.id!==deck.id);
    if(!write(deckKey,keep)){speak('Could not delete the deck from browser storage.');break}
    custom=keep;
    for(const c of deck.cards)delete reviews[cardKey(c)];
    delete scores[deck.id];write(reviewKey,reviews);write(scoreKey,scores);
    if(editId===deck.id)editor(null,true);
-   setDeck(example.id);deckSelect.focus();speak('Deck deleted.');
+   setDeck();if(deck)deckSelect.focus();else root.querySelector('[data-ad-action="author"]')?.focus();speak('Deck deleted.');
   }
   break;
  }

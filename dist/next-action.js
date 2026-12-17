@@ -6,7 +6,7 @@
   const count=(Array.isArray(recall)?recall:[]).filter(x=>x&&typeof x.q==='string'&&typeof x.a==='string'&&/^\d{4}-\d\d-\d\d$/.test(x.due)&&x.due<=day).length;
   if(count)return {kind:'recall',count,href:'study.html#focus-reviews'};
   const quizzes=due(sprint);if(quizzes)return {kind:'sprint',count:quizzes,href:'study.html#study-sprint'};
-  const cards=due(flash);if(cards)return {kind:'cards',count:cards,href:'study.html#study-drills'};
+  const cards=Object.entries(flash||{}).filter(([id,x])=>!/^mod1-psyc:seed(?:[0-9]|10|11)$/.test(id)&&Number.isFinite(x?.at)&&x.at<=+now).length;if(cards)return {kind:'cards',count:cards,href:'study.html#study-drills'};
   return null;
  }
  if(typeof module!=='undefined'&&module.exports){module.exports={choose};return}

@@ -15,3 +15,14 @@
 .fn-desk .fn-globe-credit{font-size:.78rem;color:#b0b4ba;margin:.55rem 0}.fn-desk .fn-globe-dialog canvas{width:min(100%,360px,42dvh);height:auto;aspect-ratio:1}
 
 .fn-globe-dialog [hidden]{display:none!important}.fn-pin-tools,.fn-pinned{display:flex;align-items:center;justify-content:center;gap:.4rem;flex-wrap:wrap;margin:.35rem 0}.fn-pinned span,.fn-quiz p{color:#b0b4ba;font-size:.88rem}.fn-quiz .fn-quiz-prompt{color:#edeef0;font-weight:700}.fn-quiz button{margin:.12rem}.fn-quiz-feedback{min-height:1.3em}.fn-globe-dialog button:disabled{opacity:.55;cursor:default}
+/* Globe: graphite values, not color, separate water, land, pins, and routes. */
+.fn-desk .fn-globe-dialog{color:#ededed;background:#181818;border-color:#777}
+.fn-desk .fn-globe-dialog h3,.fn-desk .fn-globe-dialog button{color:#ededed}
+.fn-desk .fn-globe-dialog button,.fn-desk .fn-globe-places input[type=search]{border-color:#797979;background:#292929;color:#f1f1f1}
+.fn-desk .fn-globe-dialog :focus-visible,.fn-desk .fn-globe-dialog canvas:focus-visible,.fn-desk .fn-globe-places input[type=search]:focus-visible{outline-color:#eee}
+.fn-desk .fn-globe-dialog button[aria-pressed=true]{background:#ddd;color:#171717}
+.fn-desk .fn-object-3 .fn-open span{color:#f2f2f2;background:radial-gradient(circle at 35% 25%,#a4a4a4,#575757 38%,#252525 73%)}
+.fn-globe-explore{max-width:100%;margin:.7rem 0;padding:.65rem 0;border-block:1px solid #4e4e4e}
+.fn-globe-explore-controls{display:flex;justify-content:center;flex-wrap:wrap;gap:.35rem}
+.fn-globe-route,.fn-globe-copied{margin:.55rem 0 0;font-size:.85rem;color:#d3d3d3}
+.fn-globe-copied:empty{display:none}
