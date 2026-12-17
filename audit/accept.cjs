@@ -50,6 +50,12 @@ await p.bringToFront();await click('#resetTimer');assert(!(await get('aster-time
 await test('offline',async({p,go,seed,L,txt,click})=>{
 await seed();await go('study.html#study-today');await p.context().setOffline(true);await p.getByRole('link',{name:'Practice',exact:true}).first().click();await L('.fn-options button').waitFor();await click('.fn-options button');await L('.fn-feedback').waitFor();await p.context().setOffline(false)
 });
+await test('research',async({p,go,seed,click,L,get})=>{
+ await seed();await go('index.html#lab');await L('#query').fill('fictional learning');await click('#run');
+ await p.getByText(/No results in this view/).first().waitFor();
+ await p.route(/wikipedia[.]org[/]/,r=>r.fulfill({json:{query:{pages:[{pageid:12,title:'Mock learning source',extract:'A fictional excerpt.'}]}}}));
+ await L('#query').fill('fictional learning again');await click('#run');await click('#results [data-book]');await go('index.html#saved-tool');assert.equal((await get('prism-shelf'))[0].title,'Mock learning source');await p.getByText('Mock learning source',{exact:true}).first().waitFor()
+});
 await test('pdf-failure',async({p,go,L})=>{
 await go('index.html');await p.route('**/pdfjs/**',r=>r.abort());await L('#syllabus-file').setInputFiles({name:'failed.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.5')});await p.getByText(/lacks the optional PDF/).first().waitFor()
 });
@@ -72,7 +78,9 @@ await test('midnight',async({p,go,seed,get,click,L})=>{
  await p.reload();await click('.fn-reminder-label');assert((await get('fieldnote-diary-done-v1'))['2027-01-01']);assert.equal((await get('aster-tasks-v1'))[0].due,'2027-01-01')
 });
 await test('footer',async({p,go,seed,click,L})=>{
- await seed();await go('study.html#study-today');await L('#fn-wispr-footer').scrollIntoViewIfNeeded();const control=L('#fn-wispr-footer button');await control.waitFor();let initial=await control.innerText();await control.click();assert.notEqual(initial,await control.innerText());await control.click();assert.equal(initial,await control.innerText());
+ await seed();await go('study.html#study-today');await L('#fn-wispr-footer').scrollIntoViewIfNeeded();const control=L('#fn-wispr-footer button');
+ if(width===390){await L('#fn-wispr-title').waitFor();assert(await control.isHidden());assert(await p.evaluate(()=>!document.querySelector('#fn-wispr-footer svg')?.getAnimations?.().some(x=>x.playState==='running')));assert(await p.evaluate(()=>matchMedia('(prefers-reduced-motion:reduce)').matches));return}
+ await control.waitFor();let initial=await control.innerText();await control.click();assert.notEqual(initial,await control.innerText());await control.click();assert.equal(initial,await control.innerText());
 });
 await test('performance',async({p,go,seed,L})=>{
 for(const origin of ['http://127.0.0.1:8252/',host]){

@@ -278,7 +278,7 @@ function planner(){
    if(!list.length){notify('Select at least one suggestion.');return}
    try{
     const current=rows(TASK),next=C.accept(current,list);
-    if(put(TASK,next)){notify((next.length-current.length)+' added · duplicates skipped');planner()}
+    if(put(TASK,next)){notify(next.length>current.length?(next.length-current.length)+' added to Plan':'Already in Plan');planner()}
    }catch(e){notify(e.message)}
   },true),button('Clear selection',()=>choices.forEach(x=>x.check.checked=false)),link('study-sprint','Skip to practice'),link('study-today','Today')));
  }else out.append(p(m.dates.length?'All suggestions have been reviewed.':'No clear deadlines found. Add one yourself when you know the date.'),actions(link('outlineTasks','Add a task',true),link('study-today','Today')));

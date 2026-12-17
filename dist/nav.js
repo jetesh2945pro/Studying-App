@@ -106,3 +106,15 @@
  page.addEventListener('blur',keep);page.addEventListener('select',keep);
  window.addEventListener('pagehide',keep);window.addEventListener('pageshow',resume);window.addEventListener('hashchange',resume)
 })();
+/* Load the animation only as the study footer approaches the viewport. */
+(()=>{
+ const footer=document.getElementById('fn-wispr-footer');if(!footer)return;
+ const load=()=>{const script=document.createElement('script'),path='fieldnote-wispr-footer.js';
+  script.src=window.previewAsset?.(path)||path;
+  script.onerror=()=>{footer.textContent='Capture a question. Test yourself. Return tomorrow.'};
+  document.head.append(script)
+ };
+ if(!('IntersectionObserver' in window)){load();return}
+ const observer=new IntersectionObserver(entries=>{if(entries.some(x=>x.isIntersecting)){observer.disconnect();load()}},{rootMargin:'240px'});
+ observer.observe(footer)
+})();

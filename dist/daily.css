@@ -96,3 +96,20 @@ body #fn-notice{animation:notice-in .16s ease-out}
  body.fn-shell .fn-top.book-header .fn-top-search{min-width:155px;max-width:250px}
  body.fn-shell .fn-top.book-header .fn-navlinks a{font-size:.84rem;padding-inline:.38rem}
 }
+
+@media(min-width:801px) and (max-width:1580px){
+ body.fn-shell .fn-top.book-header .fn-top-search{display:none!important}
+ body.fn-shell .fn-top.book-header .fn-navlinks a.search-short{display:inline-flex!important}
+ body.fn-shell .fn-top.book-header .fn-navlinks{flex:1 1 auto!important;justify-content:center}
+ body.fn-shell .fn-top.book-header .fn-nav-actions{margin-left:0}
+}
+@media(max-width:800px){
+ #reviews .fn-learning{padding:.7rem 0;margin:.6rem 0}
+ #reviews .fn-learning p{margin:.45rem 0}
+ #reviews .fn-review{margin-top:.65rem}
+ .fn-reader .fn-buttons{gap:.45rem}
+}
+body #fn-wispr-footer{min-height:2px}
+body .fn-reader .fn-disclosure button{min-height:44px}
+body .fn-recovery{color-scheme:dark}
+body .fn-recovery pre{font:14px/1.45 ui-monospace,monospace;border-left:2px solid #a3cf91;padding-left:1em}
