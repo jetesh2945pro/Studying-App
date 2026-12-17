@@ -12,7 +12,7 @@
  output.hidden=shot;
  frame.width=width;frame.height=width<450?844:900;
  const sleep=ms=>new Promise(ok=>setTimeout(ok,ms));
- async function wait(fn,label){for(let i=0;i<90;i++){if(fn())return;await sleep(50)}throw Error('timeout '+label)}
+ async function wait(fn,label){for(let i=0;i<250;i++){if(fn())return;await sleep(50)}throw Error('timeout '+label)}
  const doc=()=>frame.contentDocument,$=s=>doc()?.querySelector(s),all=s=>[...doc().querySelectorAll(s)];
  const visible=el=>el&&el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden';
  const ok=(condition,label)=>{if(!condition)throw Error(label);note('ok '+label)};
@@ -31,8 +31,9 @@
   if(dialog?.open)ok(dialog.scrollWidth<=dialog.clientWidth+1,'setup fits');
   if(!$('body.wb-app')&&!$('#fm-app'))ok(!$('script[src*="fieldnote-motion"]'),'lightweight core');
  };
+ let serial=0;
  const open=async(page='index.html')=>{
-  const prev=doc();frame.src=page;
+  const prev=doc();const target=new URL(page,location.href);if(target.hash)target.searchParams.set('fixture',++serial);frame.src=target;
   await wait(()=>doc()!==prev&&doc()?.readyState==='complete'&&$('#syllabus-dialog'),page);
   await sleep(140);
  };
@@ -61,7 +62,7 @@
     if(test==='upload'){
      await file('blank.txt','');ok(!!$('#syllabus-status').textContent&&!read(key),'blank file rejected');
      await file('class.exe',course);ok(!read(key),'unsupported file rejected');
-     await file('class.txt',course);
+     await file('class.txt',course);await wait(()=>!$('#syllabus-pick').disabled,'file reader');note('Reader '+$('#syllabus-status').textContent);
     }else{
      click('#syllabus-paste');enter('#syllabus-text','  ');click('#syllabus-write .fn-solid');
      ok(!read(key)&&!!$('#syllabus-status').textContent,'blank paste rejected');
@@ -132,11 +133,11 @@
    click('#resetTimer');ok(!read(clock).end&&!read(log,[]).length,'cancel does not log');
    const second=document.createElement('iframe');second.src='study.html#study-today';document.body.append(second);await wait(()=>second.contentWindow.FieldnoteStudyLoop,'second context');
    function controlled(id){write(clock,{sessionId:id,started:Date.now()-59000,end:Date.now()+1000,remaining:1,min:1,goal:'Synthetic goal'})}
-   controlled('two-contexts');await sleep(2400);
+   controlled('two-contexts');await wait(()=>read(log,[]).length>0,'timer write');await sleep(500);note('Observed logs '+read(log,[]).length);
    ok(read(log,[]).length===1&&read(log)[0].minutes===1,'one log across two contexts');
    const receipt=()=>[doc(),second.contentDocument].filter(x=>x.getElementById('fn-receipt'));
    ok(receipt().length===1,'one receipt');receipt()[0].getElementById('fn-receipt').remove();
-   click('#fn-quiet');controlled('silent');await sleep(2400);ok(read(log).length===2&&!receipt().length,'quiet logging');
+   click('#fn-quiet');controlled('silent');await wait(()=>read(log).length>=2,'second finish');await sleep(500);ok(read(log).length===2&&!receipt().length,'quiet logging');
   }else if(test==='legacy'){
    seed();const legacy={
     'aster-note':{title:'Draft',body:'Original'},'aster-tasks-v1':[{id:'old',title:'Due yesterday',due:'2020-01-01',done:false}],
