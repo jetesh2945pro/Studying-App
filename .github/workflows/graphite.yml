@@ -1,7 +1,7 @@
-name: Graphite browser audit
+name: Journal browser verification
 on:
   push:
-    branches: [preview/graphite-audit]
+    branches: [preview/fieldnote-journal]
 permissions:
   contents: read
 jobs:
@@ -18,6 +18,12 @@ jobs:
           ref: 36b92bf19458e56983818027c843c5316ac80a51
           path: previous
       - run: |
+          git archive --format=tar HEAD dist source audit | tar -x -C "$RUNNER_TEMP"
+          diff -r dist "$RUNNER_TEMP/dist"
+          cd "$RUNNER_TEMP"
+          python3 audit/pack.py
+          echo '0a33291a721190682c8645f30b9e108092e8f667d530f4e8bc92edb81c14c81e  Fieldnote-Graphite.html' | sha256sum -c -
+          cd "$GITHUB_WORKSPACE"
           python3 -B -m http.server 8252 --bind 127.0.0.1 --directory previous/dist > /tmp/old.log 2>&1 &
           mkdir -p evidence
           find dist source -type f -exec sha256sum {} + > evidence/manifest.txt
@@ -25,8 +31,8 @@ jobs:
           npm install --prefix audit --ignore-scripts --no-audit --no-fund playwright-core@1.55.0
           python3 audit/pack.py
           sha256sum Fieldnote-Graphite.html
-          cp audit/preview-tests.html dist/
-          python3 -B -m http.server 8251 --bind 127.0.0.1 --directory dist > /tmp/http.log 2>&1 &
+          cp audit/preview-tests.html "$RUNNER_TEMP/dist/"
+          python3 -B -m http.server 8251 --bind 127.0.0.1 --directory "$RUNNER_TEMP/dist" > /tmp/http.log 2>&1 &
           node --check dist/fieldnote-desk.js
           node audit/browser.cjs > evidence/main.log 2>&1 & pid=$!
           node audit/extended.cjs > evidence/extended.log 2>&1 & ext=$!
@@ -40,7 +46,7 @@ jobs:
       - if: always()
         run: |
           javac audit/Thumbnail.java
-          for f in evidence/{setup,today,mistake,handoff,plan,home,focus,desk}{1440,390}.png; do
+          for f in evidence/{setup,today,practice,notes,mistake,handoff,plan,home,focus,desk}{1440,390}.png; do
             if test -f "$f"; then
               java -cp audit Thumbnail "$f" "$(basename "$f" .png)"
             fi
@@ -48,6 +54,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: graphite-evidence
+          name: journal-evidence
           path: evidence/
           retention-days: 14
