@@ -133,9 +133,9 @@
    click('#resetTimer');ok(!read(clock).end&&!read(log,[]).length,'cancel does not log');
    const second=document.createElement('iframe');second.width=width;second.height=844;second.src='study.html#study-today';document.body.append(second);await wait(()=>second.contentWindow.FieldnoteStudyLoop&&second.contentDocument.readyState==='complete','second context');note('Second timer page loaded');
    async function controlled(id){
-    const t={sessionId:id,started:Date.now()-60005,end:Date.now()-5,remaining:1,min:1,goal:'Synthetic goal'};
+    const t={sessionId:id,started:Date.now()-58800,end:Date.now()+1200,remaining:1,min:1,goal:'Synthetic goal'};
     write(clock,t);
-    await Promise.all([frame,second].map(f=>f.contentWindow.FieldnoteStudyLoop.report(t)));
+    // Both pages receive the storage event and run their normal scheduled completion.
    }
    await controlled('two-contexts');await wait(()=>read(log,[]).length>0,'timer write');await sleep(500);note('Observed logs '+read(log,[]).length);
    ok(read(log,[]).length===1&&read(log)[0].minutes===1,'one log across two contexts');
@@ -168,5 +168,6 @@
   }
   note('PASS '+test);
  }catch(e){note('FAIL '+test+' '+e.message+' '+e.stack.split('\n').slice(0,3).join(' '))}
+ if(test==='clock')await fetch('/clock-'+width,{method:'POST',body:output.textContent});
 })();
 </script></body></html>
