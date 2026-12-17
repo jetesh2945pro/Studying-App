@@ -8,6 +8,8 @@
   <link rel="stylesheet" href="/fieldnote-whiteboard.css">
   <script defer src="/fieldnote-board-core.js"></script>
   <script defer src="/fieldnote-whiteboard.js"></script>
+<link rel="stylesheet" href="fieldnote-clock.css">
+<script defer src="fieldnote-study-loop.js"></script><script defer src="fieldnote-study-switch.js"></script>
 </head>
 <body class="wb-app">
   <header class="wb-header">
@@ -19,6 +21,7 @@
       <button type="button" id="wb-new">New board</button>
     </div>
     <a class="wb-home" href="motion-studio.html">Motion Studio</a>
+<div class="fn-study-switch-wrap"><button type="button" class="fn-study-switch" role="switch" aria-label="Study mode" aria-checked="false" data-study-switch><span>Study</span><i aria-hidden="true"></i></button><span class="fn-study-countdown" data-study-countdown hidden></span><span class="sr fn-study-sr" role="status" data-study-announcement></span></div>
   </header>
   <main class="wb-workspace">
     <section class="wb-controls" aria-label="Whiteboard controls">

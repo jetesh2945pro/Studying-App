@@ -160,12 +160,20 @@ function populate(){
   label.append(pick);row.append(nodeBtn(t.title,()=>pin('t:'+t.id)),label);options.append(row);
  }
 }
-$('diary-replay').onclick=()=>{
- const announcement=$('diary-replay-status');
- if(matchMedia('(prefers-reduced-motion: reduce)').matches){announcement.classList.remove('sr');announcement.textContent='Animation is off because your device requests reduced motion.';return}
- announcement.classList.add('sr');announcement.textContent='Replaying Next Up.';
- flap(lastBoardText,previous,true);
-};
+const reduceFlap=matchMedia('(prefers-reduced-motion: reduce)');
+const scrollFlap=$('diary-flap');let scrollYBefore=scrollY,rolled=0,flipCooldown=0,scrollPending=0;
+function showScrollFlap(){
+ if(reduceFlap.matches||document.hidden)return;
+ const r=scrollFlap.getBoundingClientRect();
+ if(r.bottom<=0||r.top>=innerHeight||Math.min(r.bottom,innerHeight)-Math.max(r.top,0)<Math.min(24,r.height*.5))return;
+ flipCooldown=performance.now();scrollFlap.dataset.scrollFlip=String((Number(scrollFlap.dataset.scrollFlip)||0)+1);flap(lastBoardText,previous,true);
+}
+addEventListener('scroll',()=>{
+ const y=scrollY;rolled+=Math.abs(y-scrollYBefore);scrollYBefore=y;
+ if(scrollPending)clearTimeout(scrollPending);
+ if(rolled>=30&&performance.now()-flipCooldown>800){rolled=0;showScrollFlap();}
+ scrollPending=setTimeout(()=>{if(rolled>=30&&performance.now()-flipCooldown>800)showScrollFlap();rolled=0;scrollPending=0},140);
+},{passive:true});
 $('diary-override').onclick=()=>{populate();if(!dialog.open)dialog.showModal()};
 $('diary-done').onclick=complete;
 day.max=localDay();day.value=keyPattern.test(openDiaryDate)&&openDiaryDate<=day.max?openDiaryDate:localDay();dateStamp();day.onchange=readDay;note.oninput=restart.oninput=saveEntry;readDay();render();
