@@ -1,0 +1,21 @@
+name: Fieldnote preview checks
+on:
+  push:
+    branches: [preview/fieldnote-edition]
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify generated assets and repository tests
+        run: bash scripts/check-student.sh
+      - name: Exercise the local-only browser fixtures when present
+        run: |
+          if [ -f scripts/preview-check.sh ]; then
+            bash scripts/preview-check.sh
+          fi
