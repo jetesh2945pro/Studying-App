@@ -66,6 +66,7 @@ await test('layout',async({go,seed,p,L,click})=>{
   assert.equal(await p.locator('select:visible').count(),0,url+' dropdowns');
   if(url==='index.html#desk'){
     await L('.fn-object .fn-open').waitFor();
+    const pile=L('.fn-object-2 .fn-open');assert.equal(await pile.innerText(),'Study pile');assert(await pile.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
     assert(await p.evaluate(()=>[...document.querySelectorAll('.fn-object .fn-open,.fn-object .fn-grip')].every(a=>{const r=a.getBoundingClientRect();const n=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return r.top>innerHeight||r.bottom>innerHeight||!!(n&&a.contains(n))})), 'Desk controls')
   }
  }

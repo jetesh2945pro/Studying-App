@@ -121,3 +121,6 @@ body .fn-recovery pre{font:14px/1.45 ui-monospace,monospace;border-left:2px soli
  body.fn-home .fn-desk .fn-stage{min-height:368px}
  body.fn-home .fn-desk .fn-object .fn-grip{min-width:35px;min-height:44px}
 }
+
+body.fn-home .fn-desk .fn-object-2 .fn-open{font:700 13px/1.3 system-ui;letter-spacing:-.02em;padding:.5rem .25rem;white-space:normal;min-height:54px;align-content:center;text-align:center}
+body.fn-home .fn-desk .fn-object-2 .fn-open::before{content:'▤';display:block;color:#c3e3ca;font-size:23px;line-height:1}
