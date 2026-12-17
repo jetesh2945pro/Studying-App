@@ -67,10 +67,10 @@ function dateStamp(){
  $('diary-date').dateTime=localDay();
  $('diary-date').textContent=n.toLocaleDateString('en-US',{month:'short'})+' ’'+String(n.getFullYear()).slice(-2);
 }
-let lastCells=[];
-function flap(value,identity=value){
- if(identity===previous)return;
- previous=identity;
+let lastCells=[], lastBoardText="";
+function flap(value,identity=value,replay=false){
+ if(identity===previous&&!replay)return;
+ previous=identity;lastBoardText=value;
  const panel=$('diary-flap'),rows=boardText(value);
  if(!rows.length)return;
  const frag=document.createDocumentFragment(), next=[];
@@ -78,7 +78,7 @@ function flap(value,identity=value){
   const r=make('div');r.className='split-line';
   next[row]=Array.from(line);
   for(const [col,ch] of next[row].entries()){
-   const old=lastCells[row]?.[col]||' ';
+   const old=replay?' ':lastCells[row]?.[col]||' ';
    const glyph=value=>value===' '?'\u00a0':value;
    const tile=make('div');tile.className='split-tile';
    for(const [className,letter] of [['split-top',ch],['split-bottom',ch],['split-fall',old],['split-rise',ch]]){
@@ -149,6 +149,12 @@ function populate(){
   label.append(pick);row.append(nodeBtn(t.title,()=>pin('t:'+t.id)),label);options.append(row);
  }
 }
+$('diary-replay').onclick=()=>{
+ const announcement=$('diary-replay-status');
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){announcement.classList.remove('sr');announcement.textContent='Animation is off because your device requests reduced motion.';return}
+ announcement.classList.add('sr');announcement.textContent='Replaying Next Up.';
+ flap(lastBoardText,previous,true);
+};
 $('diary-override').onclick=()=>{populate();if(!dialog.open)dialog.showModal()};
 $('diary-done').onclick=complete;
 day.value=day.max=localDay();dateStamp();day.onchange=readDay;note.oninput=restart.oninput=saveEntry;readDay();render();
@@ -159,21 +165,35 @@ addEventListener('pageshow',update);addEventListener('storage',update);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()});
 const desk=$('diary-desk-stage'), loadDesk=$('diary-load-desk'), globeButton=$('diary-open-globe');
 let pending;
+function mountDeskFocus(host){
+ const tool=host.querySelector('.fn-object-1 .fn-open');
+ if(!tool||!window.FieldnoteFocusUI)return;
+ const section=make('section');section.className='fn-focus-station';section.hidden=true;section.setAttribute('aria-label','Focus at the desk');
+ const heading=make('h3','Focus station'), body=make('div');
+ heading.tabIndex=-1;section.append(heading,body);host.append(section);
+ let dispose;
+ tool.setAttribute('aria-expanded','false');
+ tool.addEventListener('click',e=>{
+  if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+  e.preventDefault();section.hidden=!section.hidden;tool.setAttribute('aria-expanded',String(!section.hidden));
+  if(!section.hidden){dispose=dispose||window.FieldnoteFocusUI.mount(body);section.scrollIntoView({block:'nearest'});heading.focus({preventScroll:true})}
+ });
+}
 function loadAsset(tag,attr,url){return new Promise((ok,fail)=>{const el=make(tag);el[attr]=url;if(tag==='link')el.rel='stylesheet';el.onload=ok;el.onerror=()=>{el.remove();fail(Error('Could not load the desk asset.'))};document.head.append(el)})}
 async function showDesk(){
  if(!desk.hidden)return true;
  loadDesk.disabled=globeButton.disabled=true;loadDesk.textContent='Opening…';
  try{
-  if(!pending)pending=Promise.all([loadAsset('link','href','fieldnote-desk.css?v=36'),window.FieldnoteDesk?Promise.resolve():loadAsset('script','src','fieldnote-desk.js?v=36')]);
+  if(!pending)pending=Promise.all([loadAsset('link','href','fieldnote-desk.css?v=39'),window.FieldnoteDesk?Promise.resolve():loadAsset('script','src','fieldnote-desk.js?v=39'),window.FieldnoteMat?Promise.resolve():loadAsset('script','src','fieldnote-mat.js')]);
   await pending;
-  if(!desk.dataset.mounted){window.FieldnoteDesk.mount(desk);desk.dataset.mounted='1'}
+  if(!desk.dataset.mounted){window.FieldnoteDesk.mount(desk);window.FieldnoteMat?.mount(desk);mountDeskFocus(desk);desk.dataset.mounted='1'}
   desk.hidden=false;loadDesk.textContent='Hide desk';loadDesk.setAttribute('aria-expanded','true');return true;
  }catch{pending=null;loadDesk.textContent='Retry opening the desk';status.textContent='The desk didn’t load. The other study tools still work.'}
  finally{loadDesk.disabled=globeButton.disabled=false}
 }
 loadDesk.onclick=()=>{if(desk.hidden){showDesk();return}desk.hidden=true;loadDesk.textContent='Open the desk';loadDesk.setAttribute('aria-expanded','false')};
 globeButton.onclick=async()=>{if(await showDesk())desk.dispatchEvent(new CustomEvent('fieldnote:open-globe',{detail:globeButton}))};
-window.FieldnoteWidgets?.mount($('diary-widgets'),{addTask,openTool:id=>{
+window.FieldnoteWidgets?.mount($('diary-widgets'),{addTask,drawFocus:window.FieldnoteFocusUI?.mount,openTool:id=>{
  if(id==='focus')$('fn-focus-launch').click();else location.href='study.html#focus-reviews';
 }});
 })();

@@ -1,0 +1,6 @@
+Land polygons: Natural Earth, 1:110m, public-domain cartography.
+Distributed as world-atlas 2.0.2 land-110m.json:
+https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/land-110m.json
+https://www.naturalearthdata.com/about/terms-of-use/
+https://github.com/topojson/world-atlas
+City markers are a curated subset with approximate city-center coordinates.

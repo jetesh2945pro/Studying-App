@@ -13,7 +13,7 @@
   };
   const clip = (s, n) => typeof s === 'string' ? s.slice(0, n) : '';
   const dateKey = () => new Date().toLocaleDateString('en-CA');
-  window.FieldnoteWidgets = { mount(host, { addTask, openTool } = {}) {
+  window.FieldnoteWidgets = { mount(host, { addTask, openTool, drawFocus } = {}) {
     let cache;
     try { cache = JSON.parse(localStorage.getItem(key)); } catch {}
     const state = {
@@ -64,7 +64,7 @@
     const top=el('div'); top.className='fn-widget-head';
     const manager=el('div'); manager.hidden=true; manager.className='fn-widget-manager';
     const grid=el('div'); grid.className='fn-widget-grid';
-    let noteId=null, noteOrigin=null, area=null, dayContent=null;
+    let disposeFocus=null, noteId=null, noteOrigin=null, area=null, dayContent=null;
     const manage=button('Choose widgets',()=>{
       manager.hidden=!manager.hidden;
       manage.setAttribute('aria-expanded',String(!manager.hidden));
@@ -153,7 +153,7 @@
       }
     }
     function render(focus){
-      grid.replaceChildren(); dayContent=null;
+      disposeFocus?.();disposeFocus=null;grid.replaceChildren(); dayContent=null;
       if(!state.pinned.length) grid.append(el('p','No pinned widgets.'));
       for (const [idx,id] of state.pinned.entries()){
         const card=el('section'); card.className='fn-widget-card';
@@ -174,7 +174,7 @@
         });
         heading.append(moves);card.append(heading);
         const body=el('div');body.className='fn-widget-body';card.append(body);
-        if(id==='focus') body.append(button('Open Focus',()=>follow('focus','/#focus')));
+        if(id==='focus'){disposeFocus=drawFocus?.(body);if(!disposeFocus)body.append(button('Open Focus',()=>follow('focus','/#focus')))}
         if(id==='review') body.append(button('View reviews',()=>follow('review','/study#study-today')));
         if(id==='day'){dayContent=body;renderDay();}
         if(id==='notes') drawNotes(body);

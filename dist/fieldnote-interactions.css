@@ -33,3 +33,18 @@
 @media(max-width:690px){.fn-shell .diary-flap{--split-w:clamp(8px,3.2vw,21px);--split-h:clamp(15px,4.2vw,28px)}.split-tile{font-size:clamp(.54rem,2.3vw,.93rem)}}
 @media(prefers-reduced-motion:reduce){.split-tile .split-half{animation:none!important}.split-tile :is(.split-fall,.split-rise){visibility:hidden}.fn-goo-art i{transition:none!important}}
 @media(forced-colors:active){.split-tile .split-half{background:Canvas;color:CanvasText;border-color:ButtonText}.fn-shell .fn-top-search{border:1px solid ButtonText}.fn-goo-art{display:none}}
+.diary-flap-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:.55rem}.diary-flap-head .diary-label{margin:0}.diary-flap-head .diary-small{min-height:32px;padding:.25rem .67rem;font-size:.79rem}
+.fn-desk-focus{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:clamp(1rem,2.6vw,2.4rem);min-width:0}
+.fn-dial-face{width:clamp(88px,13vw,150px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#1a1c1f 59%,transparent 61%),repeating-conic-gradient(from -1deg,#15181a 0 1.5deg,transparent 1.5deg 6deg),conic-gradient(#74e6f3 0deg,#bfe67a min(var(--turn),240deg),#f7aa64 var(--turn),#4b525a 0deg);border:3px solid #a2a8ad;box-shadow:0 3px 10px #0007,inset 0 0 6px #191d20;color:#edeef0}
+.fn-dial-face strong{font:700 clamp(1.2rem,2.6vw,2rem)/1 "Antonio",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.fn-dial-controls{display:grid;gap:.55rem}.fn-dial-controls label{display:grid;gap:.26rem;font-size:.88rem}.fn-dial-controls input:not([type=range]){padding:.42rem .5rem;border-radius:7px;border:1px solid #696e77;background:#111113;color:#edeef0;min-width:0;width:100%}
+.fn-dial-controls .fn-dial-duration{grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:.55rem}
+.fn-dial-duration input[type=range]{border:0;background:none;accent-color:#74e6f3;min-width:0;margin:0;padding:0}
+.fn-dial-options,.fn-dial-actions{display:flex;align-items:center;gap:.4em .6em;flex-wrap:wrap}
+.fn-dial-options button,.fn-dial-actions button{color:#edeef0;background:#272a2d;border:1px solid #696e77;border-radius:7px;padding:.36em .69em;font:inherit;cursor:pointer;min-height:34px}
+.fn-dial-options button[aria-pressed=true]{border-color:#74e6f3;color:#baf6ff}
+.fn-dial-options button:disabled,.fn-dial-actions button:disabled{opacity:.66;cursor:default}
+.fn-dial-actions a,.fn-dial-status{color:#b0b4ba;font-size:.84rem}.fn-dial-actions a:hover{color:#74e6f3}
+.fn-widget-card:has(.fn-desk-focus){grid-column:1/-1}
+.fn-focus-station{border-top:1px solid #5a6169;margin-top:1.3rem;padding:1.3rem 0 0}.fn-focus-station h3{margin:0 0 .7rem}
+@media(max-width:510px){.fn-desk-focus{grid-template-columns:1fr}.fn-dial-face{width:104px}.fn-dial-controls .fn-dial-duration{width:100%}}

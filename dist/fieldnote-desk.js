@@ -5,13 +5,15 @@ function wheelTurn(x,y,mode,height=360){
  const delta=(Math.abs(x)>Math.abs(y)?x:y)*scale;
  return Number.isFinite(delta)?clamp(delta*.28,-24,24):0;
 }
+const foldPlace=value=>value.normalize("NFD").replace(/\p{M}/gu,"").toLocaleLowerCase().trim();
+const matchPlaces=(places,query)=>places.map((place,i)=>[place,i]).filter(([place])=>foldPlace(place[0]+" "+(place[3]||"")).includes(foldPlace(query)));
 const wrap=value=>((value+180)%360+360)%360-180;
-if(typeof module!=='undefined'&&module.exports){module.exports={wheelTurn,wrap};return}
+if(typeof module!=='undefined'&&module.exports){module.exports={wheelTurn,wrap,matchPlaces};return}
 function mount(host){
 if(!host||host.dataset.deskReady)return;host.dataset.deskReady="1";
 const tools=[["Notebook","/#notebook","✎",24,38],["Focus timer","/#focus","◴",51,53],["Flashcards","/study#study-drills","▤",61,24],["Globe",null,"◉",78,64]];
 host.classList.add("fn-desk");
-host.innerHTML='<h2>Study desk</h2><p>Open a tool or move it to make the desk yours.</p><div class="fn-stage"><div class="fn-thermal" aria-hidden="true"></div><div class="fn-mat" aria-hidden="true"></div></div><button class="fn-reset" type="button">Reset desk</button><p class="fn-status" role="status"></p><dialog class="fn-globe-dialog" aria-label="Explore Earth"><h3>Explore Earth</h3><p>Drag, swipe, or scroll over the globe to rotate it. Click a marker or choose a place below.</p><canvas width="360" height="360" tabindex="0" aria-label="Globe with approximate continent outlines. Use the arrow keys to rotate.">Use the rotation buttons or the place picker below.</canvas><div class="fn-globe-tools"></div><label class="fn-globe-places">Explore a place <select><option value="">Choose a place</option></select></label><p class="fn-place-info" role="status"></p><form method="dialog"><button>Close</button></form></dialog>';
+host.innerHTML='<h2>Study desk</h2><p>Open a tool or move it to make the desk yours.</p><div class="fn-stage"><div class="fn-thermal" aria-hidden="true"></div><div class="fn-mat" aria-hidden="true"></div></div><button class="fn-reset" type="button">Reset desk</button><p class="fn-status" role="status"></p><dialog class="fn-globe-dialog" aria-label="Explore Earth"><h3>Explore Earth</h3><p>Drag, swipe, or scroll over the globe to rotate it. Click a marker or search selected cities below.</p><canvas width="360" height="360" tabindex="0" aria-label="Interactive globe. Use the arrow keys to rotate.">Use the rotation buttons or the city search below.</canvas><div class="fn-globe-tools"></div><label class="fn-globe-places">Search selected cities <input type="search" maxlength="80" placeholder="City or country" autocomplete="off"></label><div class="fn-city-results" aria-label="Matching cities"></div><p class="fn-globe-credit">Coastlines: Natural Earth 1:110m when available.</p><p class="fn-place-info" role="status"></p><form method="dialog"><button>Close</button></form></dialog>';
 const stage=host.querySelector(".fn-stage"), status=host.querySelector(".fn-status"), dialog=host.querySelector("dialog");
 let layout=[];try{layout=JSON.parse(localStorage.getItem("fieldnote-desk-v1"))||[];if(!Array.isArray(layout))layout=[]}catch{}
 let angle=0,latitude=0,zoom=1,opener;
@@ -28,18 +30,81 @@ const land=[
 [[-179,-78],[-120,-74],[-60,-80],[0,-74],[60,-77],[120,-72],[179,-78],[179,-89],[-179,-89]]
 ];
 const rad=Math.PI/180;
-const places=[["Milan",9.19,45.46],["Cairo",31.24,30.04],["Mumbai",72.88,19.08],["Tokyo",139.69,35.68],["Sydney",151.21,-33.87],["New York",-74.01,40.71],["São Paulo",-46.63,-23.55]];
-const choice=dialog.querySelector("select"), placeInfo=dialog.querySelector(".fn-place-info");
-let picked=-1;
+const places=[
+ ["Milan",9.19,45.46,"Italy"],["Rome",12.50,41.90,"Italy"],["London",-.13,51.51,"United Kingdom"],["Paris",2.35,48.86,"France"],["Berlin",13.40,52.52,"Germany"],["Madrid",-3.70,40.42,"Spain"],["Oslo",10.75,59.91,"Norway"],["Athens",23.73,37.98,"Greece"],["Istanbul",28.98,41.01,"Türkiye Turkey"],
+ ["Cairo",31.24,30.04,"Egypt"],["Lagos",3.38,6.52,"Nigeria"],["Nairobi",36.82,-1.29,"Kenya"],["Cape Town",18.42,-33.92,"South Africa"],["Dakar",-17.45,14.69,"Senegal"],["Addis Ababa",38.75,9.03,"Ethiopia"],["Casablanca",-7.59,33.57,"Morocco"],
+ ["Mumbai",72.88,19.08,"India"],["Delhi",77.21,28.61,"India"],["Kochi",76.27,9.93,"India"],["Bengaluru",77.59,12.97,"India Bangalore"],["Tokyo",139.69,35.68,"Japan"],["Seoul",126.98,37.57,"South Korea"],["Beijing",116.41,39.90,"China"],["Singapore",103.82,1.35,"Singapore"],["Bangkok",100.50,13.76,"Thailand"],["Jakarta",106.85,-6.21,"Indonesia"],["Dubai",55.27,25.20,"United Arab Emirates"],
+ ["Sydney",151.21,-33.87,"Australia"],["Perth",115.86,-31.95,"Australia"],["Auckland",174.76,-36.85,"New Zealand"],["Suva",178.45,-18.14,"Fiji"],
+ ["Charlotte",-80.84,35.23,"North Carolina United States"],["Concord",-80.58,35.41,"North Carolina United States"],["New York",-74.01,40.71,"United States"],["Los Angeles",-118.24,34.05,"United States"],["Chicago",-87.63,41.88,"United States"],["Toronto",-79.38,43.65,"Canada"],["Vancouver",-123.12,49.28,"Canada"],["Mexico City",-99.13,19.43,"Mexico"],
+ ["São Paulo",-46.63,-23.55,"Brazil"],["Rio de Janeiro",-43.17,-22.91,"Brazil"],["Buenos Aires",-58.38,-34.60,"Argentina"],["Lima",-77.04,-12.05,"Peru"],["Bogotá",-74.07,4.71,"Colombia"],["Santiago",-70.67,-33.45,"Chile"],["Quito",-78.47,-.18,"Ecuador"]
+];
+const choice=dialog.querySelector('input[type="search"]'), placeInfo=dialog.querySelector(".fn-place-info"),results=dialog.querySelector(".fn-city-results");
+let picked=-1, map=null, mapRequested=false, projected=null;
 function selectPlace(i,rotate=false){
-  const place=places[i];if(!place)return;
-  picked=i;choice.value=String(i);
-  if(rotate){angle=place[1];latitude=Math.max(-75,Math.min(75,place[2]))}
-  placeInfo.textContent=place[0]+" · "+Math.abs(place[2]).toFixed(1)+"° "+(place[2]>=0?"N":"S")+" · "+Math.abs(place[1]).toFixed(1)+"° "+(place[1]>=0?"E":"W");
-  draw();
+ const place=places[i];if(!place)return;
+ picked=i;
+ if(rotate){angle=place[1];latitude=clamp(place[2],-75,75)}
+ placeInfo.textContent=place[0]+" · "+Math.abs(place[2]).toFixed(1)+"° "+(place[2]>=0?"N":"S")+" · "+Math.abs(place[1]).toFixed(1)+"° "+(place[1]>=0?"E":"W");
+ draw();
 }
-for(const [i,p] of places.entries()){const option=document.createElement("option");option.value=String(i);option.textContent=p[0];choice.append(option)}
-choice.addEventListener("change",()=>{if(choice.value)selectPlace(Number(choice.value),true);else{picked=-1;placeInfo.textContent="";draw()}});
+function showPlaces(){
+ results.replaceChildren();
+ const q=choice.value.trim();if(!q)return;
+ const matches=matchPlaces(places,q);
+ if(!matches.length){results.textContent="No city found in the offline list. Try a nearby city or country.";return}
+ for(const [place,i] of matches.slice(0,8)){
+  const b=document.createElement("button");b.type="button";b.textContent=place[0];b.onclick=()=>selectPlace(i,true);results.append(b);
+ }
+}
+choice.addEventListener("input",showPlaces);
+choice.addEventListener("keydown",e=>{if(e.key==="Enter"&&results.firstElementChild){e.preventDefault();results.firstElementChild.click()}});
+function decodeLand(data){
+ const {scale,translate}=data.transform;
+ const arcs=data.arcs.map(arc=>{let x=0,y=0;return arc.map(([dx,dy])=>{x+=dx;y+=dy;return [x*scale[0]+translate[0],y*scale[1]+translate[1]]})});
+ const atlas=document.createElement("canvas");atlas.width=1024;atlas.height=512;
+ const c=atlas.getContext("2d",{willReadFrequently:true});
+ c.fillStyle="#b1d9bd";
+ for(const geometry of data.objects.land.geometries){
+  for(const polygon of geometry.type==="MultiPolygon"?geometry.arcs:[geometry.arcs]){
+   c.beginPath();
+   for(const ring of polygon){
+    let first=true;
+    for(const id of ring){
+     const arc=id<0?arcs[~id].slice().reverse():arcs[id];
+     for(const [lon,lat] of arc){const x=(lon+180)*1024/360,y=(90-lat)*512/180;c[first?"moveTo":"lineTo"](x,y);first=false}
+    }
+    c.closePath();
+   }
+   c.fill("evenodd");
+  }
+ }
+ return c.getImageData(0,0,1024,512).data;
+}
+function loadLand(){
+ if(mapRequested||!ctx)return;mapRequested=true;
+ fetch(new URL("./fieldnote-geo/land-110m.json",document.baseURI)).then(r=>{if(!r.ok)throw Error();return r.json()}).then(data=>{
+  map=decodeLand(data);dialog.querySelector(".fn-globe-credit").textContent="Coastlines: Natural Earth 1:110m · cities: curated offline list.";if(dialog.open)draw();
+ }).catch(()=>{dialog.querySelector(".fn-globe-credit").textContent="Simplified coastlines · cities: curated offline list."});
+}
+function detailedLand(r){
+ if(!projected||projected.r!==r){
+  const cells=[];
+  for(let y=Math.max(0,Math.floor(180-r));y<Math.min(360,180+r);y++)for(let x=Math.max(0,Math.floor(180-r));x<Math.min(360,180+r);x++){
+   const u=(x+.5-180)/r,v=(180-y-.5)/r,n=1-u*u-v*v;if(n<=0)continue;const w=Math.sqrt(n);
+   cells.push([u,v,w,(360*y+x)*4,.67+.33*Math.max(0,w*.8-u*.28+v*.24)]);
+  }
+  const layer=document.createElement("canvas");layer.width=layer.height=360;const paint=layer.getContext("2d");
+  projected={r,cells,layer,paint,pixels:paint.createImageData(360,360)};
+ }
+ const {cells,layer,paint,pixels}=projected,out=pixels.data,ts=Math.sin(latitude*rad),tc=Math.cos(latitude*rad);
+ for(const [u,v,w,i,light] of cells){
+  const b=Math.asin(clamp(v*tc+w*ts,-1,1));
+  const lon=wrap(angle+Math.atan2(u,w*tc-v*ts)/rad);
+  const x=(lon+180)*1024/360|0,y=clamp((90-b/rad)*512/180|0,0,511),k=(1024*y+x)*4;
+  out[i]=map[k]*light;out[i+1]=map[k+1]*light;out[i+2]=map[k+2]*light;out[i+3]=map[k+3];
+ }
+ paint.putImageData(pixels,0,0);ctx.drawImage(layer,0,0);
+}
 
 function point(lon,lat){
 const l=(lon-angle)*rad,b=lat*rad,t=latitude*rad;
@@ -56,12 +121,12 @@ const sea=ctx.createRadialGradient(130,110,10,180,180,r*1.1);sea.addColorStop(0,
 ctx.strokeStyle="#8ddbf44a";ctx.lineWidth=.65;
 for(let l=-180;l<180;l+=30){const pts=[];for(let b=-89;b<=89;b+=2)pts.push([l,b]);trace(pts,r,false)}
 for(let b=-60;b<=60;b+=30){const pts=[];for(let l=-180;l<=180;l+=4)pts.push([l,b]);trace(pts,r,false)}
-ctx.fillStyle="#79c9a2";for(const p of land)trace(p,r,true);
+if(map) detailedLand(r);else{ctx.fillStyle="#79c9a2";for(const p of land)trace(p,r,true);}
 for(const [i,p] of places.entries()){const m=point(p[1],p[2]);if(m[2]<.13)continue;ctx.beginPath();ctx.arc(180+m[0]*r,180-m[1]*r,i===picked?5:3.4,0,Math.PI*2);ctx.fillStyle=i===picked?"#fff3a4":"#fb975d";ctx.fill()}
 ctx.restore();ctx.strokeStyle="#a6d6e9";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(180,180,r,0,Math.PI*2);ctx.stroke();
 }
 const turn=(dx,dy=0)=>{angle=wrap(angle+dx);latitude=clamp(latitude+dy,-75,75);draw()};
-for(const [name,callback] of [["Left",()=>turn(-15)],["Right",()=>turn(15)],["Up",()=>turn(0,15)],["Down",()=>turn(0,-15)],["Zoom in",()=>{zoom=Math.min(1.4,zoom+.1);draw()}],["Zoom out",()=>{zoom=Math.max(.65,zoom-.1);draw()}],["Reset globe",()=>{angle=latitude=0;zoom=1;picked=-1;choice.value="";placeInfo.textContent="";draw()}]]){
+for(const [name,callback] of [["Left",()=>turn(-15)],["Right",()=>turn(15)],["Up",()=>turn(0,15)],["Down",()=>turn(0,-15)],["Zoom in",()=>{zoom=Math.min(1.4,zoom+.1);draw()}],["Zoom out",()=>{zoom=Math.max(.65,zoom-.1);draw()}],["Reset globe",()=>{angle=latitude=0;zoom=1;picked=-1;choice.value="";showPlaces();placeInfo.textContent="";draw()}]]){
  const b=document.createElement("button");b.type="button";b.textContent=name;b.addEventListener("click",callback);dialog.querySelector(".fn-globe-tools").append(b);
 }
 canvas.addEventListener("wheel",e=>{
@@ -81,7 +146,7 @@ canvas.addEventListener("pointerup",e=>{if(spin?.id!==e.pointerId)return;if(spin
 for(const [i,p] of places.entries()){const m=point(p[1],p[2]),dist=Math.hypot(180+m[0]*147*zoom-x,180-m[1]*147*zoom-y);if(m[2]>=.13&&dist<d){d=dist;best=i}}
 if(best>=0)selectPlace(best)}spin=null});
 for(const event of ["pointercancel","lostpointercapture"])canvas.addEventListener(event,()=>spin=null);
-const openGlobe=(from)=>{if(dialog.open)return;opener=from;dialog.showModal();draw();canvas.focus({preventScroll:true})};
+const openGlobe=(from)=>{if(dialog.open)return;opener=from;dialog.showModal();loadLand();draw();canvas.focus({preventScroll:true})};
 host.addEventListener("fieldnote:open-globe",e=>openGlobe(e.detail));
 dialog.addEventListener("close",()=>{spin=null;opener?.focus({preventScroll:true})});
 const objects=tools.map(([name,link,icon,x,y],i)=>{
