@@ -103,7 +103,7 @@
    seed();await open('index.html#notebook');enter('#noteTitle','Field test');enter('#noteBody','Recall means bringing an idea to mind.');
    await open('index.html#notebook');ok($('#noteBody').value.includes('bringing an idea'),'Note reload');layout('notebook');
    await go('desk');await wait(()=>visible($('.fn-desk canvas'))||!!$('.fn-desk canvas'),'desk mounted');
-   click('#diary-open-globe');const c=$('.fn-globe-dialog canvas');ok(visible(c)&&!$('.fn-find-mode'),'globe without quiz');
+   click('#diary-open-globe');await wait(()=>visible($('.fn-globe-dialog canvas')),'globe dialog');const c=$('.fn-globe-dialog canvas');ok(visible(c)&&!$('.fn-find-mode'),'globe without quiz');
    const rect=c.getBoundingClientRect(),cx=rect.left+rect.width/2,cy=rect.top+rect.height/2;
    const fire=(type,x=0,y=0)=>c.dispatchEvent(new PointerEvent(type,{isPrimary:true,button:0,pointerId:1,clientX:cx+x,clientY:cy+y,bubbles:true}));
    const point=(x,y)=>{fire('pointerdown',x,y);fire('pointerup',x,y)};
@@ -132,12 +132,16 @@
    await go('focus');click('[data-study-switch]');ok(read(clock).sessionId===original.sessionId,'resume paused clock');
    click('#resetTimer');ok(!read(clock).end&&!read(log,[]).length,'cancel does not log');
    const second=document.createElement('iframe');second.src='study.html#study-today';document.body.append(second);await wait(()=>second.contentWindow.FieldnoteStudyLoop,'second context');
-   function controlled(id){write(clock,{sessionId:id,started:Date.now()-59000,end:Date.now()+1000,remaining:1,min:1,goal:'Synthetic goal'})}
-   controlled('two-contexts');await wait(()=>read(log,[]).length>0,'timer write');await sleep(500);note('Observed logs '+read(log,[]).length);
+   async function controlled(id){
+    const t={sessionId:id,started:Date.now()-60005,end:Date.now()-5,remaining:1,min:1,goal:'Synthetic goal'};
+    write(clock,t);
+    await Promise.all([frame,second].map(f=>f.contentWindow.FieldnoteStudyLoop.report(t)));
+   }
+   await controlled('two-contexts');await wait(()=>read(log,[]).length>0,'timer write');await sleep(500);note('Observed logs '+read(log,[]).length);
    ok(read(log,[]).length===1&&read(log)[0].minutes===1,'one log across two contexts');
    const receipt=()=>[doc(),second.contentDocument].filter(x=>x.getElementById('fn-receipt'));
    ok(receipt().length===1,'one receipt');receipt()[0].getElementById('fn-receipt').remove();
-   click('#fn-quiet');controlled('silent');await wait(()=>read(log).length>=2,'second finish');await sleep(500);ok(read(log).length===2&&!receipt().length,'quiet logging');
+   click('#fn-quiet');await controlled('silent');await wait(()=>read(log).length>=2,'second finish');await sleep(500);ok(read(log).length===2&&!receipt().length,'quiet logging');
   }else if(test==='legacy'){
    seed();const legacy={
     'aster-note':{title:'Draft',body:'Original'},'aster-tasks-v1':[{id:'old',title:'Due yesterday',due:'2020-01-01',done:false}],
