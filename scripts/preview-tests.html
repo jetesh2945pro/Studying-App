@@ -33,7 +33,7 @@
  };
  let serial=0;
  const open=async(page='index.html')=>{
-  const prev=doc();const target=new URL(page,location.href);if(target.hash)target.searchParams.set('fixture',++serial);frame.src=target;
+  const prev=doc();const target=new URL(page,location.href);if(opts.has('portable')){target.searchParams.set('fn',target.pathname.slice(1));target.pathname='/Fieldnote-preview.html'}if(target.hash)target.searchParams.set('fixture',++serial);frame.src=target;
   await wait(()=>doc()!==prev&&doc()?.readyState==='complete'&&$('#syllabus-dialog'),page);
   await sleep(140);
  };
@@ -45,7 +45,7 @@
  const seed=()=>write(key,courseObj);
  try{
   note(test+' · '+width);
-  if(test==='setup'||test==='upload'||test==='sample'){
+  if(test==='portable'){await open();click('#syllabus-paste');enter('#syllabus-text',course);click('#syllabus-write .fn-solid');byText('Start quick practice','#syllabus-actions');await wait(()=>visible($('.fn-options button')),'portable practice');layout('portable practice');await go('study-today');ok(visible($('#fn-daily .fn-mast')),'portable Today')}else if(test==='setup'||test==='upload'||test==='sample'){
    await open();ok($('#syllabus-dialog').open,'fresh setup');layout('onboarding');
    if(shot)return;
    $('#syllabus-dialog').dispatchEvent(new Event('cancel',{cancelable:true}));
@@ -105,15 +105,15 @@
    await go('desk');await wait(()=>visible($('.fn-desk canvas'))||!!$('.fn-desk canvas'),'desk mounted');
    click('#diary-open-globe');await wait(()=>visible($('.fn-globe-dialog canvas')),'globe dialog');const c=$('.fn-globe-dialog canvas');ok(visible(c)&&!$('.fn-find-mode'),'globe without quiz');
    const rect=c.getBoundingClientRect(),cx=rect.left+rect.width/2,cy=rect.top+rect.height/2;
-   const fire=(type,x=0,y=0)=>c.dispatchEvent(new PointerEvent(type,{isPrimary:true,button:0,pointerId:1,clientX:cx+x,clientY:cy+y,bubbles:true}));
+   const fire=(type,x=0,y=0)=>c.dispatchEvent(new PointerEvent(type,{isPrimary:true,button:0,pointerId:1,clientX:c.getBoundingClientRect().left+rect.width/2+x,clientY:c.getBoundingClientRect().top+rect.height/2+y,bubbles:true}));
    const point=(x,y)=>{fire('pointerdown',x,y);fire('pointerup',x,y)};
    const pos=()=>$('.fn-place-info').textContent;
-   point(0,0);ok(pos().includes('0.00000, 0.00000'),'water at origin');click('.fn-pin-toggle');
+   point(0,0);ok(pos().includes('0.00000, 0.00000'),'water at origin '+pos());click('.fn-pin-toggle');
    const zero=pos();point(-rect.width*.47,-rect.height*.47);ok(pos()===zero,'outside ignored');
    fire('pointerdown');fire('pointermove',30,10);fire('pointerup',30,10);ok(pos()===zero,'drag does not pin');
    point(0,0);ok(pos()!==zero,'rotation affects coordinate');
    enter('.fn-point-form [name=latitude]','15');enter('.fn-point-form [name=longitude]','20');click('.fn-point-form button');point(0,0);
-   ok(pos().includes('15.00000, 20.00000'),'land control point');
+   ok(pos().includes('15.00000, 20.00000'),'land control point '+pos());
    click('.fn-globe-copy');await sleep(120);ok($('.fn-globe-copied').textContent.includes('15.00000, 20.00000'),'copy or fallback matches');
    enter('.fn-globe-places input','London');click('.fn-city-results button');click('.fn-route-start');enter('.fn-globe-places input','Tokyo');click('.fn-city-results button');
    ok($('.fn-globe-route').textContent.includes('London to Tokyo'),'city route');

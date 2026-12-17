@@ -80,6 +80,7 @@ routeStartButton.onclick=()=>{routeStart=routeStart>=0?-1:picked;renderExplore()
 routeCenter.onclick=()=>{if(!route.length)return;const mid=route[Math.floor(route.length/2)];angle=mid[0];latitude=clamp(mid[1],-75,75);zoom=1;draw()};
 gridButton.onclick=()=>{gridOn=!gridOn;gridButton.setAttribute("aria-pressed",String(gridOn));draw()};
 copyButton.onclick=async()=>{const p=places[picked];if(!custom&&!p)return;const coords=formatPoint(custom||p.slice(1,3));
+ copyStatus.textContent="Select to copy · "+coords;
  try{await navigator.clipboard.writeText(coords);copyStatus.textContent="Copied "+(custom?"point":p[0])+" · "+coords}
 
  catch{copyStatus.textContent="Latitude, longitude: "+coords+". You can select and copy these numbers."}
@@ -252,8 +253,8 @@ canvas.addEventListener("pointerup",e=>{
  const motion=spin.moved+Math.hypot(e.clientX-spin.x,e.clientY-spin.y);spin=null;
  if(motion>4)return;
  const b=canvas.getBoundingClientRect();
- const x=(e.clientX-b.left-canvas.clientLeft)*360/canvas.clientWidth;
- const y=(e.clientY-b.top-canvas.clientTop)*360/canvas.clientHeight;
+ const x=(e.clientX-b.left-canvas.clientLeft)*360/(b.width-2*canvas.clientLeft);
+ const y=(e.clientY-b.top-canvas.clientTop)*360/(b.height-2*canvas.clientTop);
  selectPoint(guessPosition(x,y,angle,latitude,147*zoom));
 });
 

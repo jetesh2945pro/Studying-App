@@ -11,6 +11,8 @@ cleanup() {
 trap cleanup EXIT
 mkdir -p "$temp/site" preview-evidence
 cp -R dist/. "$temp/site/"
+node scripts/build-preview.mjs
+cp Fieldnote-preview.html "$temp/site/"
 cp scripts/preview-tests.html "$temp/site/"
 python3 -B -m http.server 8251 --bind 127.0.0.1 --directory "$temp/site" >"$temp/http.log" 2>&1 &
 server=$!
@@ -24,13 +26,15 @@ for width in 1440 390; do
   height=900
   flags=()
   if [[ "$width" == 390 ]]; then height=844; flags+=(--force-prefers-reduced-motion); fi
-  for scenario in setup upload sample loop clock tools legacy; do
+  for scenario in setup upload sample loop clock tools legacy portable; do
     name="$scenario-$width"
     echo "Browser test $name"
+    variant=""
+    if [[ "$scenario" == portable ]]; then variant="&portable=1"; fi
     # The test document mounts the real pages at the exact CSS viewport.
     if ! timeout 30 "$chrome" --headless --disable-gpu --no-first-run --disable-background-networking \
       --user-data-dir="$temp/$name" --window-size="$width,$height" "${flags[@]}" --virtual-time-budget=20000 \
-      --dump-dom "$base?case=$scenario&width=$width" >"$temp/dom" 2>"$temp/stderr"; then
+      --dump-dom "$base?case=$scenario&width=$width$variant" >"$temp/dom" 2>"$temp/stderr"; then
       tail -n 5 "$temp/stderr"; exit 1
     fi
     sed -n '/<pre id="results"/,/<\/pre>/p' "$temp/dom" | sed 's/<\/pre>.*//' | tee "preview-evidence/$name.txt"
@@ -42,6 +46,7 @@ for width in 1440 390; do
     timeout 25 "$chrome" --headless --disable-gpu --no-first-run --disable-background-networking \
       --user-data-dir="$temp/image-$image-$width" --window-size="$width,$height" "${flags[@]}" --virtual-time-budget=9000 \
       --screenshot="preview-evidence/$image-$width.png" "$base?case=$scenario&width=$width&image=$image" 2>"$temp/stderr"
+    if command -v convert >/dev/null; then echo "VIEW_$image$width $(convert "preview-evidence/$image-$width.png" -resize 600x520 -quality 68 jpg:- | base64 -w0)"; fi
   done
 done
 grep ' 404 ' "$temp/http.log" | grep -v favicon.ico | sort -u | head -n 10 || true
