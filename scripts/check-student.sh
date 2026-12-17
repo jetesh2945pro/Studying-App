@@ -14,6 +14,7 @@ node scripts/diary-tests.cjs
 node scripts/globe-tests.cjs
 node scripts/study-loop-tests.cjs
 node scripts/backup-tests.cjs
+node scripts/course-tests.cjs
 for f in dist/*.js scripts/*.mjs; do node --check "$f"; done
 python3 - <<'PY'
 from html.parser import HTMLParser

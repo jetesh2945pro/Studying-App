@@ -145,7 +145,7 @@ function renderTasks(){
  const rows=visibleTasks().sort((a,b)=>a.done-b.done||(a.due||'9999').localeCompare(b.due||'9999'));
  el('taskList').innerHTML=rows.length?rows.map(t=>{
   const due=t.due?'<small>Due '+esc(new Date(t.due+'T12:00:00').toLocaleDateString())+'</small>':'';
-  const source=/^\d{4}-\d\d-\d\d$/.test(t.sourceDay||'')?'<a class="mini" href="./?diary='+t.sourceDay+'#diary-entry-title">Diary note</a>':'';
+  const source=t.noteSource?'<a class="mini" href="#notebook">Source note</a>':/^\d{4}-\d\d-\d\d$/.test(t.sourceDay||'')?'<a class="mini" href="./?diary='+t.sourceDay+'#diary-entry-title">Diary note</a>':'';
   const reminder=t.remindAt&&Number.isFinite(Date.parse(t.remindAt))?'<small>Reminder '+esc(new Date(t.remindAt).toLocaleString())+'</small>':'';
   return '<li class="taskRow"><label class="step"><input type="checkbox" data-task-toggle="'+esc(t.id)+'" '+(t.done?'checked':'')+'><span>'+esc(t.title)+due+reminder+'</span></label><div class="chips">'+source+'<button type="button" data-task-reminder="'+esc(t.id)+'">Remind</button>'+(reminder?'<button type="button" data-task-calendar="'+esc(t.id)+'">Calendar</button>':'')+'<button data-task-focus="'+esc(t.id)+'">Focus</button><button data-task-remove="'+esc(t.id)+'" aria-label="Delete '+esc(t.title)+'">Delete</button></div></li>';
  }).join(''):'<li class="fine">'+(taskFilter==='done'?'No completed tasks yet.':'Nothing here yet. Add a task above.')+'</li>';
@@ -157,12 +157,12 @@ el('selectedTask').onclick=()=>{
  const clip=body.value.slice(body.selectionStart,body.selectionEnd).trim().replace(/\s+/g,' ');
  if(!clip){vStatus.textContent='Highlight the part of your note you want to turn into a task.';return}
  if(seal&&!window.confirm('Copy this selection to To-do? To-do items are stored separately and aren’t protected by the notebook passphrase.'))return;
- taskJump();el('taskTitle').value=clip.slice(0,140);el('taskStatus').textContent='Review the task title, then press Enter to add it.';
+ taskJump();el('taskTitle').dataset.fromNote='true';el('taskTitle').value=clip.slice(0,140);el('taskStatus').textContent='Review the task title, then press Enter to add it.';
 };
 el('taskForm').onsubmit=e=>{
  e.preventDefault();const value=el('taskTitle').value.trim();if(!value)return;
  if(tasks.length>=200){el('taskStatus').textContent='Remove an old task before adding another.';return;}
- tasks.push({id:crypto.randomUUID(),title:value,due:el('taskDue').value,done:false});taskFilter='open';e.target.reset();taskWrite('Task added.');el('taskTitle').focus();
+ tasks.push({id:crypto.randomUUID(),title:value,due:el('taskDue').value,done:false,...(el('taskTitle').dataset.fromNote?{noteSource:true}:{})});delete el('taskTitle').dataset.fromNote;taskFilter='open';e.target.reset();taskWrite('Task added.');el('taskTitle').focus();
 };
 el('taskTitle').addEventListener('paste',e=>{
  const value=e.clipboardData?.getData('text/plain')||'';
@@ -187,4 +187,5 @@ el('taskList').onclick=e=>{
  if(b.dataset.taskRemove&&window.confirm('Delete this task?')){tasks=tasks.filter(x=>x.id!==id);taskWrite('Task deleted.');return}
  if(b.dataset.taskFocus){if(window.FieldnoteDiaryFocus?.(t))return;show('focus');el('calTitle').value=t.title;if(t.due)el('calStart').value=t.due+'T16:00';updateGoogle();el('calForm').closest('details').open=true;el('timerStatus').textContent='Ready to focus on “'+t.title+'”.';el('start').focus();}
 };
+window.addEventListener('storage',e=>{if(e.key===taskKey){tasks=read(taskKey,[]);renderTasks()}});
 renderTasks();linkFor('');

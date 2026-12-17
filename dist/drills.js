@@ -291,4 +291,13 @@ root.addEventListener('click',e=>{
   break;
  }
 });
+function refreshCourse(){
+ const data=read(deckKey,[]);if(!Array.isArray(data))return;
+ custom=data.filter(d=>d&&Array.isArray(d.cards)&&d.cards.length&&d.cards.every(validCard));
+ reviews=Object.assign(Object.create(null),read(reviewKey,{}));
+ if(!root.hidden)return;
+ setDeck(deck?.id);
+}
+document.addEventListener('fieldnote-decks-change',refreshCourse);
+window.addEventListener('storage',e=>{if([deckKey,reviewKey].includes(e.key))refreshCourse()});
 })();

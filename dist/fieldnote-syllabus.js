@@ -1,39 +1,73 @@
 'use strict';
 (()=>{
-const KEY='fieldnote-syllabus-v1', MAX_FILE=20000000, MAX_TEXT=160000;
-const $=id=>document.getElementById('syllabus-'+id);
-function get(){try{const a=JSON.parse(localStorage.getItem(KEY));return a&&typeof a.name==='string'&&a.name.length<=180&&typeof a.text==='string'&&a.text.length>=12&&a.text.length<=MAX_TEXT&&Number.isFinite(a.addedAt)?a:null}catch{return null}}
-window.FieldnoteSyllabus={get};
-function node(tag,text,attrs={}){const n=document.createElement(tag);if(text)n.textContent=text;for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);return n}
-const dialog=node('dialog',null,{id:'syllabus-dialog','aria-labelledby':'syllabus-title',closedby:'closerequest'}),title=node('h1','Start with your syllabus',{id:'syllabus-title'}),caption=node('p','Add your course syllabus before you open the study tools. Your file is read and saved in this browser, not uploaded to a server.'),pick=node('button','Choose or drop a syllabus',{id:'syllabus-pick',type:'button'}),file=node('input',null,{type:'file',id:'syllabus-file',accept:'.pdf,.txt,.md,.csv,.markdown,application/pdf,text/plain,text/markdown,text/csv',hidden:''}),note=node('small','PDF, TXT, Markdown or CSV · up to 20 MB'),status=node('p',null,{id:'syllabus-status',role:'status'}),close=node('button','Back to Fieldnote',{id:'syllabus-close',type:'button',hidden:''});
-const entry=node('div',null,{class:'syllabus-entry'});entry.append(pick,file,note);
-dialog.append(node('p','FIELDNOTE / COURSE SETUP',{class:'syllabus-kicker'}),title,caption,entry,status,close);
-document.body.append(dialog);
+const KEY='fieldnote-syllabus-v1',MAX_FILE=20000000,MAX_TEXT=160000;
+const C=window.FieldnoteCourse, profile=window.FieldnoteProfile;
+const read=(k,f=null)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}};
+function write(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}
+function get(){const s=read(KEY);return s&&typeof s.name==='string'&&s.name.length<=180&&typeof s.text==='string'&&s.text.length>=12&&s.text.length<=MAX_TEXT&&Number.isFinite(s.addedAt)?s:null}
+const pages={
+ 'study-today':['Today','study.html#study-today'],'study-sprint':['Practice','study.html#study-sprint'],
+ planning:['Plan','study.html#planning'],guide:['Study guide','study.html#guide'],reviews:['Review','study.html#reviews'],
+ notebook:['Notes','index.html#notebook'],desk:['Desk','index.html#desk'],focus:['Focus','index.html#focus'],
+ tools:['Tools','study.html#tools'],diary:['Diary','index.html#diary'],board:['Whiteboard','whiteboard.html'],
+ 'study-drills':['Flashcards','study.html#study-drills'],lab:['Search','index.html#lab'],
+ 'grade-lab':['Grade Lab','study.html#grade-lab'],'exam-prep':['Exam prep','study.html#exam-prep'],
+ outlineTasks:['To-do','index.html#outlineTasks'],'backup-tools':['Backup','index.html#backup-tools'],
+ 'motion':['Motion Studio','motion-studio.html']
+};
+const route=()=>document.body.matches('.wb-app')?'board':document.getElementById('fm-app')?'motion':location.hash.slice(1);
+const has=k=>Object.hasOwn(pages,k);
+const settings=()=>read('fieldnote-preferences-v2',{});
+const recent=()=>read('fieldnote-return-v2','');
+const sandbox=profile.sandbox;
+const $=id=>document.getElementById(id);
+const link=(k,label)=>{const a=document.createElement('a');a.href=pages[k][1];a.textContent=label||pages[k][0];return a};
+let firstTarget=route();
+const gate=document.createElement('dialog');
+gate.id='syllabus-dialog';gate.setAttribute('aria-labelledby','syllabus-title');
+gate.innerHTML='<div class="fn-book-art" aria-hidden="true"><div class="fn-volume"><span>Fieldnote</span><i></i><b>STUDY JOURNAL</b></div></div>'+
+ '<div class="fn-setup"><div class="fn-wordmark"><img src="fieldnote.svg" width="26" height="26" alt=""> Fieldnote</div>'+
+ '<h1 id="syllabus-title" tabindex="-1">Start from your syllabus</h1><p id="syllabus-caption"></p>'+
+ '<div id="syllabus-entry"><button id="syllabus-pick" class="fn-solid" type="button"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 14v6h16v-6"/></svg>Upload a file</button><input type="file" hidden id="syllabus-file" accept=".txt,.md,.markdown,.csv,.pdf"><button id="syllabus-paste">Paste syllabus text</button><button id="syllabus-sample">Try a sample</button><small id="syllabus-formats">TXT, Markdown or CSV · up to 20 MB and 160,000 characters. Text PDFs up to 80 pages require the optional PDF reader.</small></div>'+
+ '<form id="syllabus-write" hidden><label for="syllabus-name">Course name (optional)</label><input id="syllabus-name" maxlength="120"><label for="syllabus-text">Syllabus text</label><textarea id="syllabus-text" rows="6" maxlength="160000"></textarea><button class="fn-solid">Use this text</button><button id="syllabus-back" type="button">Back</button></form>'+
+ '<div id="syllabus-actions" hidden></div><p role="alert" id="syllabus-status"></p><button id="syllabus-close" hidden>Cancel</button><small class="fn-local">Saved only in this browser. No account needed.</small></div>';
+document.body.append(gate);
+const part=k=>$('syllabus-'+k),status=part('status');
+function fail(msg){status.textContent=msg}
 let busy=false;
-function render(){
- const current=get();document.body.toggleAttribute('data-syllabus-required',!current);
- for(const el of [...document.body.children]){
-  if(el===dialog||el.matches('script,style,link,template,noscript'))continue;
-  if(!current&&!el.inert){el.inert=true;el.dataset.syllabusInert='yes'}
-  if(current&&el.dataset.syllabusInert==='yes'){el.inert=false;delete el.dataset.syllabusInert}
+function view(mode){
+ const s=get(),start=mode==='start'&&s;
+ for(const key of ['entry','write','actions'])part(key).hidden=key!==(start?'actions':mode);
+ part('title').textContent=start?(sandbox?'Sample course':'What’s next?'):mode==='write'?'Paste your syllabus':s?'Replace syllabus':'Start from your syllabus';
+ part('caption').textContent=start?s.name:s?'Your current syllabus stays in place until the new one saves. Notes, cards and plans stay here.':'Turn your course material into a plan, a study guide and practice questions.';
+ part('sample').hidden=!!s;
+ part('close').hidden=!s;part('close').textContent=start?'Close':'Cancel';
+ gate.setAttribute('closedby',s?'closerequest':'none');fail('');
+ if(start){
+  const out=part('actions');out.replaceChildren();
+  const hasDates=C.deadlines(s.text).length>0,hasCards=C.extract(s.text).cards.length>0;
+  const best=has(firstTarget)?firstTarget:hasDates?'planning':hasCards?'study-sprint':'notebook';
+  const choices=new Map([[best,has(firstTarget)?'Continue to '+pages[best][0]:null]]);
+  for(const [key,label] of [['planning','Plan deadlines'],['study-sprint','Start quick practice'],['notebook','Open Notes'],['focus','Start Focus']]){
+   if(!choices.get(key))choices.set(key,label);
+  }
+  if(has(recent())&&!choices.has(recent()))choices.set(recent(),'Continue '+pages[recent()][0]);
+  for(const [k,label] of choices){const a=link(k,label);if(k===best)a.className='fn-solid';a.onclick=()=>gate.close();out.append(a)}
+  const replace=document.createElement('button');replace.textContent=sandbox?'Exit sample':'Replace syllabus';
+  replace.onclick=()=>sandbox?profile.exit():view('entry');out.append(replace);firstTarget='';
  }
- dialog.setAttribute('closedby',current?'closerequest':'none');
- for(const b of document.querySelectorAll('[data-syllabus-open]')){
-  b.textContent=current?'Syllabus':'Add syllabus';
-  b.title=current?'Current syllabus: '+current.name:'Add a course syllabus';
-  b.onclick=()=>open();
- }
- if(!current&&!dialog.open)open();
+ if(!gate.open)gate.showModal();
+ part(mode==='write'?'text':'title').focus({preventScroll:true});
 }
-function open(){
- const current=get();
- title.textContent=current?'Your syllabus':'Start with your syllabus';
- caption.textContent=current?'Switch to a new syllabus whenever you need. Other notes, cards, and study sessions stay put.':'Add your course syllabus before you open the study tools. Your file is read and saved in this browser, not uploaded to a server.';
- pick.textContent=current?'Choose a replacement syllabus':'Choose or drop a syllabus';
- status.textContent=current?'Current file: '+current.name:'';
- close.hidden=!current;
- if(!dialog.open)dialog.showModal();
+function update(){
+ const s=get();document.body.toggleAttribute('data-syllabus-required',!s);
+ document.querySelectorAll('[data-syllabus-open]').forEach(b=>{
+  b.textContent=sandbox?'Sample':'Syllabus';b.title=s?s.name:'Add a syllabus';
+  b.onclick=()=>{firstTarget='';view(get()?'start':'entry')};
+ });
+ if(!s&&!gate.open)view('entry');
 }
+window.FieldnoteSyllabus={get,read,write,pages,route,settings,recent,open:()=>view(get()?'start':'entry')};
 async function extract(f){
  const pdfType=/\.pdf$/i.test(f.name)||f.type==='application/pdf';
  if(!pdfType&&!/\.(txt|md|markdown|csv)$/i.test(f.name))throw Error('Choose a PDF, TXT, Markdown, or CSV file.');
@@ -41,7 +75,7 @@ async function extract(f){
  if(!pdfType){
   const content=(await f.text()).trim();if(content.length>MAX_TEXT)throw Error('That text file is too long. Save just the syllabus in a smaller file, then try again.');return content
  }
- const pdf=await import('./pdfjs/pdf.min.mjs');pdf.GlobalWorkerOptions.workerSrc=new URL('pdfjs/pdf.worker.min.mjs',document.baseURI).href;
+ const pdf=await import('./pdfjs/pdf.min.mjs').catch(()=>{throw Error('This copy lacks the optional PDF reader. Paste selectable text or use TXT, CSV or Markdown.')});pdf.GlobalWorkerOptions.workerSrc=new URL('pdfjs/pdf.worker.min.mjs',document.baseURI).href;
  const task=pdf.getDocument({data:new Uint8Array(await f.arrayBuffer()),isEvalSupported:false,disableFontFace:true,useSystemFonts:false,useWasm:false,standardFontDataUrl:new URL('pdfjs/standard_fonts/',document.baseURI).href});
  try{
   const doc=await task.promise;if(doc.numPages>80)throw Error('That PDF has more than 80 pages. Save just the syllabus pages, then try again.');
@@ -50,30 +84,77 @@ async function extract(f){
   return content.trim();
  }finally{await task.destroy()}
 }
+
+function save(name,raw){
+ const text=raw.trim();
+ if(text.length>MAX_TEXT||/\0/.test(text)||text.replace(/[^\p{L}\p{N}]/gu,'').length<12||!/\p{L}{2}/u.test(text))throw Error('Add readable course text. A scan needs text recognition first.');
+ const s={name:name.trim().slice(0,180)||'My syllabus',text,addedAt:Date.now()};
+ if(!write(KEY,s))throw Error('Could not save. Check browser storage or free space. Your last saved syllabus is unchanged.');
+ part('text').value=part('name').value='';
+ document.dispatchEvent(new CustomEvent('fieldnote-syllabus-change'));update();view('start');
+}
 async function choose(f){
  if(!f||busy)return;
- busy=true;pick.disabled=true;status.textContent='Reading your syllabus…';
- try{
-  const text=await extract(f);
-  if(text.replace(/\s/g,'').length<12)throw Error('No readable text found. Try a text-selectable PDF or save the syllabus as a TXT file.');
-  localStorage.setItem(KEY,JSON.stringify({name:f.name.slice(0,180),text,addedAt:Date.now()}));
-  if(!get())throw Error('The browser could not save this syllabus.');
-  dialog.close();render();document.dispatchEvent(new CustomEvent('fieldnote-syllabus-change'));
-  const button=document.querySelector('[data-syllabus-open]');if(button)button.focus();
- }catch(e){status.textContent=e?.name==='PasswordException'?'That PDF is password protected. Try an unlocked syllabus file.':e?.name==='QuotaExceededError'?'This browser is out of storage. Free some space and try again.':(e?.message||'Could not read this file. Try a TXT or PDF syllabus.')}
- finally{busy=false;pick.disabled=false;file.value=''}
+ busy=true;part('entry').querySelectorAll('button').forEach(b=>b.disabled=true);fail('Reading file…');
+ const ticket=++serial;
+ try{const text=await extract(f);if(ticket===serial&&gate.open)save(f.name,text)}
+ catch(e){fail(e.name==='PasswordException'?'Unlock the PDF first or paste the text.':e.message||'Unable to read that file.')}
+ finally{busy=false;part('file').value='';part('entry').querySelectorAll('button').forEach(b=>b.disabled=false)}
 }
-pick.onclick=()=>file.click();
-file.onchange=()=>choose(file.files?.[0]);
-entry.addEventListener('dragover',e=>{e.preventDefault();entry.dataset.hover='true'});
-entry.addEventListener('dragleave',()=>delete entry.dataset.hover);
-entry.addEventListener('drop',e=>{e.preventDefault();delete entry.dataset.hover;choose(e.dataTransfer?.files?.[0])});
-close.onclick=()=>{if(get())dialog.close()};
-document.addEventListener('keydown',e=>{
- if(e.key==='Escape'&&dialog.open&&!get()){e.preventDefault();e.stopImmediatePropagation()}
-},true);
-dialog.addEventListener('cancel',e=>{if(!get())e.preventDefault()});
-dialog.addEventListener('close',()=>{if(!get()&&!dialog.open)open()});
-window.addEventListener('storage',e=>{if(e.key===KEY){if(get()&&dialog.open)dialog.close();render();document.dispatchEvent(new CustomEvent('fieldnote-syllabus-change'))}});
-window.addEventListener('pageshow',render);render();
+let serial=0;
+part('pick').onclick=()=>part('file').click();part('file').onchange=()=>choose(part('file').files[0]);
+part('entry').ondragover=e=>{e.preventDefault();part('entry').classList.add('over')};
+part('entry').ondragleave=()=>part('entry').classList.remove('over');
+part('entry').ondrop=e=>{e.preventDefault();part('entry').classList.remove('over');choose(e.dataTransfer.files[0])};
+part('paste').onclick=()=>view('write');part('back').onclick=()=>view('entry');
+part('write').onsubmit=e=>{e.preventDefault();try{save(part('name').value,part('text').value)}catch(e){fail(e.message)}};
+part('sample').onclick=()=>{
+ const text='Learning & Memory\nQuiz 1: Jan 14, 2027.\nReflection: Jan 22, 2027.\nFinal: date TBD.\nObjective: Compare strategies for remembering ideas.\nRetrieval practice means trying to recall information before checking it.\nRereading means looking at the notes again.\nSpaced practice means revisiting material across sessions.\nExample: Recall a list on Monday and try again on Thursday.\nClassical conditioning associates stimuli; operant conditioning concerns behavior and its consequences.';
+ try{sessionStorage.setItem('fn-show-sample','1');profile.enter({name:'Learning & Memory · Fictional sample',text,addedAt:Date.now()})}
+ catch{fail('Temporary storage is blocked. Try pasting text instead.')}
+};
+part('close').onclick=()=>{if(get()){serial++;gate.close();if(!route()&&document.body.matches('.fn-home'))goHome()}};
+gate.oncancel=e=>{serial++;if(!get()){e.preventDefault();if(!part('write').hidden)view('entry')}};
+gate.onclose=()=>{if(!get())view('entry')};
+function goHome(){
+ const h=settings().home||'adaptive';
+ const k=h==='desk'?'desk':h==='resume'&&has(recent())?recent():'study-today';
+ location.replace(pages[k][1]);
+}
+function visit(){
+ const k=route();if(!get())return;
+ if(!k&&document.body.matches('.fn-home')&&!location.search&&!gate.open){goHome();return}
+ if(has(k)&&!['study-today','tools','backup-tools'].includes(k))write('fieldnote-return-v2',k);
+ document.querySelectorAll('.fn-navlinks a').forEach(a=>{a.toggleAttribute('data-active',a.dataset.fnRoute===k)});
+ if(document.body.matches('.fn-home')){
+  document.body.toggleAttribute('data-desk-only',k==='desk');
+  if(k==='desk'){
+   const load=$('diary-load-desk');if($('diary-desk-stage')?.hidden)load?.click();
+   window.scrollTo(0,0);
+  }
+ }
+}
+if(sandbox){
+ const tag=document.createElement('div');tag.id='fn-sandbox';tag.textContent='Fictional sample · Temporary workspace ';
+ const exit=document.createElement('button');exit.textContent='Exit sample';exit.onclick=profile.exit;tag.append(exit);document.body.prepend(tag);
+}
+if($('backup-tools')&&!get()){
+ const backup=$('backup-tools'),moved=document.createElement('div'),restore=document.createElement('button');
+ const parent=backup.parentElement,following=backup.nextSibling;
+ restore.type='button';restore.textContent='Restore a backup';
+ restore.onclick=()=>{
+  moved.append(backup);part('entry').hidden=true;part('title').textContent='Restore saved work';
+  part('caption').textContent='Preview the categories first. Only empty ones can be restored.';
+  const close=document.createElement('button');close.textContent='Back to setup';moved.append(close);
+  backup.querySelectorAll('details').forEach(d=>d.open=true);
+  close.onclick=()=>{parent.insertBefore(backup,following);moved.replaceChildren();view('entry')};
+ };
+ part('entry').append(restore);part('entry').after(moved);
+}
+update();
+if(sandbox&&sessionStorage.getItem('fn-show-sample')){sessionStorage.removeItem('fn-show-sample');view('start')}
+window.addEventListener('storage',e=>{if(e.key===KEY){if(get()&&gate.open)gate.close();update();document.dispatchEvent(new Event('fieldnote-syllabus-change'))}});
+window.addEventListener('pageshow',update);
+window.addEventListener('hashchange',visit);
+document.addEventListener('DOMContentLoaded',visit);
 })();

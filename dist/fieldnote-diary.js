@@ -109,6 +109,7 @@ function render(){
  action=picked?{type:'task',task:picked,why:'Pinned by you'}:
  due&&override==='r:'+due.id?{type:'review',due,why:'Pinned by you'}:
  ts[0]?.due&&ts[0].due<localDay()?{type:'task',task:ts[0],why:'Earliest overdue deadline'}:
+ ts[0]?.due&&ts[0].due<=window.FieldnoteCourse?.add(localDay(),2)?{type:'task',task:ts[0],why:'Due soon'}:
  due?{type:'review',due,why:'A review is due now'}:
  ts[0]?{type:'task',task:ts[0],why:ts[0].due?'Earliest upcoming deadline':'First open task without a deadline'}:null;
  const link=$('diary-open'), next=$('diary-next-title'), why=$('diary-next-reason');
@@ -161,19 +162,19 @@ function populate(){
  }
 }
 const reduceFlap=matchMedia('(prefers-reduced-motion: reduce)');
-const scrollFlap=$('diary-flap');let scrollYBefore=scrollY,rolled=0,flipCooldown=0,scrollPending=0;
-function showScrollFlap(){
- if(reduceFlap.matches||document.hidden)return;
- const r=scrollFlap.getBoundingClientRect();
- if(r.bottom<=0||r.top>=innerHeight||Math.min(r.bottom,innerHeight)-Math.max(r.top,0)<Math.min(24,r.height*.5))return;
- flipCooldown=performance.now();scrollFlap.dataset.scrollFlip=String((Number(scrollFlap.dataset.scrollFlip)||0)+1);flap(lastBoardText,previous,true);
+const scrollFlap=$('diary-flap');
+if('IntersectionObserver'in window){
+ let leftAt=null;
+ const observer=new IntersectionObserver(entries=>{
+  for(const item of entries){
+   if(!item.isIntersecting&&leftAt===null)leftAt=scrollY;
+   if(item.intersectionRatio>=.25&&leftAt!==null){
+    if(!document.hidden&&!reduceFlap.matches&&Math.abs(scrollY-leftAt)>28)flap(lastBoardText,previous,true);
+    leftAt=null;
+   }
+  }
+ },{threshold:[0,.25]});observer.observe(scrollFlap);
 }
-addEventListener('scroll',()=>{
- const y=scrollY;rolled+=Math.abs(y-scrollYBefore);scrollYBefore=y;
- if(scrollPending)clearTimeout(scrollPending);
- if(rolled>=30&&performance.now()-flipCooldown>800){rolled=0;showScrollFlap();}
- scrollPending=setTimeout(()=>{if(rolled>=30&&performance.now()-flipCooldown>800)showScrollFlap();rolled=0;scrollPending=0},140);
-},{passive:true});
 $('diary-override').onclick=()=>{populate();if(!dialog.open)dialog.showModal()};
 $('diary-done').onclick=complete;
 day.max=localDay();day.value=keyPattern.test(openDiaryDate)&&openDiaryDate<=day.max?openDiaryDate:localDay();dateStamp();day.onchange=readDay;note.oninput=restart.oninput=saveEntry;readDay();render();

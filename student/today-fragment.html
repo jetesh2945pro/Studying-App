@@ -1,5 +1,5 @@
-<section id="study-today" class="sh-panel today-panel" aria-labelledby="today-title">
-<header class="fn-daily-masthead">
+<section id="study-today" class="sh-panel today-panel" aria-label="Today">
+<div id="fn-daily" class="fn-reader"></div><div hidden><header class="fn-daily-masthead">
 <p class="fn-daily-name">The Fieldnote Daily</p>
 <h2 id="today-title"><span class="fn-edition-flap" data-edition-flap>Today</span></h2>
 <p id="today-date"></p><time class="fn-today-edition" id="today-edition"></time>
@@ -10,7 +10,7 @@
 <section aria-labelledby="today-recall"><h3 id="today-recall">Due reviews</h3><p id="today-reviews-text"></p><div class="sh-actions"><a href="#study-sprint">Practice</a><a href="#study-drills">Flashcards</a><a href="#ep-log">Mistake log</a></div></section>
 <section aria-labelledby="today-dates"><h3 id="today-dates">To-do and calendar</h3><ul id="today-events"></ul><a href="./#outlineTasks">Open To-do</a></section>
 </div>
-<section id="focus-reviews" class="fn-recall-review" aria-labelledby="fn-recall-heading"><h3 id="fn-recall-heading">Recall from your focus sessions</h3><p id="fn-review-summary">Prompts you save after a focus session will appear here.</p><div id="fn-review-card" hidden><p><strong id="fn-review-cue"></strong></p><p id="fn-review-answer" hidden></p><div class="sh-actions"><button type="button" id="fn-review-reveal">Reveal checked answer</button><button type="button" id="fn-review-done" hidden>Done with this prompt</button><button type="button" id="fn-review-later" hidden>Review tomorrow</button><button type="button" id="fn-review-close">Close prompt</button></div></div><div class="sh-actions" id="fn-review-open-actions"><button type="button" id="fn-review-open" hidden>Practice one prompt</button><button type="button" id="fn-review-undo" hidden>Undo</button></div><p role="status" id="fn-review-status"></p></section>
+</div><details class="fn-extras" id="fn-log-tools"><summary>Study log, confidence &amp; recall</summary><section id="focus-reviews" class="fn-recall-review" aria-labelledby="fn-recall-heading"><h3 id="fn-recall-heading">Recall from your focus sessions</h3><p id="fn-review-summary">Prompts you save after a focus session will appear here.</p><div id="fn-review-card" hidden><p><strong id="fn-review-cue"></strong></p><p id="fn-review-answer" hidden></p><div class="sh-actions"><button type="button" id="fn-review-reveal">Reveal checked answer</button><button type="button" id="fn-review-done" hidden>Done with this prompt</button><button type="button" id="fn-review-later" hidden>Review tomorrow</button><button type="button" id="fn-review-close">Close prompt</button></div></div><div class="sh-actions" id="fn-review-open-actions"><button type="button" id="fn-review-open" hidden>Practice one prompt</button><button type="button" id="fn-review-undo" hidden>Undo</button></div><p role="status" id="fn-review-status"></p></section>
 <section id="study-log" class="today-checkin" aria-labelledby="today-checkin-title">
 <h3 id="today-checkin-title">Study check-in</h3><p>Log what you studied. Tap a day to see your sessions.</p>
 <form id="today-checkin" class="sh-form">
@@ -48,4 +48,5 @@
 <form id="strategy-contrast"><label>First idea <input id="strategy-first" maxlength="100" required></label><label>Second idea <input id="strategy-second" maxlength="100" required></label><label>The clue that separates them <input id="strategy-clue" maxlength="350" required></label><button type="submit">Save my clue</button></form><p id="strategy-contrast-status" role="status"></p></details>
 </section>
 <p class="fine">This page reads progress saved in this browser. It does not send your tasks or schedule anywhere.</p>
+</details>
 </section>

@@ -13,14 +13,14 @@ function announce(s){if(live)live.textContent=s}
 function sync(){
  const t=read(T), p=read(S), time=now(), running=timed(t);
  let end=0, phase='idle';
- if(running){phase='study';end=t.end}
+ if(running){phase='study';end=t.end;if(p?.phase!=='study'||p?.deadline!==end||p?.id!==t.sessionId)mark('study',end,t.sessionId)}
  else if(p?.phase==='break'&&timed({end:p.deadline})){phase='break';end=p.deadline}
  else if(p?.phase==='study'&&p.id===t?.sessionId&&!t.paused&&Number.isFinite(p.deadline)&&p.deadline<=time){
   const lastEnd=Number(t.end)||p.deadline;
   if(lastEnd+BREAK>time){phase='break';end=lastEnd+BREAK;if(mark('break',end))announce('Focus complete. Five-minute break started.')}
   else write(S,null);
  }else if(p?.phase==='break'&&p.deadline<=time){if(write(S,null))announce('Break complete. Turn Study on when ready.')}
- if(!running&&phase==='idle'&&p?.phase==='study'&&p.id!==t?.sessionId)write(S,null);
+ if(!running&&phase==='idle'&&p?.phase==='study'&&(p.id!==t?.sessionId||t?.paused))write(S,null);
  const sec=Math.max(0,Math.ceil((end-time)/1000));
  const display=(phase==='break'?'Break ':'')+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
  sw.setAttribute('aria-checked',String(running));sw.dataset.phase=phase;document.body.dataset.studyPhase=phase;
@@ -37,9 +37,9 @@ function toggle(){
   else announce('Focus paused, but the break could not be saved.');
  }else{
   if(usable(t)&&t.end&&t.end<=time)window.FieldnoteStudyLoop?.report(t);
-  const resume=usable(t)&&t.paused&&t.remaining>0&&t.sessionId;
+  const resume=usable(t)&&t.paused&&t.remaining>0;
   const goal=document.getElementById('fn-focus-goal')?.value.trim().slice(0,120)||'';
-  const next=resume?{...t,paused:false,end:time+t.remaining*1000}:{min:25,remaining:1500,end:time+1500000,paused:false,sessionId:crypto.randomUUID(),started:time,goal};
+  const next=resume?{...t,sessionId:t.sessionId||crypto.randomUUID(),paused:false,end:time+t.remaining*1000}:{min:25,remaining:1500,end:time+1500000,paused:false,sessionId:crypto.randomUUID(),started:time,goal};
   if(!changeClock(next)){announce('Could not start. Browser storage is unavailable.');return}
   mark('study',next.end,next.sessionId);
   announce(resume?'Focus resumed.':'Twenty-five-minute Focus session started.');
