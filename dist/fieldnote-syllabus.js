@@ -48,7 +48,7 @@ function view(mode){
   const hasDates=C.deadlines(s.text).length>0,hasCards=C.extract(s.text).cards.length>0;
   const best=has(firstTarget)?firstTarget:hasDates?'planning':hasCards?'study-sprint':'notebook';
   const choices=new Map([[best,has(firstTarget)?'Continue to '+pages[best][0]:null]]);
-  for(const [key,label] of [['planning','Plan deadlines'],['study-sprint','Start quick practice'],['notebook','Open Notes'],['focus','Start Focus']]){
+  for(const [key,label] of [['planning','Plan deadlines'],['study-sprint','Start quick practice'],['notebook','Open Notes'],['focus','Start Focus'],['study-today','Today'],['desk','Open workspace']]){
    if(!choices.get(key))choices.set(key,label);
   }
   if(has(recent())&&!choices.has(recent()))choices.set(recent(),'Continue '+pages[recent()][0]);
@@ -88,6 +88,7 @@ async function extract(f){
 function save(name,raw){
  const text=raw.trim();
  if(text.length>MAX_TEXT||/\0/.test(text)||text.replace(/[^\p{L}\p{N}]/gu,'').length<12||!/\p{L}{2}/u.test(text))throw Error('Add readable course text. A scan needs text recognition first.');
+ if(get()?.text===text)throw Error('This syllabus is already saved. Cancel to keep using it.');
  const s={name:name.trim().slice(0,180)||'My syllabus',text,addedAt:Date.now()};
  if(!write(KEY,s))throw Error('Could not save. Check browser storage or free space. Your last saved syllabus is unchanged.');
  part('text').value=part('name').value='';

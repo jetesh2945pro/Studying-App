@@ -116,6 +116,23 @@ window.FieldnotePlannerPanel = (ctx) => {
         }))check.checked=!done;
       });
       label.append(check,mark,copy);row.append(label);list.append(row);
+      if(!t.done){
+       const edit=btn('Edit','Edit '+t.title,()=>{
+        if(row.querySelector('form'))return;
+        const form=make('form','','j-edit'),name=make('input'),date=make('input'),ok=make('button','Save edit');
+        name.value=t.title;name.maxLength=140;name.required=true;name.setAttribute('aria-label','Reminder name');
+        date.type='date';date.value=t.due;date.setAttribute('aria-label','Due date');
+        form.append(name,date,ok,btn('Cancel',null,()=>{form.remove();edit.focus()}));
+        if(t.remindAt)form.append(make('small','Editing the due date keeps the original alert time.'));
+        form.onsubmit=e=>{
+         e.preventDefault();const title=name.value.trim(),due=date.value,current=rows(taskKey);
+         if(!title||due&&!valid(due)){status.textContent='Enter a name and valid date.';return}
+         if(JSON.stringify(current.find(x=>x.id===t.id))!==JSON.stringify(t)){status.textContent='Reminder changed. Reopen Plan to refresh.';return}
+         if(current.some(x=>x.id!==t.id&&!x.done&&x.title===title&&x.due===due)){status.textContent='Already in Plan.';return}
+         commit(current.map(x=>x.id===t.id?{...x,title,due}:x),'Reminder updated.',check.id)
+        };row.append(form);name.focus()
+       },'j-edit-btn');row.append(edit)
+      }
     }
     if(!found.length) list.append(make('li',filter==='done'?'No completed reminders yet.':'You’re clear here. Add a reminder when you need one.','fn-planner-meta'));
   };

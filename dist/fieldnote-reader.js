@@ -17,7 +17,7 @@ function select(options,initial,fn){
  for(const [id,name] of options)s.add(new Option(name,id,false,initial===id));
  s.onchange=()=>fn?.(s.value);return s;
 }
-function more(label,...children){const d=el('details');d.append(el('summary',label),...children);return d}
+function more(label,...children){const d=el('details');if(/^(Recalled|Missed) ·/.test(label))d.className='j-fold';d.append(el('summary',label),...children);return d}
 function notify(text){
  let n=$('fn-notice');
  if(!n){n=el('div');n.id='fn-notice';n.setAttribute('role','status');(document.querySelector('.book-header')||document.body).append(n)}
@@ -98,7 +98,7 @@ function progress(){
 function record(c,right,response,days){
  const all=rows(PROGRESS),old=all.find(r=>r.id===c.id),streak=right?(old?.streak||0)+1:0;
  if(!old&&all.length>=500){notify('Progress is full. Export a backup before adding topics.');return}
- const item={id:c.id,q:c.q,term:c.term,answer:c.answer,source:c.source,label:c.label,
+ const item={cause:old?.cause||'',id:c.id,q:c.q,term:c.term,answer:c.answer,source:c.source,label:c.label,
   attempts:(old?.attempts||0)+1,misses:(old?.misses||0)+Number(!right),streak,
   lastMiss:right?old?.lastMiss||'':response||'Skipped',due:C.add(C.day(),days??(right?Math.min(30,2**streak):0))};
  put(PROGRESS,[item,...all.filter(x=>x.id!==item.id)])
@@ -139,7 +139,9 @@ function today(){
  }else{
   heading='Start with one idea.';reason='No deadlines need attention. Add a definition to your notes to start practicing.';cta=link('notebook','Open Notes',true);
  }
- const kicker=sub('Next up');story.append(kicker,title(heading),p(reason),actions(cta,link('planning','Choose next')));
+ const kicker=sub('Next up');kicker.classList.add('j-flap');kicker.setAttribute('aria-label','Next up');
+ kicker.textContent='';for(const ch of 'NEXT UP'){const tile=el('span',ch);tile.setAttribute('aria-hidden','true');kicker.append(tile)}
+ story.append(kicker,title(heading),p(reason),actions(cta,link('planning','Choose next')));
  side.append(sub('On the record'),head(todayLogs.reduce((n,x)=>n+x.minutes,0)+' min'),p('Focused today'),el('hr'),sub('Up next'));
  if(daily.length)side.append(p(daily[0].title+' · '+when(daily[0].date)),link('planning','Edit session'));
  else side.append(p('No sessions planned.'),link('planning','Plan a session'));
@@ -165,7 +167,17 @@ function today(){
  if(ready&&running)resume.append(link('study-sprint','Resume question '+(practice.at+1)));
  if(last==='notebook'&&target!=='notebook')resume.append(link('notebook','Return to notes'));
  const strip=el('div','','daily-strip');strip.append(link('planning',tasks.length+(tasks.length===1?' open task':' open tasks')),link('reviews',count+' due for review'),link('focus',todayLogs.reduce((n,x)=>n+x.minutes,0)+' min focused'));
- side.remove();front.append(resume);out.append(strip,front,columns);
+ side.remove();front.append(resume);
+ const weekly=el('section','','j-week'),week=el('div','','j-days'),sum=el('strong');
+ let total=0;
+ for(let i=6;i>=0;i--){
+  const d=C.add(now,-i),v=logs.filter(l=>l.date===d).reduce((n,x)=>n+x.minutes,0);
+  total+=v;const slot=el('span',new Date(d+'T12:00').toLocaleDateString(undefined,{weekday:'short'}));
+  slot.append(el('b',v||'–'));slot.title=fmt(d)+' · '+v+' min';if(v)slot.className='logged';week.append(slot)
+ }
+ sum.textContent=total+' min · last 7 days';
+ weekly.append(sum,week,Journal.actions());out.append(strip,front,weekly,columns);
+ Journal.refresh();
  if(daily.length)journal.append(head('Next session'),link('planning',daily[0].title+' · '+when(daily[0].date)));
  else journal.append(link('planning','Plan a session'));
 }
@@ -364,6 +376,7 @@ function guide(){
   ['Research on retrieval practice','16507066'],['Research on distributed practice','16719566']
  ].map(([name,id])=>{const a=el('a',name);a.href='https://pubmed.ncbi.nlm.nih.gov/'+id+'/';a.target='_blank';a.rel='noopener noreferrer';return a})));
 }
+let undoReview;
 function reviews(){
  const out=$('reviews');if(!out)return;
  const stats=progress(),misses=stats.filter(x=>x.misses),saved=savedCards();
@@ -383,21 +396,31 @@ function reviews(){
  for(const x of stats)historyBox.append(p(x.term+' · '+x.misses+' missed in '+x.attempts+' attempts · '+x.streak+' correct in a row'));
  if(!stats.length)historyBox.append(p('Answer a practice question to start your history.'));
  overview.append(historyBox);out.append(overview);
+ if(undoReview){
+  const u=undoReview;
+  out.append(button('Undo rating',()=>{
+   if(JSON.stringify([read(SRS,{}),rows(PROGRESS)])!==u.after){notify('Reviews changed elsewhere. Nothing was overwritten.');return}
+   if(put(SRS,u.srs)&&put(PROGRESS,u.stats)){undoReview=null;reviews();document.dispatchEvent(new Event('fieldnote-decks-change'));notify('Rating undone.')}
+  }))
+ }
  if(!cards.length){out.append(p('Missed questions will appear here. You can also make your own card.'),cardEditor({}));return}
  for(const c of [...due,...cards.filter(c=>!ready(c))]){
   const k=ID+':'+c.id,prior=read(SRS,{})[k],stat=stats.find(x=>x.q===c.q),days=Math.min(60,Math.max(2,(prior?.days||1)*2));
   const row=el('article','','fn-review');
   function reschedule(n,mark){
+   const undo={srs:read(SRS,{}),stats:rows(PROGRESS)};
    const date=C.add(C.day(),n);
    if(!c.auto&&!put(SRS,{...read(SRS,{}),[k]:{at:+new Date(date+'T00:00:00'),days:n}}))return;
    const source=material().cards.find(x=>x.q===c.q);
    if(source&&mark!=null)record(source,mark,stat?.lastMiss||'Recall check',n);
    else if(c.auto)put(PROGRESS,rows(PROGRESS).map(x=>x.id===c.auto.id?{...x,due:date}:x));
+   undoReview={...undo,after:JSON.stringify([read(SRS,{}),rows(PROGRESS)])};
    reviews();notify('Next review · '+fmt(date));document.dispatchEvent(new Event('fieldnote-decks-change'))
   }
   row.append(sub(ready(c)?'Due now':'Next · '+fmt(c.auto?.due||C.day(new Date(prior.at)))),head(c.q));
   const reveal=disclosure('Reveal answer',p(c.a));
   const box=reveal.lastChild;
+  if(stat?.cause)box.append(p(stat.cause+' · '+({'Mixed concepts':'Explain the difference between the two ideas.','Forgot a detail':'Underline the missing detail and try again without looking.','Misread':'Restate the question before answering.'}[stat.cause]||'Give an example in your own words.')));
   if(stat?.lastMiss)box.append(sub('Previous miss · '+stat.lastMiss));
   if(c.origin){box.append(sub(c.origin.label),el('blockquote',c.origin.excerpt));if(c.origin.label==='Notebook')box.append(link('notebook','Open source note'))}
   box.append(actions(button('Again tomorrow',()=>reschedule(1,false)),button('Remembered · '+days+' days',()=>reschedule(days,true),true)));
@@ -447,7 +470,15 @@ function practice(){
   }
   section.append(p('Expected · '+solution),el('blockquote',c.source),sub(c.label));
   if(!response.right) section.append(p('Try explaining why “'+c.term+'” fits this excerpt before you move on.'));
-  if(!response.right)section.append(sub('Recorded in Mistakes'),link('reviews','Review mistakes →'));
+  if(!response.right){
+   const cause=el('div','','j-causes');cause.role='group';cause.setAttribute('aria-label','What tripped you up?');
+   const paint=()=>{const selected=rows(PROGRESS).find(x=>x.id===c.id)?.cause;
+    for(const b of cause.children)b.setAttribute('aria-pressed',String(b.textContent===selected))};
+   for(const label of ['Mixed concepts','Forgot a detail','Misread','Unsure'])cause.append(button(label,()=>{
+    if(put(PROGRESS,rows(PROGRESS).map(x=>x.id===c.id?{...x,cause:x.cause===label?'':label}:x)))paint()
+   }));
+   paint();section.append(sub('Recorded in Mistakes'),p('What tripped you up?'),cause,link('reviews','Review mistakes →'))
+  }
   section.append(cardEditor(c));return section;
  };
  if(state.finished){
@@ -548,6 +579,7 @@ function render(){
   case 'tools':case '':prefs();break;
  }
 }
+window.addEventListener('journal-refresh',render);
 window.addEventListener('hashchange',render);
 window.addEventListener('pageshow',render);
 window.addEventListener('storage',e=>{if(route()==='study-today')today();if(e.key===PREF&&quiet)quiet.checked=!!settings().quiet});

@@ -14,7 +14,7 @@
   'Focus timer and receipts':['aster-timer','fieldnote-focus-receipts-v1'],
   'Whiteboards and pins':['fieldnote.whiteboard.v1'],
   'Globe':['fieldnote-globe-pins-v1','fieldnote-globe-points-v1'],
-  'Upcoming sessions':['fieldnote-plan-v2'],
+  'Upcoming sessions':['fieldnote-plan-v2','fn-session-v1'],
   'Practice progress':['fieldnote-practice-v2'],
   'Preferences':['fieldnote-preferences-v2','fieldnote-return-v2','fieldnote-study-skills-v1']
  };
@@ -36,6 +36,7 @@
   'prism-plan':x=>object(x)&&text(x.goal,4000)&&steps(x),
   'aster-grade-lab-v1':x=>object(x)&&array(x.rows,300,object)&&array(x.categories,12,object)&&x.categories.length>0,
   'fn-progress-v3':x=>array(x,500,r=>object(r)&&id(r.id)&&text(r.term,600)&&text(r.q,1000)&&text(r.answer,2000)&&date(r.due)&&Number.isInteger(r.misses)&&Number.isInteger(r.streak)&&Number.isInteger(r.attempts)),
+  'fn-session-v1':x=>object(x)&&id(x.course)&&id(x.id)&&text(x.target,160)&&Number.isInteger(x.at)&&x.at>=0&&array(x.steps,5,s=>object(s)&&text(s.t,60)&&text(s.tip,480)&&['notebook','study-sprint','focus','reviews','planning'].includes(s.k)&&Number.isInteger(s.m)&&s.m>=1&&s.m<=90)&&x.at<=x.steps.length,
   'fn-pins-v3':x=>array(x,4,id),
   'fn-copies-v3':x=>array(x,150,r=>object(r)&&keys.includes(r.key)&&r.key!=='fn-copies-v3'&&Object.hasOwn(r,'value')),
   'fieldnote-syllabus-v1':x=>object(x)&&text(x.name,180)&&text(x.text,160000)&&x.text.length>=12&&Number.isFinite(x.addedAt),
