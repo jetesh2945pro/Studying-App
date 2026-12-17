@@ -45,7 +45,8 @@ function view(mode){
  gate.setAttribute('closedby',s?'closerequest':'none');fail('');
  if(start){
   const out=part('actions');out.replaceChildren();
-  const hasDates=C.deadlines(s.text).length>0,hasCards=C.extract(s.text).cards.length>0;
+  const dates=C.deadlines(s.text),cards=C.extract(s.text).cards,hasDates=dates.length>0,hasCards=cards.length>0;
+  part('caption').textContent=s.name+' · '+(hasCards?cards.length+' practice prompts':'Add definitions in Notes to practice')+' · '+(hasDates?dates.length+' possible deadlines to review':'No clear deadlines detected')+'.';
   const best=has(firstTarget)?firstTarget:hasDates?'planning':hasCards?'study-sprint':'notebook';
   const choices=new Map([[best,has(firstTarget)?'Continue to '+pages[best][0]:null]]);
   for(const [key,label] of [['planning','Plan deadlines'],['study-sprint','Start quick practice'],['notebook','Open Notes'],['focus','Start Focus'],['study-today','Today'],['desk','Open workspace']]){

@@ -7,3 +7,6 @@ Restore run 50155492447 on 5b7121da7077842ab40653296362b2f9b31edea4 succeeded. R
 Added a local syllabus-scoped, resumable, reorderable sitting, budgeted milestones, reminder capture/edit and mistake categories. Added fn-session-v1 to backup and a guarded rating undo. No migrations on load.
 ## Workspace and typography
 Workspace uses the existing Desk route. Search looks inside local records without exposing a protected notebook. Today has seven-day log totals and direct capture. Original modules and links retained. Browser verification pending. Read the workflow for exact commands. Next inspect diagnostics and retest.
+
+## First browser pass • 6a50b1c
+Run 50156733863 confirmed 42 inherited cases. The new capture test left a modal over Plan on same-document navigation. Close on route change, exercise Open Plan directly and retest. The seven weekdays crowded on a phone. Use a separate row and restore the intended type hierarchy. Added configurable breaks, log correction, board and syllabus search, Sticky resizing and reordering. Next verify transfer of the new session state on a clean origin.

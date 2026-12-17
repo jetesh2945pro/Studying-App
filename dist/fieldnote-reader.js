@@ -17,7 +17,7 @@ function select(options,initial,fn){
  for(const [id,name] of options)s.add(new Option(name,id,false,initial===id));
  s.onchange=()=>fn?.(s.value);return s;
 }
-function more(label,...children){const d=el('details');if(/^(Recalled|Missed) ·/.test(label))d.className='j-fold';d.append(el('summary',label),...children);return d}
+function more(label,...children){const d=el('details');if(/^(Recalled ·|Missed ·|How this works|Save a recall prompt)/.test(label))d.className='j-fold';d.append(el('summary',label),...children);return d}
 function notify(text){
  let n=$('fn-notice');
  if(!n){n=el('div');n.id='fn-notice';n.setAttribute('role','status');(document.querySelector('.book-header')||document.body).append(n)}
@@ -65,6 +65,19 @@ function cardEditor(c,after){
  const edit=disclosure('Edit card before saving',field('Question',q),field('Checked answer',a));
  const box=el('div','','fn-card-editor');box.append(edit,actions(save,link('reviews','Open review')));return box;
 }
+function correctLog(item){
+ const row=el('dialog','','j-sheet'),heading=head('Correct a study entry'),message=el('p'),topic=input(item.topic),mins=input(item.minutes,'number'),learned=input(item.learned||'','text',600),next=input(item.next||'','text',600);
+ mins.min=1;mins.max=1440;message.role='alert';row.setAttribute('aria-label','Edit study log');
+ const save=button('Save correction',()=>{
+  const all=rows(LOG),i=all.findIndex(t=>JSON.stringify(t)===JSON.stringify(item));
+  if(i<0){message.textContent='Entry changed. Reopen the log.';return}
+  if(!topic.value.trim()||!Number.isInteger(+mins.value)||+mins.value<1||+mins.value>1440){message.textContent='Enter a topic and 1–1440 whole minutes.';return}
+  all[i]={...item,topic:topic.value.trim(),minutes:+mins.value,learned:learned.value,next:next.value};
+  if(!put(LOG,all)){message.textContent='Could not save.';return}
+  row.close();$('fn-receipt')?.remove();if(route()==='study-today')today();notify('Log updated.')
+ },true);
+ row.append(heading,field('Topic',topic),field('Actual minutes',mins),field('What clicked?',learned),field('Next step',next),message,actions(save,button('Cancel',()=>row.close())));row.onclose=()=>row.remove();document.body.append(row);row.showModal()
+}
 function receipt(item){
  if(!item||settings().quiet||!syllabus())return;
  $('fn-receipt')?.remove();
@@ -81,7 +94,7 @@ function receipt(item){
   if(!q.value.trim()||!a.value.trim()||list.length>=30){notify('Enter both fields and check you have space for a prompt.');return}
   if(put('fieldnote-focus-recall-v1',[...list,{id:crypto.randomUUID(),q:q.value.trim(),a:a.value.trim(),due:C.add(C.day(),1)}])){recall.remove();notify('Recall saved for tomorrow.')}
  }));
- aside.append(echo,recall,actions(close,link('planning','Edit next step')));document.body.append(aside);
+ aside.append(echo,recall,actions(close,button('Correct entry',()=>correctLog(item)),link('planning','Edit next step')));document.body.append(aside);
 }
 document.addEventListener('fieldnote-study-log-change',e=>{if(e.detail?.focusId)receipt(e.detail);if(route()==='study-today')today()});
 function prefs(){
@@ -157,6 +170,7 @@ function today(){
  journal.append(head('Last session'));
  if(logs[0])journal.append(p(logs[0].topic+' · '+logs[0].minutes+' min'),sub(fmt(logs[0].date)),p(logs[0].next||logs[0].learned||''));
  else journal.append(p('Your study log will appear here after a Focus session or check-in.'));
+ if(logs.length)journal.append(button('Edit entry',()=>correctLog(logs[0])));
  journal.append(button('Study check-in',()=>openLog('study-log')));
  columns.append(dates,practiceCol,journal);
  out.replaceChildren(mast,bar);
@@ -178,6 +192,12 @@ function today(){
  sum.textContent=total+' min · last 7 days';
  weekly.append(sum,week,Journal.actions());out.append(strip,front,weekly,columns);
  Journal.refresh();
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver'in window){
+  today.motion?.disconnect();today.motion=new IntersectionObserver(([entry])=>{
+   if(!entry.isIntersecting||document.hidden)return;
+   [...kicker.children].forEach((tile,i)=>tile.animate([{transform:'rotateX(-85deg)'},{transform:'rotateX(0)'}],{duration:270,delay:42*i,easing:'ease-out'}))
+  });today.motion.observe(kicker)
+ }
  if(daily.length)journal.append(head('Next session'),link('planning',daily[0].title+' · '+when(daily[0].date)));
  else journal.append(link('planning','Plan a session'));
 }
@@ -446,7 +466,10 @@ function practice(){
  }
  if(!prior){begin();return}
  const state=prior;
- const persist=()=>{if(put(RUN,state))practice()};
+ const persist=()=>{if(put(RUN,state)){
+   practice();const n=out.querySelector('.fn-feedback')||out.querySelector('h2');
+   if(n){n.tabIndex=-1;n.focus({preventScroll:true});if(n.getBoundingClientRect().top<90||n.getBoundingClientRect().top>innerHeight-150)n.scrollIntoView({block:'center'})}
+  }};
  const mode=state.mode,exam=mode==='exam';
  const nav=el('div','','fn-modes');nav.setAttribute('role','group');nav.setAttribute('aria-label','Practice mode');
  for(const [key,name] of modes){
@@ -459,7 +482,7 @@ function practice(){
  out.append(nav);
  const queue=state.order,correct=state.answers.filter(a=>a.right).length;
  const feedback=(c,response)=>{
-  const section=el('div','','fn-feedback');
+  const section=el('div','','fn-feedback');section.tabIndex=-1;
   const reverse=!!state.retry||!!state.reverse?.includes(c.id),solution=reverse?c.term:c.answer;
   section.append(sub(response.self?'Self-check':'Source check'),head(response.right?'That fits.':'Worth another look.'));
   if(!response.right){

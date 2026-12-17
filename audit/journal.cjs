@@ -12,7 +12,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
   const read=k=>p.evaluate(key=>JSON.parse(localStorage.getItem(key)),k);
   async function test(name,fn){
    try{await fn();console.log('JOURNAL',width,'PASS',name)}
-   catch(e){console.log('TEST FAIL',width,name,e.stack.slice(0,420));failed++;await p.screenshot({path:'evidence/problem'+name+width+'.png'}).catch(()=>{});await p.keyboard.press('Escape')}
+   catch(e){console.log('TEST FAIL',width,name,e.stack.slice(0,1400));failed++;await p.screenshot({path:'evidence/problem'+name+width+'.png'}).catch(()=>{});await p.keyboard.press('Escape')}
   }
   await go('index.html');
   await p.evaluate(()=>{
@@ -32,7 +32,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
   });
   await test('capture-edit-search',async()=>{
    await go(daily);await click('#fn-daily .j-add');await L('#j-what').fill('Sketch heat map');await L('#j-date').fill('2027-03-14');await txt('Save reminder');
-   await go('study.html#planning');await click('[aria-label="Edit Sketch heat map"]');await L('.j-edit input[type=date]').fill('2027-03-15');await txt('Save edit');
+   await click('.j-sheet .j-go');await click('[aria-label="Edit Sketch heat map"]');await L('.j-edit input[type=date]').fill('2027-03-15');await txt('Save edit');
    assert.equal((await read('aster-tasks-v1')).find(x=>x.title==='Sketch heat map').due,'2027-03-15');
    await p.keyboard.press('Control+k');await L('.jump-palette input').fill('Cirrus');await L('.jump-items a').click();await L('#noteBody').waitFor();assert.equal(await L('#noteBody').inputValue(),'Cirrus observations')
   });
@@ -46,6 +46,40 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
     const metrics=await p.evaluate(()=>[document.documentElement.scrollWidth,[...document.querySelectorAll('select')].filter(s=>s.offsetWidth).length,!![...document.querySelectorAll('a')].find(a=>a.textContent==='Workspace'&&a.offsetWidth)]);
     console.log('LAYOUT',width,path,metrics.join(','));assert.deepEqual(metrics,[width,0,true],path)
    }
+  });
+  await test('cycle-and-log',async()=>{
+   await go('index.html#focus');
+   await click('.j-break [value="10"]');await click('[data-min="15"]');await click('[data-study-switch]');
+   assert.equal((await read('aster-timer')).min,15);
+   await click('[data-study-switch]');const pause=await read('fieldnote-study-mode-v1');
+   assert(Math.abs(pause.deadline-await p.evaluate(()=>Date.now())-600000)<5000);
+   await click('#resetTimer');
+   await p.evaluate(()=>localStorage.setItem('aster-study-checkin-v1',JSON.stringify([{topic:'Thermal maps',minutes:8,date:'2026-12-01',learned:'',next:'',focusId:'sample-id'}])));
+   await go(daily);await txt('Edit entry');await L('.j-sheet input[type=number]').fill('12');await txt('Save correction');
+   assert.equal((await read('aster-study-checkin-v1'))[0].minutes,12)
+  });
+  await test('transfer',async()=>{
+   await go('index.html#backup-tools');
+   const dl=p.waitForEvent('download',{timeout:4000}).catch(()=>null);
+   await click('#backup-download');
+   const file=await dl;assert(file,await L('#backup-status').innerText());
+   const raw=require('fs').readFileSync(await file.path(),'utf8'),data=JSON.parse(raw).data;
+   const keys=['fn-session-v1','fn-progress-v3','fieldnote-preferences-v2','aster-study-checkin-v1','aster-note','aster-tasks-v1'];
+   for(const k of keys)assert(data[k],k);
+   const dest=await browser.newPage({viewport:{width,height:844}});
+   dest.setDefaultTimeout(4000);await dest.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
+   await dest.goto(origin+'index.html');
+   await dest.getByText('Restore a backup',{exact:true}).click();
+   await dest.locator('#backup-paste').fill(raw);await dest.locator('#backup-preview').click();await dest.locator('#backup-restore').click();await dest.waitForTimeout(950);
+   for(const k of keys)assert.deepEqual(await dest.evaluate(key=>JSON.parse(localStorage.getItem(key)),k),data[k],k);
+   await dest.goto(origin+daily);await dest.locator('#fn-daily .j-build').click();assert.match(await dest.locator('.j-body').innerText(),/STEP 2/);
+   await dest.context().close()
+  });
+  await test('local-search',async()=>{
+   await go(daily);await p.evaluate(()=>localStorage.setItem('fieldnote.whiteboard.v1',JSON.stringify({id:'a',boards:[{id:'a',title:'Thermodynamics',objects:[]}]})));
+   await click('.jump-key');await L('.jump-palette input').fill('Thermodyn');assert.match(await L('.jump-items a').innerText(),/Thermodynamics/);await p.keyboard.press('Escape');
+   await p.evaluate(()=>localStorage.setItem('aster-notebook-vault-v1','{}'));
+   await click('.jump-key');await L('.jump-palette input').fill('Cirrus');assert.equal(await p.locator('.jump-items a').count(),0);await p.keyboard.press('Escape')
   });
   await p.context().close()
  }

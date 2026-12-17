@@ -142,5 +142,6 @@ function mount(){
  refresh()
 }
 window.Journal={actions,refresh,capture,plan:()=>follow(current()),current};
+window.addEventListener('hashchange',()=>{if(sheet.open)sheet.close()});
 window.addEventListener('pageshow',mount);window.addEventListener('storage',refresh);mount();
 })();

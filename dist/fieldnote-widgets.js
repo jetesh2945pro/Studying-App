@@ -19,7 +19,7 @@
     try { cache = JSON.parse(localStorage.getItem(key)); } catch {}
     const state = {
       pinned: [...new Set(Array.isArray(cache?.pinned) ? cache.pinned.filter(id => Object.hasOwn(items,id)) : ['focus','capture'])],
-      notes: (Array.isArray(cache?.notes) ? cache.notes : []).filter(n=>n&&typeof n.id==='string').slice(0,30).map(n=>({id:n.id,text:clip(n.text,2000),color:Object.hasOwn(paperColors,n.color)?n.color:"yellow"})),
+      notes: (Array.isArray(cache?.notes) ? cache.notes : []).filter(n=>n&&typeof n.id==='string').slice(0,30).map(n=>({id:n.id,height:Number.isInteger(n.height)?Math.max(144,Math.min(480,n.height)):180,text:clip(n.text,2000),color:Object.hasOwn(paperColors,n.color)?n.color:"yellow"})),
       goal: clip(cache?.goal,160),
       areas: Array.from({length:8},(_,i)=>({
         name: clip(cache?.areas?.[i]?.name,90),
@@ -108,7 +108,16 @@
             const undo=button('Undo delete',()=>{state.notes.splice(idx,0,n); report('Note restored.'); drawNotes(body);});
             body.append(undo); undo.focus();
           });
-          bar.append(button('Back to notes',close),discard);
+          const resize=amount=>{
+           n.height=Math.min(480,Math.max(144,(n.height||180)+amount));input.style.height=n.height+'px';save()
+          };
+          input.style.height=(n.height||180)+'px';
+          const move=button('Move to front',()=>{
+           const idx=state.notes.indexOf(n);if(idx<1)return;
+           state.notes.splice(idx,1);state.notes.unshift(n);report('Note moved to the front.');close()
+          });
+          if(state.notes.indexOf(n)>0)bar.append(move);
+          bar.append(button('Shorter',()=>resize(-48)),button('Taller',()=>resize(48)),button('Back to notes',close),discard);
           const paper=el('div'); paper.className='fn-sticky-paper'; paper.dataset.color=n.color;
           const strip=el('div','●  STICKIES'); strip.className='fn-sticky-strip'; strip.setAttribute('aria-hidden','true');
           const colors=el('div'); colors.className='fn-sticky-colors'; colors.setAttribute('role','group'); colors.setAttribute('aria-label','Paper color');
@@ -132,6 +141,14 @@
         const stack=el('div'); stack.className='fn-sticky-stack';
         state.notes.forEach((n,i)=>{
           const b=button(n.text.trim().slice(0,92)||'Untitled note',()=>{noteOrigin=n.id;noteId=n.id;drawNotes(body,false,true);});
+          b.draggable=true;
+          b.ondragstart=e=>e.dataTransfer.setData('application/x-fieldnote-note',n.id);
+          b.ondragover=e=>{if(e.dataTransfer.types.includes('application/x-fieldnote-note'))e.preventDefault()};
+          b.ondrop=e=>{
+           e.preventDefault();const from=state.notes.findIndex(v=>v.id===e.dataTransfer.getData('application/x-fieldnote-note'));
+           if(from<0||from===i)return;
+           const [note]=state.notes.splice(from,1);state.notes.splice(i,0,note);report('Note moved.');drawNotes(body)
+          };
           b.dataset.color=n.color; stack.append(b); if(restoreNote&&noteOrigin===n.id) queueMicrotask(()=>b.focus());
         });
         body.append(stack);

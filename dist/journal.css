@@ -33,7 +33,7 @@ body .j-sheet .j-hot,body .j-picks [aria-pressed=true],body .j-causes [aria-pres
 .j-steps li span{font-variant-numeric:tabular-nums;color:#d7d9dd}
 body .fn-reminder-item{flex-wrap:wrap;align-items:center}
 body .fn-reminder-item .fn-reminder-label{flex:1;min-width:0}
-body .fn-reminder-item .j-edit-btn{font-size:13px;padding:6px 10px;color:#832318;background:transparent;border:0;box-shadow:none}
+body .fn-reminder-item .j-edit-btn{font-size:13px;padding:6px 10px;color:#ffb698;background:transparent;border:0;box-shadow:none}
 .j-edit{width:100%;box-sizing:border-box}.j-edit input{box-sizing:border-box}
 body .diary-lead{min-height:0;padding-block:clamp(20px,3vw,50px)}
 body .diary-lead #diary-title{display:none}
@@ -43,24 +43,24 @@ body .diary-lead .diary-label,body .diary-mast .diary-edition span{color:#ff967a
 body .diary-hero-art{filter:hue-rotate(315deg) saturate(1.3)}
 body #desk>.j-actions{border-top:1px solid var(--j-rule);padding-top:12px}
 body .j-fold summary,body #fn-log-tools>summary{display:list-item!important;cursor:pointer;min-height:44px;padding-block:10px;font:650 15px/1.5 system-ui}
-body #fn-daily{--accent:var(--j-berry);color:#191a1b}
-body #fn-daily .fn-mast{font:740 clamp(48px,6.5vw,99px)/1.1 Antonio,Impact,sans-serif;letter-spacing:-.048em;text-transform:uppercase;text-align:center;margin:0 0 18px}
-body #fn-daily .fn-datebar{border-top:3px double #1b1b19;border-bottom:1px solid #2d2925;font:650 15px system-ui}
-body #fn-daily .fn-front{align-items:center;border-bottom:none;padding-block:clamp(18px,2vw,34px)}
-body #fn-daily .fn-front h2{font:500 clamp(38px,4.8vw,78px)/1.04 Georgia,serif;letter-spacing:-.05em;margin:12px 0}
-body #fn-daily .fn-front .fn-solid,body #fn-daily .j-actions .j-build{border-radius:4px;color:white;background:#a4261c;border:1px solid #7e1915;text-decoration:none}
-body #fn-daily .daily-resume .fn-solid,body #fn-daily .j-add{background:#212225;color:#fff;border-radius:4px}
-body #fn-daily .j-flap{display:flex;gap:2px;margin:0;perspective:280px}
-body #fn-daily .j-flap span{background:linear-gradient(#27282a 49%,#000 49%,#000 54%,#17191b 54%);border-radius:3px;color:white;display:grid;place-items:center;width:23px;height:30px;font:750 19px/1.1 ui-monospace,monospace;letter-spacing:0;box-shadow:0 2px 0 #999}
-body #fn-daily .j-flap span:nth-child(5){visibility:hidden;width:7px}
+body #study-today #fn-daily{--accent:var(--j-berry);color:#191a1b}
+body #study-today #fn-daily .fn-mast{font:740 clamp(48px,6.5vw,99px)/1.1 Antonio,Impact,sans-serif;letter-spacing:-.048em;text-transform:uppercase;text-align:center;margin:0 0 18px}
+body #study-today #fn-daily .fn-datebar{border-top:3px double #1b1b19;border-bottom:1px solid #2d2925;font:650 15px system-ui}
+body #study-today #fn-daily .fn-front{align-items:center;border-bottom:none;padding-block:clamp(18px,2vw,34px)}
+body #study-today #fn-daily .fn-front h2{font:500 clamp(38px,4.8vw,78px)/1.04 Georgia,serif;letter-spacing:-.05em;margin:12px 0}
+body #study-today #fn-daily .fn-front .fn-solid,body #study-today #fn-daily .j-actions .j-build{border-radius:4px;color:white;background:#a4261c;border:1px solid #7e1915;text-decoration:none}
+body #study-today #fn-daily .daily-resume .fn-solid,body #study-today #fn-daily .j-add{background:#212225;color:#fff;border-radius:4px}
+body #study-today #fn-daily .j-flap{display:flex;gap:2px;margin:0;perspective:280px}
+body #study-today #fn-daily .j-flap span{background:linear-gradient(#27282a 49%,#000 49%,#000 54%,#17191b 54%);border-radius:3px;color:white;display:grid;place-items:center;width:23px;height:30px;font:750 19px/1.1 ui-monospace,monospace;letter-spacing:0;box-shadow:0 2px 0 #999}
+body #study-today #fn-daily .j-flap span:nth-child(5){visibility:hidden;width:7px}
 .j-week{display:flex;align-items:center;gap:24px;flex-wrap:wrap;border-top:1px solid #292623;border-bottom:3px double #292623;padding:10px 0;font:650 14px/1.3 system-ui}
 .j-week .j-actions{margin:0}
-.j-days{display:flex;flex:1;justify-content:space-evenly;min-width:min(100%,260px)}
+.j-days{display:flex;flex:1 0 250px;justify-content:space-evenly;min-width:min(100%,260px)}
 .j-days span{text-align:center;font-size:12px;color:#525356;display:grid;gap:2px}
 .j-days b{font-variant-numeric:tabular-nums;font-size:15px}
 .j-days .logged b{color:var(--j-berry)}
-body #fn-daily .fn-columns{margin-top:1rem;padding-top:0;border-top:0}
-body #fn-daily .fn-columns h3{font-style:italic}
+body #study-today #fn-daily .fn-columns{margin-top:1rem;padding-top:0;border-top:0}
+body #study-today #fn-daily .fn-columns h3{font-style:italic}
 body #fn-quiz .fn-options button{border-left:3px solid #73777e}
 body #fn-quiz .fn-options button:is(:hover,:focus-visible){border-left-color:#ff7956;background:#383336}
 body #fn-quiz .fn-modes button[aria-pressed=true]{color:#ffbea9;box-shadow:inset 0 -2px var(--j-hot)}
@@ -69,14 +69,14 @@ body #fn-notice{pointer-events:none}
 @media(max-width:800px){
  body .jump-key:before{display:none}
  body.fn-shell .fn-top.book-header .fn-navlinks a.handy{font-size:13px;padding-inline:4px}
- body #fn-daily .fn-mast{font-size:clamp(26px,8.6vw,55px);line-height:1.15;margin-bottom:12px}
- body #fn-daily .fn-datebar{font-size:12px;flex-wrap:wrap}
- body #fn-daily .fn-front{padding-block:14px}
- body #fn-daily .fn-front h2{font-size:clamp(30px,8.8vw,52px);margin-block:9px}
- body #fn-daily .j-flap span{font-size:14px;width:17px;height:22px}
- .j-week{gap:10px;justify-content:space-between}
+ body #study-today #fn-daily .fn-mast{font-size:clamp(26px,8.6vw,55px);line-height:1.15;margin-bottom:12px}
+ body #study-today #fn-daily .fn-datebar{font-size:12px;flex-wrap:wrap}
+ body #study-today #fn-daily .fn-front{padding-block:14px}
+ body #study-today #fn-daily .fn-front h2{font-size:clamp(30px,8.8vw,52px);margin-block:9px}
+ body #study-today #fn-daily .j-flap span{font-size:14px;width:17px;height:22px}
+ .j-week{gap:10px;justify-content:space-between}.j-days{flex-basis:100%}
  .j-week .j-actions{order:-1;justify-content:space-between;width:100%}
- body #fn-daily .j-actions button{font-size:13px;padding:8px}
+ body #study-today #fn-daily .j-actions button{font-size:13px;padding:8px}
  body dialog.j-sheet{padding-inline:16px}
  .j-sheet h2,.j-sheet h3{font-size:28px}
  body .diary-lead #diary-next-title{font-size:35px}
@@ -85,3 +85,30 @@ body #fn-notice{pointer-events:none}
  body .j-sheet input[type=date]{appearance:none;min-height:44px}
 }
 @media(prefers-reduced-motion:reduce){body .j-flap span,body .diary-flap *{animation:none!important;transition:none!important}}
+
+#focus .j-break{display:flex;align-items:center;justify-content:center;gap:6px;border:0;padding:8px 0;margin:0 auto 16px;flex-wrap:wrap}
+#focus .j-break legend{font:600 14px system-ui;text-align:center;color:#d0cfd4}
+#focus .j-break button{min-height:42px;color:white;background:#292b2d;border-radius:9px;border:1px solid #606366;padding:8px 12px;cursor:pointer;font:600 14px system-ui}
+#focus .j-break button[aria-pressed=true]{border-color:#ff8f6c;color:#ffb398;background:#3c2923}
+body .fn-widgets .fn-sticky-paper textarea{max-height:480px;resize:none}
+body .j-sheet>.fn-buttons{display:flex;gap:8px;margin-top:14px}
+body .j-sheet>h3{margin-top:20px}
+body #study-today #fn-daily .fn-front .daily-resume h3{overflow-wrap:anywhere}
+body #fn-quiz progress{accent-color:#ff805f}
+
+body #study-today #fn-daily .fn-mast{letter-spacing:-.03em}
+body #study-today #fn-daily .j-week .j-actions button{padding:9px 12px;min-height:44px}
+body #study-today #fn-daily .j-days{min-width:0}
+body #study-today #fn-daily .j-days span{width:14%;font:600 12px/1.3 system-ui}
+body #study-today #fn-daily .j-days b{font:740 15px/1.3 system-ui}
+body #study-today #fn-daily .j-week strong{font:650 13px/1.4 system-ui}
+body .fn-reader .fn-reminder-item{display:flex;flex-wrap:wrap;align-items:center}
+body .fn-reader .fn-reminder-item .j-edit-btn{color:#ffb9a7;background:#30282a;border-radius:7px}
+body .fn-reader .fn-reminder-item .j-edit{flex:1 0 100%;min-width:0}
+body .fn-reader .fn-reminder-item .j-edit input{background:#232425;color:#fff;min-width:0;width:100%}
+@media(max-width:800px){
+ body #study-today #fn-daily .fn-mast{font-size:clamp(24px,8vw,52px)}
+ body #study-today #fn-daily .fn-front{padding:0}
+ body #study-today #fn-daily .j-week .j-actions button{font-size:13px;padding-inline:9px}
+ body #study-today #fn-daily .fn-datebar{gap:6px}
+}

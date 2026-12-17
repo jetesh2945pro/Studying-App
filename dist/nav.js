@@ -85,6 +85,11 @@
    for(const [k,route,label] of [['aster-tasks-v1','planning','Reminder'],['fieldnote-plan-v2','planning','Session'],['fn-progress-v3','reviews','Topic'],['prism-shelf','saved','Saved source']]){
     const rows=S.read(k);if(Array.isArray(rows))for(const r of rows)if(r)add(route,label,r.title||r.term||r.name||'',r.due||r.date||'')
    }
+   const syllabus=S.get();if(syllabus)add('guide','Syllabus',syllabus.name,syllabus.text);
+   const boards=S.read('fieldnote.whiteboard.v1')?.boards;
+   if(Array.isArray(boards))for(const board of boards)add('board','Whiteboard',board.title,Array.isArray(board.objects)?board.objects.map(x=>x.text||'').join(' '):'');
+   const journal=S.read('fieldnote-diary-v1',{});
+   for(const [date,entry] of Object.entries(journal))if(entry?.note)add('diary','Diary',date,entry.note);
    const notes=S.read('fieldnote.diary.widgets.v1')?.notes;
    if(Array.isArray(notes))for(const n of notes)add('diary','Sticky',n.text);
    hint.textContent=list.children.length?list.children.length+' local results · Enter opens the first destination.':'No local matches. Try “notes” or “practice”.'
