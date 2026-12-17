@@ -1,0 +1,8 @@
+.fn-pile{max-width:45rem;padding:1rem 1.25rem;background:#18191b;border:1px solid #43484e;border-radius:1rem;color:#edeef0}
+.fn-pile p,.fn-pile label{color:#b0b4ba}
+.fn-pile input{max-width:100%;margin:.25rem 0 .6rem}
+.fn-pile .fn-pile-stage:not(:empty){background:#212225;border-radius:.65rem;padding:.75rem 1rem;margin:.7rem 0;overflow-wrap:anywhere}
+.fn-pile .fn-pile-options{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem;margin:.5rem 0}
+.fn-pile button{margin:.15rem .25rem .15rem 0;padding:.4rem .65rem;border:1px solid #696e77;background:#272a2d;color:#edeef0;border-radius:.5rem}
+.fn-pile button:disabled{opacity:.55}
+.fn-pile :focus-visible{outline:2px solid #78d8eb;outline-offset:3px}

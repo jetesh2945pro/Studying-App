@@ -21,7 +21,13 @@ let timerTick=null;const clockChoices=document.querySelectorAll('[data-min]');
 function setClockText(node,value){if(node.textContent!==value)node.textContent=value}
 function renderClock(){
  const seconds=timer.end?Math.max(0,Math.ceil((timer.end-Date.now())/1000)):timer.remaining;
- if(timer.end&&!seconds){timer.end=0;timer.remaining=0;timer.paused=false;save('aster-timer',timer);setClockText(el('timerStatus'),'Session complete.');}
+ if(timer.end&&!seconds){const completed={...timer};timer.end=0;timer.remaining=0;timer.paused=false;save('aster-timer',timer);setClockText(el('timerStatus'),'Session complete.');
+ window.FieldnoteStudyLoop?.report(completed,result=>{
+  if(timer.sessionId!==completed.sessionId||timer.end)return;
+  const messages={logged:'Session complete. Time saved to your study log.',already:'Session complete. Time is in your study log.',full:'Session complete. The study log is full.',unavailable:'Session complete. Browser storage could not save the time.'};
+  if(messages[result.kind])setClockText(el('timerStatus'),messages[result.kind]);
+ });
+ }
  setClockText(el('clock'),String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0'));
  const face=el('clock').parentElement, arc=Math.max(0,Math.min(1,seconds/(timer.min*60)))*360;const turn=arc+'deg';if(face.style.getPropertyValue('--clock-arc')!==turn)face.style.setProperty('--clock-arc',turn);
  el('fn-focus-end').hidden=seconds!==0;
@@ -31,10 +37,16 @@ function renderClock(){
  if(timer.end&&!document.hidden){if(timerTick===null)timerTick=setInterval(renderClock,500);}
  else if(timerTick!==null){clearInterval(timerTick);timerTick=null;}
 }
-function newTimer(min){timer={min,remaining:min*60,end:0};el('timerStatus').textContent='';save('aster-timer',timer);renderClock()}
+function newTimer(min){timer={min,remaining:min*60,end:0};el('timerStatus').textContent='';save('aster-timer',timer);window.FieldnoteStudyLoop?.schedule();renderClock()}
 document.querySelectorAll('[data-min]').forEach(b=>b.onclick=()=>newTimer(Number(b.dataset.min)));
 el('resetTimer').onclick=()=>newTimer(timer.min);
-el('start').onclick=()=>{if(timer.end){timer.remaining=Math.max(0,Math.ceil((timer.end-Date.now())/1000));timer.end=0;timer.paused=true;el('timerStatus').textContent='Paused.'}else{timer.remaining=timer.remaining||timer.min*60;timer.end=Date.now()+timer.remaining*1000;timer.paused=false;el('timerStatus').textContent='Focus session running.'}save('aster-timer',timer);renderClock()};
+el('start').onclick=()=>{if(timer.end){if(timer.end<=Date.now()){renderClock();return}timer.remaining=Math.max(0,Math.ceil((timer.end-Date.now())/1000));timer.end=0;timer.paused=true;el('timerStatus').textContent='Paused.'}else{if(!timer.paused||!timer.sessionId){
+ const goal=el('fn-focus-goal').value.trim(), task=window.fieldnotePendingFocus;
+ timer.sessionId=crypto.randomUUID();timer.started=Date.now();timer.goal=goal;
+ if(task&&task.title===goal&&task.sourceDay)timer.sourceDay=task.sourceDay;else delete timer.sourceDay;
+ window.fieldnotePendingFocus=null;
+ }timer.remaining=timer.remaining||timer.min*60;timer.end=Date.now()+timer.remaining*1000;timer.paused=false;el('timerStatus').textContent='Focus session running.'}save('aster-timer',timer);window.FieldnoteStudyLoop?.schedule();renderClock()};
+window.addEventListener('storage',e=>{if(e.key==='aster-timer'&&e.newValue){try{const next=JSON.parse(e.newValue);if(next&&Number.isInteger(next.min)&&Number.isFinite(next.remaining)&&Number.isFinite(next.end)){timer=next;renderClock()}}catch{}}});
 document.addEventListener('visibilitychange',renderClock);renderClock();
 
 

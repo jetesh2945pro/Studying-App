@@ -192,6 +192,8 @@ if(typeof document!=='undefined')(()=>{
   e.preventDefault();const v=Object.fromEntries(new FormData(e.target)), topic=v.topic.trim(),minutes=+v.minutes;
   if(!topic||!Number.isInteger(minutes)||minutes<1||minutes>360)return;
   const now=new Date(), row={topic,minutes,date:editing?.date||base.date(now),learned:v.learned.trim(),next:v.next.trim()};
+  if(editing?.focusId)row.focusId=editing.focusId;
+  if(editing?.sourceDay)row.sourceDay=editing.sourceDay;
   if(editing?.started)row.started=editing.started;else if(!editing)row.started=new Date(+now-minutes*60000).toISOString();
   if(editing&&!scratch.includes(editing)){text('today-log-status','That entry changed in another tab. Cancel and reopen it to edit.');return;}
   const isEdit=Boolean(editing), next=isEdit?scratch.map(x=>x===editing?row:x):[row,...scratch].slice(0,120);
@@ -211,6 +213,7 @@ if(typeof document!=='undefined')(()=>{
  };
  document.getElementById('exam-prep')?.addEventListener('submit',()=>queueMicrotask(refresh));
  document.getElementById('exam-prep')?.addEventListener('change',e=>{if(e.target.matches('#ep-sessions input'))queueMicrotask(refresh)});
+ document.addEventListener('fieldnote-study-log-change',()=>{scratch=read(key,[]);refresh()});
  window.addEventListener('focus',refresh);window.addEventListener('hashchange',refresh);
  window.addEventListener('storage',e=>{if(e.key===key)scratch=read(key,[]);refresh()});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});

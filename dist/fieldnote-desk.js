@@ -8,12 +8,21 @@ function wheelTurn(x,y,mode,height=360){
 const foldPlace=value=>value.normalize("NFD").replace(/\p{M}/gu,"").toLocaleLowerCase().trim();
 const matchPlaces=(places,query)=>places.map((place,i)=>[place,i]).filter(([place])=>foldPlace(place[0]+" "+(place[3]||"")).includes(foldPlace(query)));
 const wrap=value=>((value+180)%360+360)%360-180;
-if(typeof module!=='undefined'&&module.exports){module.exports={wheelTurn,wrap,matchPlaces};return}
+function guessPosition(x,y,angle,lat,r){
+ const u=(x-180)/r,v=(180-y)/r,n=1-u*u-v*v;if(n<0)return null;
+ const w=Math.sqrt(n),t=lat*Math.PI/180;
+ return [wrap(angle+Math.atan2(u,w*Math.cos(t)-v*Math.sin(t))*180/Math.PI),Math.asin(clamp(v*Math.cos(t)+w*Math.sin(t),-1,1))*180/Math.PI];
+}
+function distanceKm(a,b){
+ const d=Math.PI/180,x=Math.sin((b[1]-a[1])*d/2)**2+Math.cos(a[1]*d)*Math.cos(b[1]*d)*Math.sin((b[0]-a[0])*d/2)**2;
+ return 12742*Math.asin(Math.sqrt(clamp(x,0,1)));
+}
+if(typeof module!=='undefined'&&module.exports){module.exports={wheelTurn,wrap,matchPlaces,guessPosition,distanceKm};return}
 function mount(host){
 if(!host||host.dataset.deskReady)return;host.dataset.deskReady="1";
 const tools=[["Notebook","/#notebook","✎",24,38],["Focus timer","/#focus","◴",51,53],["Flashcards","/study#study-drills","▤",61,24],["Globe",null,"◉",78,64]];
 host.classList.add("fn-desk");
-host.innerHTML='<h2>Study desk</h2><p>Open a tool or move it to make the desk yours.</p><div class="fn-stage"><div class="fn-thermal" aria-hidden="true"></div><div class="fn-mat" aria-hidden="true"></div></div><button class="fn-reset" type="button">Reset desk</button><p class="fn-status" role="status"></p><dialog class="fn-globe-dialog" aria-label="Explore Earth"><h3>Explore Earth</h3><p>Drag, swipe, or scroll over the globe to rotate it. Click a marker or search selected cities below.</p><canvas width="360" height="360" tabindex="0" aria-label="Interactive globe. Use the arrow keys to rotate.">Use the rotation buttons or the city search below.</canvas><div class="fn-globe-tools"></div><label class="fn-globe-places">Search selected cities <input type="search" maxlength="80" placeholder="City or country" autocomplete="off"></label><div class="fn-city-results" aria-label="Matching cities"></div><p class="fn-globe-credit">Coastlines: Natural Earth 1:110m when available.</p><p class="fn-place-info" role="status"></p><form method="dialog"><button>Close</button></form></dialog>';
+host.innerHTML='<h2>Study desk</h2><p>Open a tool or move it to make the desk yours.</p><div class="fn-stage"><div class="fn-thermal" aria-hidden="true"></div><div class="fn-mat" aria-hidden="true"></div></div><button class="fn-reset" type="button">Reset desk</button><p class="fn-status" role="status"></p><dialog class="fn-globe-dialog" aria-label="Explore Earth"><h3>Explore Earth</h3><p>Drag, swipe, or scroll over the globe to rotate it. Click a marker or search selected cities below.</p><canvas width="360" height="360" tabindex="0" aria-label="Interactive globe. Use the arrow keys to rotate.">Use the rotation buttons or the city search below.</canvas><div class="fn-globe-tools"></div><label class="fn-globe-places">Search selected cities <input type="search" maxlength="80" placeholder="City or country" autocomplete="off"></label><div class="fn-city-results" aria-label="Matching cities"></div><p class="fn-globe-credit">Coastlines: Natural Earth 1:110m when available.</p><p class="fn-place-info" role="status"></p><div class="fn-pin-tools"><button type="button" class="fn-pin-toggle" disabled>Pin city</button><button type="button" class="fn-find-mode">Find It quiz</button></div><div class="fn-pinned" aria-label="Pinned cities"></div><section class="fn-quiz" aria-label="Find It quiz" hidden><p class="fn-quiz-prompt" role="status"></p><p>Tap a spot on the globe or rotate it under the crosshair and choose Guess center.</p><button type="button" class="fn-guess">Guess center</button><button type="button" class="fn-reveal">Reveal answer</button><button type="button" class="fn-next-city">Next city</button><p class="fn-quiz-feedback" role="status"></p></section><form method="dialog"><button>Close</button></form></dialog>';
 const stage=host.querySelector(".fn-stage"), status=host.querySelector(".fn-status"), dialog=host.querySelector("dialog");
 let layout=[];try{layout=JSON.parse(localStorage.getItem("fieldnote-desk-v1"))||[];if(!Array.isArray(layout))layout=[]}catch{}
 let angle=0,latitude=0,zoom=1,opener;
@@ -40,9 +49,44 @@ const places=[
 ];
 const choice=dialog.querySelector('input[type="search"]'), placeInfo=dialog.querySelector(".fn-place-info"),results=dialog.querySelector(".fn-city-results");
 let picked=-1, map=null, mapRequested=false, projected=null;
+const pinsKey="fieldnote-globe-pins-v1",pinsBox=dialog.querySelector(".fn-pinned"),pinButton=dialog.querySelector(".fn-pin-toggle");
+const quiz=dialog.querySelector(".fn-quiz"), mode=dialog.querySelector(".fn-find-mode"),prompt=dialog.querySelector(".fn-quiz-prompt"),feedback=dialog.querySelector(".fn-quiz-feedback");
+const guessButton=dialog.querySelector(".fn-guess"),revealButton=dialog.querySelector(".fn-reveal"),nextButton=dialog.querySelector(".fn-next-city");
+let pins=new Set(),target=-1,lastTarget=-1,guess=null,revealed=false;
+try{const saved=JSON.parse(localStorage.getItem(pinsKey));if(Array.isArray(saved))pins=new Set(saved.filter(name=>places.some(p=>p[0]===name)))}catch{}
+function renderPins(){
+ pinsBox.replaceChildren();
+ if(pins.size){const label=document.createElement("span");label.textContent="Pinned: ";pinsBox.append(label)}
+ for(const [i,p] of places.entries()){if(!pins.has(p[0]))continue;const b=document.createElement("button");b.type="button";b.textContent=p[0];b.onclick=()=>selectPlace(i,true);pinsBox.append(b)}
+ const city=picked<0?"":places[picked][0];pinButton.disabled=!city;pinButton.textContent=pins.has(city)?"Unpin "+city:city?"Pin "+city:"Pin city";
+}
+pinButton.onclick=()=>{if(picked<0)return;const city=places[picked][0];if(pins.has(city))pins.delete(city);else pins.add(city);try{localStorage.setItem(pinsKey,JSON.stringify([...pins]))}catch{}renderPins();draw()};
+function nextCity(){
+ const pool=places.map((_,i)=>i).filter(i=>i!==lastTarget);
+ target=pool[Math.floor(Math.random()*pool.length)];lastTarget=target;guess=null;revealed=false;
+ prompt.textContent="Find "+places[target][0]+" on the globe.";
+ feedback.textContent="";guessButton.disabled=revealButton.disabled=false;
+ draw();
+}
+function quizMode(on){
+ quiz.hidden=!on;mode.textContent=on?"Exit Find It":"Find It quiz";mode.setAttribute("aria-pressed",String(on));
+ for(const node of [choice.closest("label"),results,pinsBox,pinButton,placeInfo])node.hidden=on;
+ if(on){nextCity();canvas.focus()}else{target=-1;guess=null;revealed=false;renderPins();draw()}
+}
+mode.onclick=()=>quizMode(quiz.hidden);
+function evaluate(position){
+ if(target<0||revealed||!position)return;
+ guess=position;const p=places[target],km=distanceKm(position,p.slice(1,3));
+ feedback.textContent="About "+Math.round(km).toLocaleString()+" km from "+p[0]+(km<=350?". Nice work!":". Try again or reveal the location.");
+ draw();
+}
+guessButton.onclick=()=>evaluate([angle,latitude]);
+revealButton.onclick=()=>{if(target<0)return;revealed=true;const p=places[target],km=guess?distanceKm(guess,p.slice(1,3)):null;angle=p[1];latitude=p[2];guessButton.disabled=revealButton.disabled=true;feedback.textContent=p[0]+", "+p[3]+". "+(km===null?"": "Your last guess was about "+Math.round(km).toLocaleString()+" km away.");draw()};
+nextButton.onclick=nextCity;
+renderPins();
 function selectPlace(i,rotate=false){
  const place=places[i];if(!place)return;
- picked=i;
+ picked=i;renderPins();
  if(rotate){angle=place[1];latitude=clamp(place[2],-75,75)}
  placeInfo.textContent=place[0]+" · "+Math.abs(place[2]).toFixed(1)+"° "+(place[2]>=0?"N":"S")+" · "+Math.abs(place[1]).toFixed(1)+"° "+(place[1]>=0?"E":"W");
  draw();
@@ -122,11 +166,17 @@ ctx.strokeStyle="#8ddbf44a";ctx.lineWidth=.65;
 for(let l=-180;l<180;l+=30){const pts=[];for(let b=-89;b<=89;b+=2)pts.push([l,b]);trace(pts,r,false)}
 for(let b=-60;b<=60;b+=30){const pts=[];for(let l=-180;l<=180;l+=4)pts.push([l,b]);trace(pts,r,false)}
 if(map) detailedLand(r);else{ctx.fillStyle="#79c9a2";for(const p of land)trace(p,r,true);}
-for(const [i,p] of places.entries()){const m=point(p[1],p[2]);if(m[2]<.13)continue;ctx.beginPath();ctx.arc(180+m[0]*r,180-m[1]*r,i===picked?5:3.4,0,Math.PI*2);ctx.fillStyle=i===picked?"#fff3a4":"#fb975d";ctx.fill()}
+function marker(lon,lat,color,size){const m=point(lon,lat);if(m[2]<.03)return;ctx.beginPath();ctx.arc(180+m[0]*r,180-m[1]*r,size,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();ctx.strokeStyle="#142c47";ctx.lineWidth=1;ctx.stroke()}
+if(target<0){for(const [i,p] of places.entries())marker(p[1],p[2],i===picked?"#fff3a4":pins.has(p[0])?"#7ef6ad":"#fb975d",i===picked?5:pins.has(p[0])?4.8:3.4)}
+else{
+ if(guess)marker(...guess,"#fff3a4",6);
+ if(revealed)marker(...places[target].slice(1,3),"#7ef6ad",8);
+ else{ctx.beginPath();ctx.moveTo(170,180);ctx.lineTo(190,180);ctx.moveTo(180,170);ctx.lineTo(180,190);ctx.strokeStyle="#fff3a4";ctx.lineWidth=2;ctx.stroke()}
+}
 ctx.restore();ctx.strokeStyle="#a6d6e9";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(180,180,r,0,Math.PI*2);ctx.stroke();
 }
 const turn=(dx,dy=0)=>{angle=wrap(angle+dx);latitude=clamp(latitude+dy,-75,75);draw()};
-for(const [name,callback] of [["Left",()=>turn(-15)],["Right",()=>turn(15)],["Up",()=>turn(0,15)],["Down",()=>turn(0,-15)],["Zoom in",()=>{zoom=Math.min(1.4,zoom+.1);draw()}],["Zoom out",()=>{zoom=Math.max(.65,zoom-.1);draw()}],["Reset globe",()=>{angle=latitude=0;zoom=1;picked=-1;choice.value="";showPlaces();placeInfo.textContent="";draw()}]]){
+for(const [name,callback] of [["Left",()=>turn(-15)],["Right",()=>turn(15)],["Up",()=>turn(0,15)],["Down",()=>turn(0,-15)],["Zoom in",()=>{zoom=Math.min(1.4,zoom+.1);draw()}],["Zoom out",()=>{zoom=Math.max(.65,zoom-.1);draw()}],["Reset globe",()=>{angle=latitude=0;zoom=1;picked=-1;choice.value="";showPlaces();placeInfo.textContent="";renderPins();draw()}]]){
  const b=document.createElement("button");b.type="button";b.textContent=name;b.addEventListener("click",callback);dialog.querySelector(".fn-globe-tools").append(b);
 }
 canvas.addEventListener("wheel",e=>{
@@ -137,12 +187,12 @@ canvas.addEventListener("wheel",e=>{
 canvas.addEventListener("keydown",e=>{
  if(e.altKey||e.metaKey||e.ctrlKey)return;
  const delta={ArrowLeft:[-12,0],ArrowRight:[12,0],ArrowUp:[0,12],ArrowDown:[0,-12]}[e.key];
- if(!delta)return;e.preventDefault();turn(...delta);
+ if(target>=0&&(e.key==="Enter"||e.key===" ")){e.preventDefault();evaluate([angle,latitude]);return}if(!delta)return;e.preventDefault();turn(...delta);
 });
 let spin;
 canvas.addEventListener("pointerdown",e=>{if(!e.isPrimary||e.button!==0)return;spin={x:e.clientX,y:e.clientY,moved:0,id:e.pointerId};canvas.setPointerCapture(e.pointerId)});
 canvas.addEventListener("pointermove",e=>{if(!spin||spin.id!==e.pointerId)return;const dx=e.clientX-spin.x,dy=e.clientY-spin.y;spin.moved+=Math.hypot(dx,dy);if(spin.moved>4)turn(-dx*.65,dy*.5);spin.x=e.clientX;spin.y=e.clientY});
-canvas.addEventListener("pointerup",e=>{if(spin?.id!==e.pointerId)return;if(spin.moved<5){const b=canvas.getBoundingClientRect(), x=(e.clientX-b.left)*360/b.width,y=(e.clientY-b.top)*360/b.height;let best=-1,d=17;
+canvas.addEventListener("pointerup",e=>{if(spin?.id!==e.pointerId)return;if(spin.moved<5){const b=canvas.getBoundingClientRect(), x=(e.clientX-b.left)*360/b.width,y=(e.clientY-b.top)*360/b.height;if(target>=0){evaluate(guessPosition(x,y,angle,latitude,147*zoom));spin=null;return}let best=-1,d=17;
 for(const [i,p] of places.entries()){const m=point(p[1],p[2]),dist=Math.hypot(180+m[0]*147*zoom-x,180-m[1]*147*zoom-y);if(m[2]>=.13&&dist<d){d=dist;best=i}}
 if(best>=0)selectPlace(best)}spin=null});
 for(const event of ["pointercancel","lostpointercapture"])canvas.addEventListener(event,()=>spin=null);

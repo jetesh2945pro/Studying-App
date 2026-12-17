@@ -36,6 +36,17 @@ const box=key=>{const v=get(key,{});return v&&typeof v==='object'&&!Array.isArra
 const entryKey='fieldnote-diary-v1', prefsKey='fieldnote-diary-next-v1', doneKey='fieldnote-diary-done-v1';
 const note=$('diary-note'), restart=$('diary-next'), day=$('diary-day'), status=$('diary-status');
 const pre=()=>box(prefsKey);
+const openDiaryDate=new URLSearchParams(location.search).get('diary')||'';
+function selectFocusTask(t){
+ if(typeof timer==='undefined'||!t)return false;
+ if(timer.end||timer.paused){location.hash='focus';$('timerStatus').textContent='Your current session is still here. Finish or reset it before switching tasks.';return true}
+ const field=$('fn-focus-goal');field.value=t.title.slice(0,120);
+ window.fieldnotePendingFocus={title:field.value,sourceDay:t.sourceDay};
+ field.dispatchEvent(new Event('input',{bubbles:true}));
+ location.hash='focus';requestAnimationFrame(()=>{field.focus({preventScroll:true})});
+ return true;
+}
+window.FieldnoteDiaryFocus=selectFocusTask;
 const todo=()=>{const result=get('aster-tasks-v1',[]);return Array.isArray(result)?result:[]};
 const current=()=>rank(todo(),pre().difficulty||{});
 const review=()=>rec(get('fieldnote-focus-recall-v1',[]),get('aster-srs-v1',{}));
@@ -110,14 +121,14 @@ function render(){
  }else{
   flap('Ready to study');next.textContent='Choose one thing to work on';why.textContent='Add a task or start with your own study file.';link.href='study.html#study-sprint';link.textContent='Open Study Sprint';
  }
- $('diary-done').hidden=action?.type!=='task';renderProgress();
+ $('diary-done').hidden=$('diary-task-focus').hidden=action?.type!=='task';renderProgress();
 }
 function logTask({id,title,done}){
  if(typeof id!=='string'||typeof title!=='string')return;
  const data=box(doneKey), d=localDay();
  for(const k of Object.keys(data))if(Array.isArray(data[k])){data[k]=data[k].filter(x=>x?.id!==id);if(!data[k].length)delete data[k]}
  if(done)data[d]=[...(data[d]||[]),{id,title}].slice(-200);
- put(doneKey,data);renderProgress();
+ put(doneKey,data);renderProgress();timeline?.refresh();
 }
 function complete(){
  if(action?.type!=='task')return;
@@ -125,10 +136,10 @@ function complete(){
  if(!t||typeof taskWrite!=='function')return;
  t.done=true;logTask(t);taskWrite('Task completed.');$('diary-open').focus();
 }
-function addTask(title){
+function addTask(title,sourceDay){
  if(typeof tasks==='undefined'||!Array.isArray(tasks)||tasks.length>=200||typeof taskWrite!=='function')return false;
  if(typeof title!=='string'||!title.trim())return false;
- tasks.push({id:crypto.randomUUID(),title:title.trim().slice(0,140),due:'',done:false});
+ tasks.push({id:crypto.randomUUID(),title:title.trim().slice(0,140),due:'',done:false,...(keyPattern.test(sourceDay||'')?{sourceDay}:{})});
  taskWrite('Task added from the study diary.');return true;
 }
 const dialog=$('diary-choice');
@@ -157,14 +168,91 @@ $('diary-replay').onclick=()=>{
 };
 $('diary-override').onclick=()=>{populate();if(!dialog.open)dialog.showModal()};
 $('diary-done').onclick=complete;
-day.value=day.max=localDay();dateStamp();day.onchange=readDay;note.oninput=restart.oninput=saveEntry;readDay();render();
+day.max=localDay();day.value=keyPattern.test(openDiaryDate)&&openDiaryDate<=day.max?openDiaryDate:localDay();dateStamp();day.onchange=readDay;note.oninput=restart.oninput=saveEntry;readDay();render();
 document.addEventListener('fieldnote-task-toggle',e=>logTask(e.detail||{}));
 document.addEventListener('fieldnote-tasks-change',render);
-function update(){if(localDay()!==refreshDay){if(day.value===refreshDay){day.value=localDay();readDay()}refreshDay=localDay();day.max=refreshDay;dateStamp()}render()}
+function update(){if(localDay()!==refreshDay){if(day.value===refreshDay){day.value=localDay();readDay()}refreshDay=localDay();day.max=refreshDay;dateStamp()}render();timeline?.refresh()}
 addEventListener('pageshow',update);addEventListener('storage',update);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()});
 const desk=$('diary-desk-stage'), loadDesk=$('diary-load-desk'), globeButton=$('diary-open-globe');
 let pending;
+const timeline=window.FieldnoteTimeline?.mount($('diary-timeline'),{dayInput:day});
+document.addEventListener('fieldnote-study-log-change',renderProgress);
+$('diary-task-focus').onclick=()=>selectFocusTask(action?.task);
+const chooseText=()=>(note.value.slice(note.selectionStart,note.selectionEnd)||'').trim();
+const convert=$('diary-convert'), convertTitle=$('diary-convert-title'), convertForm=$('diary-convert-form'),
+ convertField=$('diary-convert-text'), convertAnswer=$('diary-convert-answer'), answerLabel=$('diary-convert-answer-label'), convertStatus=$('diary-convert-status');
+let convertMode='', fromDay='';
+function syncSelection(){
+ const selected=chooseText();
+ $('diary-to-task').disabled=$('diary-to-card').disabled=!selected;
+ $('diary-selection-hint').textContent=selected?selected.length+' characters selected. Turn them into a task or card.':'Highlight a line to turn it into a task or card.';
+}
+let lastSelection='';
+for(const event of ['select','input','pointerup','keyup'])note.addEventListener(event,()=>{lastSelection=chooseText();syncSelection()});
+for(const b of document.querySelectorAll('[data-diary-prefix]'))b.onclick=()=>{
+ const position=note.selectionStart, start=position===0?0:note.value.lastIndexOf('\n',position-1)+1;
+ if(note.value.length+b.dataset.diaryPrefix.length>note.maxLength)return;
+ note.setRangeText(b.dataset.diaryPrefix,start,start,'preserve');note.focus();note.dispatchEvent(new Event('input',{bubbles:true}));
+};
+function newConversion(type){
+ const selected=chooseText()||lastSelection;if(!selected)return;
+ convertMode=type;fromDay=day.value;const card=type==='card';
+ convertTitle.textContent=card?'Make a flashcard':'Make a task';
+ $('diary-convert-label').textContent=card?'Question':'Task title';
+ const context=$('diary-convert-context');context.textContent='From your diary · '+fromDay;
+ convertField.maxLength=card?500:140;convertField.value=card?'':selected.replace(/\s+/g,' ').slice(0,140);
+ convertAnswer.hidden=answerLabel.hidden=!card;convertAnswer.required=card;
+ convertAnswer.value=card?selected.slice(0,1400):'';convertStatus.textContent='';
+ convert.showModal();convertField.focus();if(!card)convertField.select();
+}
+$('diary-to-task').onclick=()=>newConversion('task');$('diary-to-card').onclick=()=>newConversion('card');
+$('diary-convert-cancel').onclick=()=>convert.close();
+convertForm.onsubmit=e=>{
+ e.preventDefault();const text=convertField.value.trim();if(!text)return;
+ if(convertMode==='task'){
+  if(!addTask(text,fromDay)){convertStatus.textContent='Could not add the task. Check whether your planner is full.';return}
+  convert.close();status.textContent='Added to your planner with a link back to this entry.';
+ }else{
+  const answer=convertAnswer.value.trim();if(!answer)return;const key='aster-study-decks-v1', stored=get(key,[]);
+  const list=Array.isArray(stored)?stored:[];const id='fieldnote-diary-cards', old=list.find(d=>d.id===id);
+  if((!old&&list.length>=30)||(old?.cards?.length>=100)){convertStatus.textContent='The flashcard deck is full.';return}
+  const card={id:crypto.randomUUID(),q:text.slice(0,500),a:answer.slice(0,1400),sourceDay:fromDay};
+  const deck={id,name:'Diary flashcards',cards:[card,...(old?.cards||[])]};
+  if(!put(key,[...list.filter(d=>d.id!==id),deck])){convertStatus.textContent='Could not save this card. Your diary is unchanged.';return}
+  convert.close();const a=make('a','Open diary flashcards');a.href='study.html?deck='+id+'#study-drills';status.replaceChildren('Saved to your diary deck. ',a);
+ }
+};
+const expand=$('diary-expand-writing');
+expand.onclick=()=>{
+ const on=!document.body.hasAttribute('data-diary-writing');
+ document.body.toggleAttribute('data-diary-writing',on);expand.setAttribute('aria-pressed',String(on));expand.textContent=on?'Back to diary':'Expand writing';
+ if(on)note.focus();else expand.focus();
+};
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!e.defaultPrevented&&!document.querySelector('dialog[open]')&&document.body.hasAttribute('data-diary-writing'))expand.click();
+});
+function mountStudyPile(host){
+ const tool=host.querySelector('.fn-object-2 .fn-open');if(!tool||!window.FieldnotePile)return;
+ const section=make('section');section.className='fn-focus-station';section.hidden=true;section.setAttribute('aria-label','Study pile');
+ const body=make('div');
+ section.tabIndex=-1;section.append(body);host.append(section);
+ let pile;
+ const open=()=>{section.hidden=false;pile=pile||window.FieldnotePile.mount(body);tool.setAttribute('aria-expanded','true');return pile};
+ tool.textContent='Study pile';tool.setAttribute('aria-expanded','false');
+ tool.addEventListener('click',e=>{
+  if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();
+  if(!section.hidden){section.hidden=true;tool.setAttribute('aria-expanded','false');return}
+  open();section.scrollIntoView({block:'nearest'});section.focus({preventScroll:true});
+ });
+ for(const event of ['dragenter','dragover']){
+  tool.addEventListener(event,e=>{if(e.dataTransfer?.types?.includes('Files')){e.preventDefault();e.dataTransfer.dropEffect='copy';tool.classList.add('fn-pile-drop-active')}});
+ }
+ tool.addEventListener('dragleave',()=>tool.classList.remove('fn-pile-drop-active'));
+ tool.addEventListener('drop',e=>{
+  const file=e.dataTransfer?.files?.[0];if(!file)return;e.preventDefault();tool.classList.remove('fn-pile-drop-active');open()?.openFile(file);section.scrollIntoView({block:'nearest'});
+ });
+}
 function mountDeskFocus(host){
  const tool=host.querySelector('.fn-object-1 .fn-open');
  if(!tool||!window.FieldnoteFocusUI)return;
@@ -184,9 +272,9 @@ async function showDesk(){
  if(!desk.hidden)return true;
  loadDesk.disabled=globeButton.disabled=true;loadDesk.textContent='Opening…';
  try{
-  if(!pending)pending=Promise.all([loadAsset('link','href','fieldnote-desk.css?v=39'),window.FieldnoteDesk?Promise.resolve():loadAsset('script','src','fieldnote-desk.js?v=39'),window.FieldnoteMat?Promise.resolve():loadAsset('script','src','fieldnote-mat.js')]);
+  if(!pending)pending=Promise.all([loadAsset('link','href','fieldnote-desk.css?v=40'),window.FieldnoteDesk?Promise.resolve():loadAsset('script','src','fieldnote-desk.js?v=40'),window.FieldnoteMat?Promise.resolve():loadAsset('script','src','fieldnote-mat.js'),window.FieldnotePile?Promise.resolve():loadAsset('script','src','fieldnote-pile.js'),loadAsset('link','href','fieldnote-pile.css')]);
   await pending;
-  if(!desk.dataset.mounted){window.FieldnoteDesk.mount(desk);window.FieldnoteMat?.mount(desk);mountDeskFocus(desk);desk.dataset.mounted='1'}
+  if(!desk.dataset.mounted){window.FieldnoteDesk.mount(desk);window.FieldnoteMat?.mount(desk);mountDeskFocus(desk);mountStudyPile(desk);desk.dataset.mounted='1'}
   desk.hidden=false;loadDesk.textContent='Hide desk';loadDesk.setAttribute('aria-expanded','true');return true;
  }catch{pending=null;loadDesk.textContent='Retry opening the desk';status.textContent='The desk didn’t load. The other study tools still work.'}
  finally{loadDesk.disabled=globeButton.disabled=false}

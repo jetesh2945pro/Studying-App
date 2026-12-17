@@ -1,0 +1,15 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {finish}=require('../dist/fieldnote-study-loop.js');
+const data=new Map(),store={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
+const now=Date.now(), timer={min:15,end:now-1,started:now-1000*60*18,sessionId:'sample',goal:'  Photosynthesis ',sourceDay:'2026-12-16'};
+assert.equal(finish({...timer,end:0},now,store).kind,'inactive');
+assert.equal(finish({...timer,end:now+1},now,store).kind,'inactive');
+const finished=finish(timer,now,store);assert.equal(finished.kind,'logged');
+assert.equal(finished.row.topic,'Photosynthesis');assert.equal(finished.row.minutes,15);
+assert.equal(finished.row.sourceDay,'2026-12-16');
+assert.equal(finish(timer,now,store).kind,'already');
+assert.equal(JSON.parse(data.get('aster-study-checkin-v1')).length,1);
+data.set('aster-study-checkin-v1','[]');assert.equal(finish(timer,now,store).kind,'already');
+assert.equal(finish(timer,now,{getItem:()=>null,setItem:()=>{throw Error()}}).kind,'unavailable');
+console.log('Study loop: finish once, preserve note link, ignore active/paused timers, and handle storage failure.');

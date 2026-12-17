@@ -1,0 +1,14 @@
+.fn-diary-timeline{--fn-time-line:#5a6169;--fn-time-accent:#77dce8;display:grid;gap:.8rem;min-width:0}
+.fn-diary-timeline :is(h2,h3,p,ol){margin:0}.fn-timeline-total,.fn-timeline-kind,.fn-timeline-feedback{font-size:.87rem;opacity:.8}
+.fn-timeline-events{list-style:none;padding-left:1rem;border-left:1px solid var(--fn-time-line);display:grid;gap:.88rem}
+.fn-timeline-events[hidden]{display:none}
+.fn-timeline-events li{position:relative;display:grid;grid-template-columns:6.4rem minmax(0,1fr);gap:.65rem;align-items:baseline}
+.fn-timeline-events li:before{content:"";position:absolute;left:-1.25rem;top:.49em;width:.47rem;height:.47rem;border-radius:50%;background:var(--fn-time-accent)}
+.fn-timeline-events h3{font-size:1rem;font-weight:620;line-height:1.35;overflow-wrap:anywhere}
+.fn-timeline-events p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.42}
+.fn-timeline-edit{padding-top:.65rem;border-top:1px solid var(--fn-time-line)}
+.fn-timeline-edit label{display:grid;gap:.3rem}
+.fn-timeline-edit textarea{padding:.55rem;max-width:100%;width:100%;box-sizing:border-box;font:inherit}
+.fn-timeline-edit button,.fn-timeline-events button{margin-top:.3rem}
+.fn-timeline-feedback:empty{display:none}
+@media(max-width:490px){.fn-timeline-events li{grid-template-columns:1fr;gap:.1rem}}

@@ -76,7 +76,10 @@ function cardsUI(focus){
  const prev=btn('Previous card','prev'),next=btn('Next card','next');prev.disabled=next.disabled=deck.cards.length<2;
  const pieces=[heading('Flashcards'),kicker('Card '+(cardIndex+1)+' of '+deck.cards.length),card,row(prev,next)];
  if(deck.id===example.id){const ref=muted('Read more: ');ref.append(link('OpenStax Psychology: Approaches to Research','https://openstax.org/books/psychology-2e/pages/2-2-approaches-to-research'));pieces.push(ref)}
- else if(custom.some(d=>d.id===deck.id))pieces.push(row(btn('Edit deck','edit-deck'),btn('Delete this deck','delete-deck')));
+ else if(custom.some(d=>d.id===deck.id)){
+  pieces.push(row(btn('Edit deck','edit-deck'),btn('Delete this deck','delete-deck')));
+  if(/^\d{4}-\d\d-\d\d$/.test(current.sourceDay||'')){const a=tag('a','Open source diary entry');a.href='./?diary='+current.sourceDay+'#diary-entry-title';pieces.push(a)}
+ }
  publish(pieces,focus);
 }
 function shuffle(list){
@@ -203,7 +206,8 @@ function parseCards(text){
  });
  return {out,invalid};
 }
-rebuildDeckSelect();render();
+const initialDeck=new URLSearchParams(location.search).get('deck');
+if(initialDeck&&custom.some(d=>d.id===initialDeck))setDeck(initialDeck);else{rebuildDeckSelect();render()}
 window.addEventListener('pageshow',()=>{if(!document.hidden)updateCounts()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(mode==='review'&&(!review||review.index>=review.queue.length))render();else updateCounts()}});
 
@@ -218,8 +222,8 @@ form.addEventListener('submit',e=>{
  if(!out.length||out.length>100){warn('Enter 1 to 100 distinct cards.');return}
  const editing=custom.find(d=>d.id===editId);
  if(!editing&&custom.length>=30){warn('This browser already has 30 custom decks. Delete one to make room.');return}
- const sig=c=>JSON.stringify([c.q,c.a]), ids=new Map((editing?.cards||[]).map(c=>[sig(c),c.id]));
- const id=editing?.id||newId(), cards=out.map(c=>({...c,id:ids.get(sig(c))||newId()}));
+ const sig=c=>JSON.stringify([c.q,c.a]), prior=new Map((editing?.cards||[]).map(c=>[sig(c),c]));
+ const id=editing?.id||newId(), cards=out.map(c=>{const old=prior.get(sig(c));return {...c,id:old?.id||newId(),...(old?.sourceDay?{sourceDay:old.sourceDay}:{})}});
  const fresh={id,name,cards};
  const next=editing?custom.map(d=>d.id===id?fresh:d):[...custom,fresh];
  const saved=write(deckKey,next);

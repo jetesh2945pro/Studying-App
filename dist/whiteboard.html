@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#18191b">
+  <title>Whiteboard · Fieldnote</title>
+  <link rel="stylesheet" href="/fieldnote-whiteboard.css">
+  <script defer src="/fieldnote-board-core.js"></script>
+  <script defer src="/fieldnote-whiteboard.js"></script>
+</head>
+<body class="wb-app">
+  <header class="wb-header">
+    <a class="wb-home" href="./"><span aria-hidden="true">‹</span> Fieldnote</a>
+    <div class="wb-heading"><h1>Whiteboard</h1><p class="wb-intro"><span>Room to think by hand.</span></p></div>
+    <div class="wb-board-controls">
+      <button type="button" id="wb-boards" aria-haspopup="dialog">Boards</button>
+      <label class="wb-field wb-name">Board name <input id="wb-title" type="text" maxlength="100" placeholder="Untitled board" autocomplete="off"></label>
+      <button type="button" id="wb-new">New board</button>
+    </div>
+  </header>
+  <main class="wb-workspace">
+    <section class="wb-controls" aria-label="Whiteboard controls">
+      <div class="wb-tools" role="group" aria-label="Drawing tools">
+        <button type="button" data-wb-tool="pen" aria-pressed="true" aria-label="Pen"><i aria-hidden="true">✎</i> Pen</button>
+        <button type="button" data-wb-tool="highlighter" aria-pressed="false" aria-label="Highlighter"><i aria-hidden="true">▰</i> Highlight</button>
+        <button type="button" data-wb-tool="eraser" aria-pressed="false" aria-label="Eraser"><i aria-hidden="true">◇</i> Erase</button>
+        <button type="button" data-wb-tool="line" aria-pressed="false" aria-label="Line"><i aria-hidden="true">╱</i> Line</button>
+        <button type="button" data-wb-tool="rect" aria-pressed="false" aria-label="Rectangle"><i aria-hidden="true">□</i> Rectangle</button>
+        <button type="button" data-wb-tool="ellipse" aria-pressed="false" aria-label="Ellipse"><i aria-hidden="true">○</i> Ellipse</button>
+        <button type="button" data-wb-tool="text" aria-pressed="false" aria-label="Text"><i aria-hidden="true">T</i> Text</button>
+        <button type="button" data-wb-tool="select" aria-pressed="false" aria-label="Select"><i aria-hidden="true">⌖</i> Select</button>
+        <button type="button" data-wb-tool="pan" aria-pressed="false" aria-label="Pan"><i aria-hidden="true">✥</i> Pan</button>
+        <button type="button" data-wb-tool="sticky" aria-pressed="false"><i aria-hidden="true">▨</i> Sticky</button>
+        <button type="button" data-wb-tool="index" aria-pressed="false"><i aria-hidden="true">▤</i> Index card</button>
+        <button type="button" data-wb-tool="flash" aria-pressed="false"><i aria-hidden="true">↔</i> Flashcard</button>
+      </div>
+      <div class="wb-settings" role="group" aria-label="Stroke and page settings">
+        <label class="wb-field wb-inline">Ink <input id="wb-color" type="color" value="#18191b"></label>
+        <label class="wb-field wb-inline">Size <input id="wb-size" type="range" min="1" max="30" value="3"></label>
+        <div class="wb-paper-menu">
+          <button type="button" id="wb-paper-toggle" aria-expanded="false" aria-controls="wb-paper-panel">Paper <span aria-hidden="true">▾</span></button>
+          <div class="wb-paper-panel" id="wb-paper-panel" hidden>
+            <label class="wb-field">Pattern <select id="wb-grid"><option value="none">Plain</option><option value="dots">Dots</option><option value="grid">Grid</option><option value="lines">Ruled</option></select></label>
+            <label class="wb-field">Color <select id="wb-paper"><option value="ivory">Ivory</option><option value="graphite">Graphite</option></select></label>
+          </div>
+        </div>
+        <button type="button" id="wb-undo" aria-label="Undo">Undo</button>
+        <button type="button" id="wb-redo" aria-label="Redo">Redo</button>
+        <button type="button" id="wb-shelf-toggle" aria-controls="wb-shelf" aria-expanded="false">Card shelf</button>
+      </div>
+    </section>
+    <div class="wb-board-area">
+      <div id="wb-stage" class="wb-stage" data-grid="none">
+        <canvas id="wb-canvas" aria-label="Whiteboard drawing area" tabindex="0">Your browser does not support drawing on a canvas.</canvas>
+      </div>
+      <aside id="wb-shelf" class="wb-shelf" aria-label="Card shelf" hidden>
+        <h2>Card shelf</h2>
+        <label class="wb-field">Find a card <input id="wb-shelf-filter" type="search" placeholder="Search cards"></label>
+        <div id="wb-shelf-items"></div>
+      </aside>
+    </div>
+    <footer class="wb-footer">
+      <p id="wb-status" role="status">Boards save on this device.</p>
+      <div class="wb-view" role="group" aria-label="View and export">
+        <button type="button" id="wb-zoom-out" aria-label="Zoom out">−</button>
+        <button type="button" id="wb-fit">Fit</button>
+        <button type="button" id="wb-zoom-in" aria-label="Zoom in">+</button>
+        <button type="button" id="wb-export" class="wb-export">Export PNG</button>
+      </div>
+    </footer>
+  </main>
+  <dialog id="wb-library" class="wb-edit wb-library" aria-labelledby="wb-library-title">
+    <div class="wb-library-top"><div><h2 id="wb-library-title">Your boards</h2><p>Pick up where you left off, or start with a fresh sheet.</p></div><button type="button" id="wb-library-close" aria-label="Close board shelf">×</button></div>
+    <div id="wb-library-items"></div>
+    <div class="wb-edit-actions"><button type="button" id="wb-library-new">New board</button></div>
+  </dialog>
+  <dialog id="wb-edit" class="wb-edit" aria-labelledby="wb-edit-title">
+    <form id="wb-edit-form" method="dialog">
+      <h2 id="wb-edit-title">New note</h2>
+      <label class="wb-field"><span id="wb-front-label">Text</span><textarea id="wb-front" rows="4" maxlength="1000" required></textarea></label>
+      <label class="wb-field" id="wb-answer-row" hidden>Answer<textarea id="wb-answer" rows="4" maxlength="1000"></textarea></label>
+      <p class="wb-edit-error" id="wb-edit-error" role="alert"></p>
+      <div class="wb-edit-actions"><button type="button" id="wb-cancel">Cancel</button><button type="submit">Save</button></div>
+    </form>
+  </dialog>
+</body>
+</html>
