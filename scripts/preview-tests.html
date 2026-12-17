@@ -131,7 +131,7 @@
    click('[data-study-switch]');ok(read(clock).paused&&read('fieldnote-study-mode-v1').phase==='break','five-minute break');
    await go('focus');click('[data-study-switch]');ok(read(clock).sessionId===original.sessionId,'resume paused clock');
    click('#resetTimer');ok(!read(clock).end&&!read(log,[]).length,'cancel does not log');
-   const second=document.createElement('iframe');second.src='study.html#study-today';document.body.append(second);await wait(()=>second.contentWindow.FieldnoteStudyLoop,'second context');
+   const second=document.createElement('iframe');second.width=width;second.height=844;second.src='study.html#study-today';document.body.append(second);await wait(()=>second.contentWindow.FieldnoteStudyLoop&&second.contentDocument.readyState==='complete','second context');note('Second timer page loaded');
    async function controlled(id){
     const t={sessionId:id,started:Date.now()-60005,end:Date.now()-5,remaining:1,min:1,goal:'Synthetic goal'};
     write(clock,t);

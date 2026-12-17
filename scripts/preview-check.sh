@@ -33,7 +33,7 @@ for width in 1440 390; do
     if [[ "$scenario" == portable ]]; then variant="&portable=1"; fi
     # The test document mounts the real pages at the exact CSS viewport.
     if ! timeout 30 "$chrome" --headless --disable-gpu --no-first-run --disable-background-networking \
-      --user-data-dir="$temp/$name" --window-size="$width,$height" "${flags[@]}" --virtual-time-budget=20000 \
+      --user-data-dir="$temp/$name" --window-size="$width,$height" "${flags[@]}" --virtual-time-budget=120000 \
       --dump-dom "$base?case=$scenario&width=$width$variant" >"$temp/dom" 2>"$temp/stderr"; then
       tail -n 5 "$temp/stderr"; exit 1
     fi
@@ -46,7 +46,7 @@ for width in 1440 390; do
     timeout 25 "$chrome" --headless --disable-gpu --no-first-run --disable-background-networking \
       --user-data-dir="$temp/image-$image-$width" --window-size="$width,$height" "${flags[@]}" --virtual-time-budget=9000 \
       --screenshot="preview-evidence/$image-$width.png" "$base?case=$scenario&width=$width&image=$image" 2>"$temp/stderr"
-    if command -v convert >/dev/null; then echo "VIEW_$image$width $(convert "preview-evidence/$image-$width.png" -resize 600x520 -quality 68 jpg:- | base64 -w0)"; fi
+    if command -v ffmpeg >/dev/null; then echo "VIEW_$image$width $(ffmpeg -loglevel error -i "preview-evidence/$image-$width.png" -vf scale=540:-2 -frames:v 1 -f mjpeg - | base64 -w0)"; fi
   done
 done
 grep ' 404 ' "$temp/http.log" | grep -v favicon.ico | sort -u | head -n 10 || true
