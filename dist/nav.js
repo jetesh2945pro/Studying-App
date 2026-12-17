@@ -33,3 +33,51 @@
   }
  });
 })();
+
+/* Same direct destinations on every surface. Pin links without changing routes. */
+(()=>{
+ const S=window.FieldnoteSyllabus;if(!S)return;
+ const nav=document.querySelector('.fn-nav,.wb-header,.fm-header');if(!nav)return;
+ const rail=nav.querySelector('.fn-navlinks'),key='fn-pins-v3';
+ const paths={...S.pages,check:['Check','index.html#check'],saved:['Saved research','index.html#saved-tool'],'study-methods':['Study methods','study.html#study-methods']};
+ const node=(tag,text,cls)=>{const n=document.createElement(tag);n.textContent=text;n.className=cls||'';return n};
+ const link=id=>{const a=node('a',paths[id][0]);a.href=paths[id][1];a.dataset.fnRoute=id;return a};
+ if(rail)rail.querySelector('[data-fn-route=planning]').before(link('reviews'));
+ const palette=node('dialog','','jump-palette');palette.setAttribute('aria-label','Find a tool');
+ const search=node('input',''),list=node('div','','jump-items'),bar=node('div','','jump-bar'),close=node('button','Close'),open=node('button','Find ⌘K','jump-key');
+ search.placeholder='Find a tool or workspace';search.type='search';search.setAttribute('aria-label','Filter tools');
+ close.onclick=()=>palette.close();open.type=close.type='button';bar.append(search,close);
+ const hint=node('p','Pin up to four shortcuts. Press Enter to open the first result.');hint.role='status';
+ palette.append(bar,hint,list);document.body.append(palette);
+ const pinned=node('div','','jump-pins');pinned.setAttribute('aria-label','Pinned tools');
+ const readPins=()=>{const value=S.read(key,[]);return Array.isArray(value)?value.filter(k=>Object.hasOwn(paths,k)).slice(0,4):[]};
+ function refresh(){
+  const pins=readPins();pinned.replaceChildren(...pins.map(link));pinned.hidden=!pins.length;
+  list.replaceChildren();
+  for(const [id,[label]] of Object.entries(paths)){
+   const active=pins.includes(id);
+   if(!(label+' '+id+(id==='reviews'?' mistakes spaced recall':'')+(id==='study-sprint'?' quiz sprint mock exam':'')).toLowerCase().includes(search.value.toLowerCase().trim()))continue;
+   const row=node('div',''),a=link(id),pin=node('button',active?'Unpin':'Pin');
+   pin.setAttribute('aria-label',pin.textContent+' '+label);pin.onclick=()=>{
+    if(!active&&pins.length>=4){hint.textContent='Unpin a shortcut first.';return}
+    if(!S.write(key,active?pins.filter(x=>x!==id):[...pins,id])){hint.textContent='Storage unavailable.';return}
+    refresh();search.focus()
+   };
+   a.onclick=()=>palette.close();row.append(a,pin);list.append(row);
+  }
+  if(!list.children.length)list.append(node('p','No tools found. Try “notes” or “review”.'))
+ }
+ function show(){if(document.querySelector('dialog[open]'))return;search.value='';refresh();palette.showModal();search.focus()}
+ search.oninput=refresh;search.onkeydown=e=>{if(e.key==='Enter')list.querySelector('a')?.click()};open.onclick=show;
+ window.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'&&!e.isComposing){e.preventDefault();e.stopImmediatePropagation();if(palette.open)palette.close();else show()}},true);
+ nav.append(open,pinned);refresh();
+ const dock=node('nav','','fn-navlinks study-dock');dock.setAttribute('aria-label','Study navigation');
+ for(const id of ['study-today','study-sprint','reviews','planning','tools'])dock.append(link(id));
+ document.body.append(dock);
+ const mark=()=>{for(const a of dock.children)a.setAttribute('aria-current',S.route()===a.dataset.fnRoute?'page':'false')};mark();window.addEventListener('hashchange',mark);
+ const home=nav.querySelector('.fn-brand');if(home){home.href='index.html#diary';home.setAttribute('aria-label','Fieldnote Home')}
+ if(rail){
+  const searchLink=link('lab');searchLink.className='search-short';rail.append(searchLink);
+  rail.querySelectorAll('a').forEach(a=>{if(['Notes','Focus','Desk','Check','Search'].includes(a.textContent))a.classList.add('handy')});
+ }
+})();

@@ -7,7 +7,7 @@ const options={viewport:{width,height:width===390?844:900},hasTouch:width===390,
 const fresh=async()=>{let p=await b.newPage(options); p.setDefaultTimeout(2200);await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());p.on('pageerror',e=>console.log('JS error',e.message.slice(0,100)));return p}
 for(const test of ['setup','upload','sample','loop','legacy','tools','clock']){
 let p=await fresh();await p.goto(base+'preview-tests.html?case='+test+'&width='+width);
-await p.locator('pre').filter({hasText:/PASS |FAIL /}).waitFor({timeout:32000}).catch(()=>{});
+await p.locator('pre').filter({hasText:/PASS |FAIL /}).waitFor({timeout:22000}).catch(()=>{});
 let report=await p.locator('pre').textContent();fs.writeFileSync('evidence/'+test+width+'.txt',report);console.log(width,test,report.split('\n').slice(-2).join(' '));await p.context().close()
 }
 const p=await fresh(),L=s=>p.locator(s).first(),click=s=>L(s).click(),txt=t=>p.getByText(t,{exact:true}).filter({visible:true}).first().click();
@@ -26,7 +26,7 @@ await attempt('approve',async()=>{await txt('Plan deadlines');await click('.fn-i
 const routes={today:'study.html#study-today',practice:'study.html#study-sprint',review:'study.html#reviews',plan:'study.html#planning',guide:'study.html#guide',home:'index.html#diary',notes:'index.html#notebook',desk:'index.html#desk',focus:'index.html#focus',search:'index.html#lab',check:'index.html#check',grade:'study.html#grade-lab',cards:'study.html#study-drills',exam:'study.html#exam-prep',board:'whiteboard.html',motion:'motion-studio.html'};
 for(const [name,path] of Object.entries(routes))await attempt(name,async()=>{
 await visit(path);await report(name);
-if(name==='practice'){await p.locator('.fn-options button').filter({hasText:'looking at the notes'}).first().click();await report('mistake');await txt('Save a review card');await txt('Open review');await report('handoff');await txt('Reveal answer');await report('answer');await txt('Again tomorrow');await report('afterReview')}
+if(name==='practice'){await p.locator('.fn-options button').filter({hasText:'looking at the notes'}).first().click();await report('mistake');await txt('Save a review card');await txt('Open review');await p.waitForTimeout(400);await report('handoff');await txt('Reveal answer');await report('answer');await txt('Again tomorrow');await report('afterReview')}
 if(name==='notes'){await p.keyboard.press('Tab');console.log('TAB',await p.evaluate(()=>document.activeElement.outerHTML.slice(0,130)))}
 if(await L('.fn-capture-form').isVisible()){await L('.fn-capture-form input:not([type=date])').fill('Vocabulary practice');await L('.fn-capture-form input[type=date]').fill('2027-01-09');await click('.fn-capture-form button');await visit(routes.plan);console.log('CAPTURE',await p.evaluate(()=>localStorage.getItem('aster-tasks-v1')?.slice(0,380)))}
 });

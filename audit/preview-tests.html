@@ -37,7 +37,7 @@
   await wait(()=>doc()!==prev&&doc()?.readyState==='complete'&&$('#syllabus-dialog'),page);
   await sleep(140);
  };
- const go=async id=>{click('.fn-navlinks [data-fn-route="'+id+'"]');await wait(()=>frame.contentWindow.location.hash==='#'+id&&doc()?.readyState==='complete'&&$('#syllabus-dialog'),id);await sleep(180)};
+ const go=async id=>{all('.fn-navlinks [data-fn-route="'+id+'"]').find(visible).click();await wait(()=>frame.contentWindow.location.hash==='#'+id&&doc()?.readyState==='complete'&&$('#syllabus-dialog'),id);await sleep(180)};
  const file=async (name,text)=>{
   const data=new DataTransfer();data.items.add(new File([text],name,{type:'text/plain'}));
   const n=$('#syllabus-file');n.files=data.files;n.dispatchEvent(new Event('change',{bubbles:true}));await sleep(150);
