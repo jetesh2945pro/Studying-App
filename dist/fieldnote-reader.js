@@ -20,7 +20,7 @@ function select(options,initial,fn){
 function more(label,...children){const d=el('details');if(/^(Recalled ·|Missed ·|How this works|Save a recall prompt)/.test(label))d.className='j-fold';d.append(el('summary',label),...children);return d}
 function notify(text){
  let n=$('fn-notice');
- if(!n){n=el('div');n.id='fn-notice';n.setAttribute('role','status');(document.querySelector('.book-header')||document.body).append(n)}
+ if(!n){n=el('div');n.id='fn-notice';n.setAttribute('role','status');document.body.append(n)}
  n.textContent=text;n.hidden=false;clearTimeout(notify.clock);notify.clock=setTimeout(()=>n.hidden=true,1900);
 }
 function put(k,v){if(write(k,v))return true;notify('Could not save. Check available storage before leaving.');return false}

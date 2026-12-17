@@ -16,3 +16,6 @@ Run 50156733863 confirmed 42 inherited cases. The new capture test left a modal 
 
 ## Preflight • 2844e4d
 50158207702 passed Search, Grade Lab, Stickies and booking. Adaptive practice startup failed because a local progress element shadowed the progress reader. Renamed it and added a continuous study-day test and slow PDF cancellation check. Increased tap areas, retained the header while scrolling, clarified external research, excluded four unused styles and their obsolete illustration from the portable file and refreshed audit/files.sha256. Run the complete workflow on this exact tree and inspect real screenshots. Do not publish.
+
+## Layout stability • 836e9ec
+Run 50159105534 passed 75 case/viewport pairs. The fresh mobile layout shift sum was about 1.0 in the early measurement window. Avoid painting the entire legacy directory on an anchored study load, reserve the paper while content initializes, and keep temporary notices out of document flow. Repeat all 75 and compare metrics. Refer to the final verification file for the reviewed SHA and results.

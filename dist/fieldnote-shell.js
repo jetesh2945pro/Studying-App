@@ -102,7 +102,7 @@ function studyRoute(){
  pieces.forEach(p=>{p.hidden=active?p!==active:p.id!=='tools';});
  if(active&&active!==target)jump(target);else window.scrollTo(0,0);
 }
-window.addEventListener('hashchange',studyRoute);studyRoute();
+window.addEventListener('hashchange',studyRoute);studyRoute();body.dataset.routed='';
 const toolFilter=$('fn-tool-filter');
 $('fn-study-find')?.addEventListener('click',()=>{
  if(location.hash!=='#tools')location.hash='tools';
