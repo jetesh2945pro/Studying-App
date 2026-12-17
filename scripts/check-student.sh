@@ -11,6 +11,7 @@ node scripts/today-tests.cjs
 node scripts/memory-tests.cjs
 node scripts/next-action-tests.cjs
 node scripts/diary-tests.cjs
+node scripts/globe-tests.cjs
 node scripts/backup-tests.cjs
 for f in dist/*.js scripts/*.mjs; do node --check "$f"; done
 python3 - <<'PY'

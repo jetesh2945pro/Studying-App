@@ -1,9 +1,17 @@
 (()=>{"use strict";
+const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
+function wheelTurn(x,y,mode,height=360){
+ const scale=mode===1?16:mode===2?height:1;
+ const delta=(Math.abs(x)>Math.abs(y)?x:y)*scale;
+ return Number.isFinite(delta)?clamp(delta*.28,-24,24):0;
+}
+const wrap=value=>((value+180)%360+360)%360-180;
+if(typeof module!=='undefined'&&module.exports){module.exports={wheelTurn,wrap};return}
 function mount(host){
 if(!host||host.dataset.deskReady)return;host.dataset.deskReady="1";
 const tools=[["Notebook","/#notebook","✎",24,38],["Focus timer","/#focus","◴",51,53],["Flashcards","/study#study-drills","▤",61,24],["Globe",null,"◉",78,64]];
 host.classList.add("fn-desk");
-host.innerHTML='<h2>Study desk</h2><p>Open a tool or move it to make the desk yours.</p><div class="fn-stage"><div class="fn-thermal" aria-hidden="true"></div><div class="fn-mat" aria-hidden="true"></div></div><button class="fn-reset" type="button">Reset desk</button><p class="fn-status" role="status"></p><dialog class="fn-globe-dialog"><h3>Explore Earth</h3><p>Drag to rotate, or choose one of the marked places.</p><canvas width="360" height="360" aria-label="Illustrated Earth with approximate continent outlines"></canvas><div class="fn-globe-tools"></div><label class="fn-globe-places">Explore a place <select><option value="">Choose a place</option></select></label><p class="fn-place-info" role="status"></p><form method="dialog"><button>Close</button></form></dialog>';
+host.innerHTML='<h2>Study desk</h2><p>Open a tool or move it to make the desk yours.</p><div class="fn-stage"><div class="fn-thermal" aria-hidden="true"></div><div class="fn-mat" aria-hidden="true"></div></div><button class="fn-reset" type="button">Reset desk</button><p class="fn-status" role="status"></p><dialog class="fn-globe-dialog" aria-label="Explore Earth"><h3>Explore Earth</h3><p>Drag, swipe, or scroll over the globe to rotate it. Click a marker or choose a place below.</p><canvas width="360" height="360" tabindex="0" aria-label="Globe with approximate continent outlines. Use the arrow keys to rotate.">Use the rotation buttons or the place picker below.</canvas><div class="fn-globe-tools"></div><label class="fn-globe-places">Explore a place <select><option value="">Choose a place</option></select></label><p class="fn-place-info" role="status"></p><form method="dialog"><button>Close</button></form></dialog>';
 const stage=host.querySelector(".fn-stage"), status=host.querySelector(".fn-status"), dialog=host.querySelector("dialog");
 let layout=[];try{layout=JSON.parse(localStorage.getItem("fieldnote-desk-v1"))||[];if(!Array.isArray(layout))layout=[]}catch{}
 let angle=0,latitude=0,zoom=1,opener;
@@ -43,7 +51,7 @@ for(let i=0;i<points.length;i++){const a=points[i],b=points[(i+1)%points.length]
 if(fill)ctx.fill();else ctx.stroke();
 }
 function draw(){
-if(!ctx)return;const r=147*zoom;ctx.clearRect(0,0,360,360);ctx.save();ctx.beginPath();ctx.arc(180,180,r,0,Math.PI*2);ctx.clip();
+if(!ctx)return;canvas.dataset.longitude=String(Math.round(angle*10)/10);const r=147*zoom;ctx.clearRect(0,0,360,360);ctx.save();ctx.beginPath();ctx.arc(180,180,r,0,Math.PI*2);ctx.clip();
 const sea=ctx.createRadialGradient(130,110,10,180,180,r*1.1);sea.addColorStop(0,"#10698a");sea.addColorStop(1,"#142c47");ctx.fillStyle=sea;ctx.fillRect(0,0,360,360);
 ctx.strokeStyle="#8ddbf44a";ctx.lineWidth=.65;
 for(let l=-180;l<180;l+=30){const pts=[];for(let b=-89;b<=89;b+=2)pts.push([l,b]);trace(pts,r,false)}
@@ -52,20 +60,33 @@ ctx.fillStyle="#79c9a2";for(const p of land)trace(p,r,true);
 for(const [i,p] of places.entries()){const m=point(p[1],p[2]);if(m[2]<.13)continue;ctx.beginPath();ctx.arc(180+m[0]*r,180-m[1]*r,i===picked?5:3.4,0,Math.PI*2);ctx.fillStyle=i===picked?"#fff3a4":"#fb975d";ctx.fill()}
 ctx.restore();ctx.strokeStyle="#a6d6e9";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(180,180,r,0,Math.PI*2);ctx.stroke();
 }
-for(const [name,callback] of [["Left",()=>angle-=15],["Right",()=>angle+=15],["Up",()=>latitude=Math.min(75,latitude+15)],["Down",()=>latitude=Math.max(-75,latitude-15)],["Zoom in",()=>zoom=Math.min(1.4,zoom+.1)],["Zoom out",()=>zoom=Math.max(.65,zoom-.1)],["Reset globe",()=>{angle=latitude=0;zoom=1}]]){
- const b=document.createElement("button");b.type="button";b.textContent=name;b.addEventListener("click",()=>{callback();draw()});dialog.querySelector(".fn-globe-tools").append(b);
+const turn=(dx,dy=0)=>{angle=wrap(angle+dx);latitude=clamp(latitude+dy,-75,75);draw()};
+for(const [name,callback] of [["Left",()=>turn(-15)],["Right",()=>turn(15)],["Up",()=>turn(0,15)],["Down",()=>turn(0,-15)],["Zoom in",()=>{zoom=Math.min(1.4,zoom+.1);draw()}],["Zoom out",()=>{zoom=Math.max(.65,zoom-.1);draw()}],["Reset globe",()=>{angle=latitude=0;zoom=1;picked=-1;choice.value="";placeInfo.textContent="";draw()}]]){
+ const b=document.createElement("button");b.type="button";b.textContent=name;b.addEventListener("click",callback);dialog.querySelector(".fn-globe-tools").append(b);
 }
+canvas.addEventListener("wheel",e=>{
+ if(!dialog.open||e.ctrlKey||e.metaKey)return;
+ const delta=wheelTurn(e.deltaX,e.deltaY,e.deltaMode,canvas.clientHeight);
+ if(!delta)return;e.preventDefault();turn(delta);
+},{passive:false});
+canvas.addEventListener("keydown",e=>{
+ if(e.altKey||e.metaKey||e.ctrlKey)return;
+ const delta={ArrowLeft:[-12,0],ArrowRight:[12,0],ArrowUp:[0,12],ArrowDown:[0,-12]}[e.key];
+ if(!delta)return;e.preventDefault();turn(...delta);
+});
 let spin;
-canvas.addEventListener("pointerdown",e=>{spin={x:e.clientX,y:e.clientY,moved:0};canvas.setPointerCapture(e.pointerId)});
-canvas.addEventListener("pointermove",e=>{if(!spin)return;const dx=e.clientX-spin.x,dy=e.clientY-spin.y;spin.moved+=Math.hypot(dx,dy);if(spin.moved>4){angle-=dx*.65;latitude=Math.max(-75,Math.min(75,latitude+dy*.5));draw()}spin.x=e.clientX;spin.y=e.clientY});
-canvas.addEventListener("pointerup",e=>{if(spin&&spin.moved<5){const b=canvas.getBoundingClientRect(), x=(e.clientX-b.left)*360/b.width,y=(e.clientY-b.top)*360/b.height;let best=-1,d=17;
+canvas.addEventListener("pointerdown",e=>{if(!e.isPrimary||e.button!==0)return;spin={x:e.clientX,y:e.clientY,moved:0,id:e.pointerId};canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener("pointermove",e=>{if(!spin||spin.id!==e.pointerId)return;const dx=e.clientX-spin.x,dy=e.clientY-spin.y;spin.moved+=Math.hypot(dx,dy);if(spin.moved>4)turn(-dx*.65,dy*.5);spin.x=e.clientX;spin.y=e.clientY});
+canvas.addEventListener("pointerup",e=>{if(spin?.id!==e.pointerId)return;if(spin.moved<5){const b=canvas.getBoundingClientRect(), x=(e.clientX-b.left)*360/b.width,y=(e.clientY-b.top)*360/b.height;let best=-1,d=17;
 for(const [i,p] of places.entries()){const m=point(p[1],p[2]),dist=Math.hypot(180+m[0]*147*zoom-x,180-m[1]*147*zoom-y);if(m[2]>=.13&&dist<d){d=dist;best=i}}
 if(best>=0)selectPlace(best)}spin=null});
 for(const event of ["pointercancel","lostpointercapture"])canvas.addEventListener(event,()=>spin=null);
-dialog.addEventListener("close",()=>opener?.focus());
+const openGlobe=(from)=>{if(dialog.open)return;opener=from;dialog.showModal();draw();canvas.focus({preventScroll:true})};
+host.addEventListener("fieldnote:open-globe",e=>openGlobe(e.detail));
+dialog.addEventListener("close",()=>{spin=null;opener?.focus({preventScroll:true})});
 const objects=tools.map(([name,link,icon,x,y],i)=>{
 const node=document.createElement("div");node.className="fn-object fn-object-"+i;
-const open=document.createElement(link?"a":"button");if(link)open.href=link;else{open.type="button";open.addEventListener("click",()=>{opener=open;dialog.showModal();draw()})}open.className="fn-open";open.innerHTML='<span aria-hidden="true">'+icon+'</span><strong>'+name+'</strong>';
+const open=document.createElement(link?"a":"button");if(link)open.href=link;else{open.type="button";open.addEventListener("click",()=>openGlobe(open))}open.className="fn-open";open.innerHTML='<span aria-hidden="true">'+icon+'</span><strong>'+name+'</strong>';
 const grip=document.createElement("button");grip.type="button";grip.className="fn-grip";grip.textContent="⠿";grip.setAttribute("aria-label","Move "+name+" with arrow keys or drag");
 node.append(open,grip);stage.append(node);
 let pos=[x,y],drag;

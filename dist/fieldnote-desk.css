@@ -2,3 +2,7 @@
 .fn-desk .fn-globe-places{display:flex;gap:.5rem;align-items:center;justify-content:center;flex-wrap:wrap;margin:1rem 0 .25rem}
 .fn-desk .fn-globe-places select{font:inherit;color:inherit;background:#212225;border:1px solid #777b84;border-radius:.4rem;padding:.35rem .55rem}
 .fn-desk .fn-place-info{min-height:1.25em;margin:.3rem 0 .6rem;color:#a5e7ea}
+.fn-desk .fn-globe-dialog canvas{cursor:grab;touch-action:none}
+.fn-desk .fn-globe-dialog canvas:active{cursor:grabbing}
+.fn-desk .fn-globe-dialog canvas:focus-visible{outline:2px solid #74e6f3;outline-offset:3px;border-radius:10px}
+.fn-desk .fn-globe-dialog{max-height:calc(100dvh - 24px);overscroll-behavior:contain}

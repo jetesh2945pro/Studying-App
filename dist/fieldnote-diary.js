@@ -130,20 +130,22 @@ document.addEventListener('fieldnote-tasks-change',render);
 function update(){if(localDay()!==refreshDay){if(day.value===refreshDay){day.value=localDay();readDay()}refreshDay=localDay();day.max=refreshDay;dateStamp()}render()}
 addEventListener('pageshow',update);addEventListener('storage',update);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()});
-const desk=$('diary-desk-stage'), loadDesk=$('diary-load-desk');
+const desk=$('diary-desk-stage'), loadDesk=$('diary-load-desk'), globeButton=$('diary-open-globe');
 let pending;
 function loadAsset(tag,attr,url){return new Promise((ok,fail)=>{const el=make(tag);el[attr]=url;if(tag==='link')el.rel='stylesheet';el.onload=ok;el.onerror=()=>{el.remove();fail(Error('Could not load the desk asset.'))};document.head.append(el)})}
-loadDesk.onclick=async()=>{
- if(!desk.hidden){desk.hidden=true;loadDesk.textContent='Open the desk';loadDesk.setAttribute('aria-expanded','false');return}
- loadDesk.disabled=true;loadDesk.textContent='Opening…';
+async function showDesk(){
+ if(!desk.hidden)return true;
+ loadDesk.disabled=globeButton.disabled=true;loadDesk.textContent='Opening…';
  try{
-  if(!pending)pending=Promise.all([loadAsset('link','href','fieldnote-desk.css'),window.FieldnoteDesk?Promise.resolve():loadAsset('script','src','fieldnote-desk.js')]);
+  if(!pending)pending=Promise.all([loadAsset('link','href','fieldnote-desk.css?v=36'),window.FieldnoteDesk?Promise.resolve():loadAsset('script','src','fieldnote-desk.js?v=36')]);
   await pending;
   if(!desk.dataset.mounted){window.FieldnoteDesk.mount(desk);desk.dataset.mounted='1'}
-  desk.hidden=false;loadDesk.textContent='Hide desk';loadDesk.setAttribute('aria-expanded','true');
+  desk.hidden=false;loadDesk.textContent='Hide desk';loadDesk.setAttribute('aria-expanded','true');return true;
  }catch{pending=null;loadDesk.textContent='Retry opening the desk';status.textContent='The desk didn’t load. The other study tools still work.'}
- finally{loadDesk.disabled=false}
-};
+ finally{loadDesk.disabled=globeButton.disabled=false}
+}
+loadDesk.onclick=()=>{if(desk.hidden){showDesk();return}desk.hidden=true;loadDesk.textContent='Open the desk';loadDesk.setAttribute('aria-expanded','false')};
+globeButton.onclick=async()=>{if(await showDesk())desk.dispatchEvent(new CustomEvent('fieldnote:open-globe',{detail:globeButton}))};
 window.FieldnoteWidgets?.mount($('diary-widgets'),{addTask,openTool:id=>{
  if(id==='focus')$('fn-focus-launch').click();else location.href='study.html#focus-reviews';
 }});
