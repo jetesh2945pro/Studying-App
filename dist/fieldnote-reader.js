@@ -43,7 +43,7 @@ function material(){
  cache={text:s.text,name:s.name,body,cards,dates:C.deadlines(s.text),id:C.hash(s.text+'\n'+body),examples:source.examples.concat(extra.examples),objectives:source.objectives.concat(extra.objectives)};
  return cache;
 }
-function run(){const r=read(RUN);return r?.source===material().id&&Array.isArray(r.order)&&Array.isArray(r.answers)&&r.order.every(id=>material().cards.some(c=>c.id===id))?r:null}
+function run(){const r=read(RUN);return r&&(r.source===material().id||r.course===C.hash(syllabus().text))&&Array.isArray(r.order)&&Array.isArray(r.answers)&&r.order.every(id=>material().cards.some(c=>c.id===id))?r:null}
 function deckSave(q,a,origin){
  q=q.trim();a=a.trim();
  if(!q||!a||q.length>600||a.length>1800){notify('Add a question and answer within the character limits.');return false}
@@ -229,6 +229,7 @@ function scheduleForm(session={},done=()=>{},parent=null){
  };
  return form;
 }
+Journal.schedule=scheduleForm;
 function plannerChoices(label,name,options,initial,change){
  const group=el('fieldset','','fn-planner-options');
  group.append(el('legend',label));
@@ -390,7 +391,7 @@ function guide(){
  }
  out.append(head('Core terms & questions'));
  for(const c of m.cards){
-  const d=more(c.term,p(c.q),el('blockquote',c.source),sub(c.label),cardEditor(c));out.append(d);
+  const d=more(c.term,p(c.q),disclosure('Reveal answer',el('blockquote',c.source),sub(c.label),cardEditor(c)));out.append(d);
  }
  out.append(more('Why recall before checking?',p('Try to retrieve an answer before looking. Revisit it on another day. The intervals here are adjustable suggestions.'),...[
   ['Research on retrieval practice','16507066'],['Research on distributed practice','16719566']
@@ -459,9 +460,15 @@ function practice(){
  const prior=run();
  function begin(mode='adaptive',retry=null){
   const weak=mode==='adaptive'?needsWork().filter(r=>r.due<=C.day()).map(r=>r.id):[];
-  const ids=retry||[...new Set([...weak,...cards.map(c=>c.id)])];
+  const records=new Map(progress().map(r=>[r.id,r]));
+  const pool=cards.map(c=>c.id);
+  if(mode==='adaptive'){
+   const tier=id=>{const r=records.get(id);return !r?1:r.due<=C.day()?0:r.streak<2?2:3};
+   pool.sort((a,b)=>tier(a)-tier(b)||(records.get(a)?.attempts||0)-(records.get(b)?.attempts||0))
+  }
+  const ids=retry||[...new Set([...weak,...pool])];
   const order=ids.slice(0,mode==='adaptive'?4:20);
-  const r={source:m.id,mode,order,reverse:weak,answers:[],at:0,misses:[],retry:!!retry,finished:false,deadline:mode==='exam'?Date.now()+order.length*60000:0};
+  const r={source:m.id,course:C.hash(m.text),mode,order,reverse:weak,answers:[],at:0,misses:[],retry:!!retry,finished:false,deadline:mode==='exam'?Date.now()+order.length*60000:0};
   if(put(RUN,r))practice();
  }
  if(!prior){begin();return}
@@ -604,7 +611,7 @@ function render(){
 }
 window.addEventListener('journal-refresh',render);
 window.addEventListener('hashchange',render);
-window.addEventListener('pageshow',render);
+window.addEventListener('pageshow',e=>{if(e.persisted)render()});
 window.addEventListener('storage',e=>{if(route()==='study-today')today();if(e.key===PREF&&quiet)quiet.checked=!!settings().quiet});
 document.addEventListener('fieldnote-syllabus-change',render);
 render();

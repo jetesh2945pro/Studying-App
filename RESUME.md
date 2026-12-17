@@ -10,3 +10,6 @@ Workspace uses the existing Desk route. Search looks inside local records withou
 
 ## First browser pass • 6a50b1c
 Run 50156733863 confirmed 42 inherited cases. The new capture test left a modal over Plan on same-document navigation. Close on route change, exercise Open Plan directly and retest. The seven weekdays crowded on a phone. Use a separate row and restore the intended type hierarchy. Added configurable breaks, log correction, board and syllabus search, Sticky resizing and reordering. Next verify transfer of the new session state on a clean origin.
+
+## Second pass • e6593a1
+50157416620 verified capture, editing, break timing, corrected log and backup migration of the new session at 320, 390 and 1440 px. Escape cleared the search field while the sheet kept intercepting clicks. Fixed Escape to close on the first press. Added direct step access and next-session booking, protected ongoing drafts when source IDs survive a note edit, refined clock centering, kept guide answers covered and removed duplicate startup renders. Recheck the portable session, both Graphite migrations, Grade Lab and Stickies.

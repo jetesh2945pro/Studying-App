@@ -44,7 +44,8 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
    for(const path of [daily,'index.html#diary','index.html#desk','study.html#planning','index.html#focus','index.html#notebook','study.html#reviews','study.html#study-sprint','whiteboard.html','motion-studio.html']){
     await go(path);await p.waitForTimeout(320);
     const metrics=await p.evaluate(()=>[document.documentElement.scrollWidth,[...document.querySelectorAll('select')].filter(s=>s.offsetWidth).length,!![...document.querySelectorAll('a')].find(a=>a.textContent==='Workspace'&&a.offsetWidth)]);
-    console.log('LAYOUT',width,path,metrics.join(','));assert.deepEqual(metrics,[width,0,true],path)
+    console.log('LAYOUT',width,path,metrics.join(','));
+    if(width===390)console.log('TARGETS',path,await p.evaluate(()=>[...document.querySelectorAll('a,button,input,summary')].filter(x=>x.offsetWidth&&x.checkVisibility()&&(x.offsetWidth<24||x.offsetHeight<24)).map(x=>(x.id||x.className||x.textContent||x.type).toString().trim().slice(0,25)+':'+x.offsetWidth+'x'+x.offsetHeight).join('|').slice(0,250)));assert.deepEqual(metrics,[width,0,true],path)
    }
   });
   await test('cycle-and-log',async()=>{
@@ -74,6 +75,19 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
    for(const k of keys)assert.deepEqual(await dest.evaluate(key=>JSON.parse(localStorage.getItem(key)),k),data[k],k);
    await dest.goto(origin+daily);await dest.locator('#fn-daily .j-build').click();assert.match(await dest.locator('.j-body').innerText(),/STEP 2/);
    await dest.context().close()
+  });
+  await test('grade-and-stickies',async()=>{
+   await go('study.html#grade-lab');await L('#gl-plain').fill('Memory quiz 17/20');await click('#gl-plain-review');await click('#gl-plain-add');
+   await p.waitForTimeout(550);assert.match(await L('#gl-current').innerText(),/85/);await p.reload();assert.match(await L('#gl-current').innerText(),/85/);
+   await go('index.html#diary');await txt('Choose widgets');await p.getByLabel('Sticky Notes',{exact:true}).check();
+   await txt('New sticky');await L('.fn-sticky-paper textarea').fill('Return to spacing');await click('.fn-sticky-colors button[data-color=pink]');await txt('Taller');await p.reload();
+   const note=(await read('fieldnote.diary.widgets.v1')).notes[0];assert.equal(note.color,'pink');assert.equal(note.height,228);assert.equal(note.text,'Return to spacing')
+  });
+  await test('follow-through',async()=>{
+   await go(daily);await click('#fn-daily .j-build');
+   for(let i=0;i<6&&!await L('.j-sheet .fn-schedule').isVisible();i++)await txt('Finish step');
+   await L('.j-sheet .fn-schedule input[type=text]').fill('Try recall without hints');await click('.j-sheet .fn-schedule button');
+   assert((await read('fieldnote-plan-v2')).some(t=>t.title==='Try recall without hints'));await txt('Finish step');await txt('View Plan');await L('.fn-planner-panel').waitFor()
   });
   await test('local-search',async()=>{
    await go(daily);await p.evaluate(()=>localStorage.setItem('fieldnote.whiteboard.v1',JSON.stringify({id:'a',boards:[{id:'a',title:'Thermodynamics',objects:[]}]})));

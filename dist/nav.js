@@ -96,7 +96,7 @@
   }else hint.textContent='Search stays on this device. Pin up to four shortcuts.';
  }
  function show(){if(document.querySelector('dialog[open]'))return;search.value='';refresh();palette.showModal();search.focus()}
- search.oninput=refresh;search.onkeydown=e=>{if(e.key==='Enter')list.querySelector('a')?.click()};open.onclick=show;
+ search.oninput=refresh;search.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();palette.close()}else if(e.key==='Enter')list.querySelector('a')?.click()};open.onclick=show;
  window.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'&&!e.isComposing){e.preventDefault();e.stopImmediatePropagation();if(palette.open)palette.close();else show()}},true);
  nav.append(open,pinned);refresh();
  open.textContent='Search';open.title='Search your work (⌘K or Ctrl K)';

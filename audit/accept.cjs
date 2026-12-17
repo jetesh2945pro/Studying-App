@@ -10,7 +10,7 @@ try{await fn({p,go,get,seed,L,click,txt});console.log('TEST PASS',width,name)}
 catch(e){console.log('TEST FAIL',width,name,e.message.slice(0,350),e.stack.split('\n').find(x=>x.includes('accept.cjs')));failures++;await p.screenshot({path:'evidence/fail-'+name+width+'.png'}).catch(()=>{})}finally{await p.context().close()}}
 await test('portable',async({p,txt,click,L})=>{
 await p.goto(require('node:url').pathToFileURL(require('node:path').resolve('Fieldnote-Graphite.html')).href);
-await click('#syllabus-paste');await L('#syllabus-text').fill(course.text);await click('#syllabus-write .fn-solid');await txt('Start quick practice');await L('.fn-options button').waitFor();await txt('Today');await L('#fn-daily .fn-mast').waitFor();await txt('Workspace');await L('#diary-open-globe').click();await L('.fn-globe-dialog canvas').waitFor()
+await click('#syllabus-paste');await L('#syllabus-text').fill(course.text);await click('#syllabus-write .fn-solid');await txt('Start quick practice');await L('.fn-options button').waitFor();await txt('Today');await L('#fn-daily .fn-mast').waitFor();await click('#fn-daily .j-build');await txt('Start this plan');await txt('Open Notes →');await L('#noteBody').waitFor();await click('.j-return');await txt('Finish step');await p.keyboard.press('Escape');await txt('Workspace');await L('#diary-open-globe').click();await L('.fn-globe-dialog canvas').waitFor()
 });
 await test('recovery',async({p,go,seed,L,click,get,txt})=>{
 const task='aster-tasks-v1',widgets='fieldnote.diary.widgets.v1',grades='aster-grade-lab-v1',notes='aster-note';
@@ -71,8 +71,8 @@ await test('layout',async({go,seed,p,L,click})=>{
   }
  }
 });
-await test('migration',async({p,go,click,L,get,seed})=>{
-const old='http://127.0.0.1:8252/';
+for(const version of ['migration','graphite-transfer'])await test(version,async({p,go,click,L,get,seed})=>{
+const old=version==='migration'?'http://127.0.0.1:8252/':'http://127.0.0.1:8253/';
 await p.goto(old+'index.html');
 await p.evaluate(c=>{localStorage.setItem('fieldnote-syllabus-v1',JSON.stringify(c));localStorage.setItem('aster-tasks-v1',JSON.stringify([{id:'prev',title:'Draft',due:'2026-12-20',done:false}]))},course);await p.goto('about:blank');
 await p.goto(old+'index.html#notebook');await L('#noteTitle').fill('Earlier Graphite');await L('#noteBody').fill('Practice long division.');await p.waitForTimeout(750);
@@ -98,7 +98,7 @@ await test('performance',async({p,go,seed,L})=>{
 for(const origin of ['http://127.0.0.1:8253/',host]){
  await p.goto(origin+'index.html');await p.evaluate(c=>localStorage.setItem('fieldnote-syllabus-v1',JSON.stringify(c)),course);
  const timings=[];
- for(let i=0;i<4;i++){
+ for(let i=0;i<7;i++){
   await p.goto('about:blank');await p.goto(origin+'study.html#study-today');await L('#fn-daily .fn-mast').waitFor();
   const result=await p.evaluate(async()=>{let load=performance.getEntriesByType('navigation')[0].loadEventEnd;
    const a=[...document.querySelectorAll('.fn-navlinks [data-fn-route="study-sprint"]')].find(x=>x.offsetWidth);const t=performance.now();a.click();

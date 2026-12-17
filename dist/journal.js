@@ -41,7 +41,8 @@ function capture(){
   }))
  }
 }
-const course=()=>C.hash(get()?.text||'');
+let previous,hashed;
+const course=()=>{const t=get()?.text||'';if(t!==previous){previous=t;hashed=C.hash(t)}return hashed};
 function current(){const x=read(sessionKey);return x?.course===course()&&Array.isArray(x.steps)&&x.at<x.steps.length?x:null}
 function recommend(){
  const s=get(),day=C.day(),pref=read('fieldnote-diary-next-v1',{}),all=list(tasks).filter(x=>!x.done);
@@ -101,7 +102,17 @@ function design(){
  if(current())body.append(button('Keep current plan',()=>follow(current())));
  update()
 }
-function refresh(){document.querySelectorAll('.j-build').forEach(b=>{const x=current();b.textContent=x?'My session · '+(x.at+1)+'/'+x.steps.length:'Plan my time'})}
+function refresh(){
+ const s=current(),nav=document.querySelector('.fn-nav,.wb-header,.fm-header');
+ if(nav){
+  let b=nav.querySelector('.j-return');
+  if(!s)b?.remove();
+  else{
+   if(!b){b=button('',()=>follow(current()),'j-return');nav.append(b)}
+   b.textContent='Step '+(s.at+1)+'/'+s.steps.length;b.setAttribute('aria-label','My session · '+s.steps[s.at].t);b.title=s.target
+  }
+ }
+ document.querySelectorAll('.j-build').forEach(b=>{const x=current();b.textContent=x?'My session · '+(x.at+1)+'/'+x.steps.length:'Plan my time'})}
 function follow(x){
  if(!x)return design();
  const step=x.steps[x.at];open(x.target);
@@ -114,7 +125,25 @@ function follow(x){
   refresh();if(current())return follow(next);
   open('Session complete');body.append(el('p','Your steps are complete. Focus logs timed work separately. Add any untimed study in your check-in.'),go('study-today','Back to Today'),go('planning','View Plan'),button('Undo last step',()=>{if(JSON.stringify(read(sessionKey))===JSON.stringify(next)&&save(sessionKey,x)){refresh();follow(x)}}))
  };
- if(step.t!=='Take a break'){
+ if(step.k==='planning'){
+  const prior=list(plans).find(s=>s.sitting===x.id),r=recommend();
+  const suggested='Recall '+(r.weak?.term||x.target);
+  if(prior)body.append(el('p','Saved · '+prior.title+' · '+prior.date));
+  else{
+   const date=r.weak?.due>C.day()?r.weak.due:C.add(C.day(),1);
+   const wrap=el('div');
+   const form=Journal.schedule({title:suggested.slice(0,160),date,minutes:Math.min(20,S.settings().minutes||15),sitting:x.id},s=>{
+    wrap.replaceChildren(el('p','Saved · '+s.title+' · '+s.date));window.dispatchEvent(new Event('journal-refresh'))
+   });
+   const update=()=>{
+    const d=form.querySelector('input[type=date]').value;
+    const used=list(plans).filter(t=>!t.done&&t.date===d).reduce((n,t)=>n+t.minutes,0);
+    const cfg=S.settings(),budget=(cfg.days||[0,1,2,3,4,5,6]).includes(new Date(d+'T12:00').getDay())?cfg.minutes||25:0;
+    info.textContent=used+' of '+budget+' min booked.'+(used+Number(form.querySelector('input[type=number]').value)>budget?' Over budget. Try a shorter session or change the date.':'')
+   };
+   const info=el('p','','j-small');form.addEventListener('input',update);update();wrap.append(form,info);body.append(wrap)
+  }
+ }else if(step.t!=='Take a break'){
   const dest=go(step.k,'Open '+S.pages[step.k][0]+' →');
   if(step.k==='focus')dest.addEventListener('click',()=>{
    const timer=read('aster-timer');
@@ -128,7 +157,7 @@ function follow(x){
  }
  body.append(button('Finish step',()=>advance(1),'j-hot'));
  if(x.at)body.append(button('Undo step',()=>advance(-1)));
- body.append(button('Replan',design),el('p','Return with My session in Search or on Today. The checklist never adds estimated minutes to your log.','j-small'));
+ body.append(button('Replan',design),el('p','Use the Step button to return from any tool. The checklist never adds estimated minutes to your log.','j-small'));
 }
 function actions(){
  const row=el('div','','j-actions');

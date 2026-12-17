@@ -112,3 +112,26 @@ body .fn-reader .fn-reminder-item .j-edit input{background:#232425;color:#fff;mi
  body #study-today #fn-daily .j-week .j-actions button{font-size:13px;padding-inline:9px}
  body #study-today #fn-daily .fn-datebar{gap:6px}
 }
+
+body .j-return{font:700 13px system-ui;min-height:40px;padding:6px 10px;border:1px solid #ff9079;border-radius:8px;color:#ffb49d;background:#352725;cursor:pointer;white-space:nowrap}
+body .j-sheet .fn-schedule{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:10px;margin:0}
+body .j-sheet .fn-schedule label{display:block;margin:0;min-width:0}
+.j-sheet .fn-schedule label:is(:first-child,:nth-child(4)){grid-column:1/-1}
+body .j-sheet .fn-schedule input[type=checkbox]{display:inline-block;width:20px;height:20px;margin:0 8px;vertical-align:middle}
+body .j-sheet .fn-schedule button{grid-column:1/-1}
+.fn-home #focus .fn-clock-face{justify-content:center;align-items:center;position:relative}
+.fn-home #focus .fn-clock-face #clock{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);margin:0;padding:0;width:100%;text-align:center;line-height:1;white-space:nowrap;font-weight:300;font-size:clamp(2rem,11.6vw,5.5rem)}
+.fn-home #focus .fn-clock-face #fn-clock-label{position:absolute;top:71%;left:0;right:0;margin:0;text-align:center}
+.fn-home #focus .fn-clock-actions #start{background:#ff865b;color:#221208;outline-color:#a84327}
+.fn-home #focus[data-clock-state=running] .fn-clock-actions #start{background:#432f23;color:#ffbe8c}
+body.fn-home [data-pane=notes] #notebook .fn-notebook-imprint{color:#574943}
+body.fn-home #notebook:after{content:"";position:absolute;z-index:1;display:block;left:0;top:0;bottom:0;width:var(--note-gutter,40px);pointer-events:none;--hole:radial-gradient(circle,#222225 0 34%,#645d51 40%,#fffaf1 49%,transparent 55%);background:var(--hole) center 10% / 21px 21px no-repeat,var(--hole) center 50% / 21px 21px no-repeat,var(--hole) center 90% / 21px 21px no-repeat}
+body .fn-reader .fn-disclosure button,body .fn-reader .fn-modes button{min-height:42px}
+body .fn-reader .fn-disclosure button:focus-visible{outline-offset:1px}
+body .fn-reader .fn-disclosure [hidden]{display:none!important}
+body .fn-reader .fn-planner-options input,body .fn-reader .fn-import input[type=checkbox],body .fn-reader .fn-schedule input[type=checkbox]{min-width:24px;min-height:24px}
+@media(max-width:800px){
+ body .j-return{order:6;flex:1 0 100%;min-height:32px;margin-bottom:4px}
+ body .j-sheet .fn-schedule{display:block}
+ body .j-sheet .fn-schedule label{margin:9px 0}
+}
