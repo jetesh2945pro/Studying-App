@@ -18,10 +18,10 @@ jobs:
           npm install --prefix audit --ignore-scripts --no-audit --no-fund playwright-core@1.55.0
           cp audit/preview-tests.html dist/
           python3 -B -m http.server 8251 --bind 127.0.0.1 --directory dist > /tmp/http.log 2>&1 &
-          node audit/browser.cjs
+          node audit/extended.cjs
       - if: always()
         run: |
-          for f in evidence/{setup,today,mistake,afterReview,plan,home,focus,desk}{1440,390}.png; do
+          for f in evidence/{mock,Shortanswer,widgets,backup}{1440,390}.png; do
             if test -f "$f"; then
               echo "VIEW_$(basename "$f" .png) $(convert "$f" -thumbnail '600x680>' -quality 62 jpg:- | base64 -w0)"
             fi
