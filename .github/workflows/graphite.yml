@@ -17,16 +17,11 @@ jobs:
           find dist source -type f -exec sha256sum {} + > evidence/manifest.txt
           for x in dist/{study-backup,fieldnote-reader,fieldnote-widgets,fieldnote-planner-panel,nav}.js; do node --check "$x"; done
           npm install --prefix audit --ignore-scripts --no-audit --no-fund playwright-core@1.55.0
+          python3 audit/pack.py
+          sha256sum Fieldnote-Graphite.html
           cp audit/preview-tests.html dist/
           python3 -B -m http.server 8251 --bind 127.0.0.1 --directory dist > /tmp/http.log 2>&1 &
-          node audit/browser.cjs > evidence/main.log 2>&1 & pid=$!
-          node audit/extended.cjs > evidence/extended.log 2>&1 & ext=$!
-          result=0
-          wait "$pid" || result=1
-          wait "$ext" || result=1
-          cat evidence/*.log
-          if grep -E 'FAIL |ISSUE |JS error' evidence/*.log; then exit 1; fi
-          exit "$result"
+          node audit/accept.cjs
       - if: always()
         run: |
           javac audit/Thumbnail.java

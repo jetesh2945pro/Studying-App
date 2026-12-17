@@ -20,8 +20,8 @@ function select(options,initial,fn){
 function more(label,...children){const d=el('details');d.append(el('summary',label),...children);return d}
 function notify(text){
  let n=$('fn-notice');
- if(!n){n=el('div');n.id='fn-notice';n.setAttribute('role','status');document.body.append(n)}
- n.textContent=text;n.hidden=false;clearTimeout(notify.clock);notify.clock=setTimeout(()=>n.hidden=true,2100);
+ if(!n){n=el('div');n.id='fn-notice';n.setAttribute('role','status');(document.querySelector('.book-header')||document.body).append(n)}
+ n.textContent=text;n.hidden=false;clearTimeout(notify.clock);notify.clock=setTimeout(()=>n.hidden=true,1900);
 }
 function put(k,v){if(write(k,v))return true;notify('Could not save. Check available storage before leaving.');return false}
 const pref=patch=>put(PREF,{...settings(),...patch});
@@ -164,7 +164,7 @@ function today(){
  resume.append(sub(ready||running?'In progress':'Your workspace'),head(desc),link(target,'Continue →',true));
  if(ready&&running)resume.append(link('study-sprint','Resume question '+(practice.at+1)));
  if(last==='notebook'&&target!=='notebook')resume.append(link('notebook','Return to notes'));
- const strip=el('div','','daily-strip');strip.append(link('planning',tasks.length+' open tasks'),link('reviews',count+' due for review'),link('focus',todayLogs.reduce((n,x)=>n+x.minutes,0)+' min focused'));
+ const strip=el('div','','daily-strip');strip.append(link('planning',tasks.length+(tasks.length===1?' open task':' open tasks')),link('reviews',count+' due for review'),link('focus',todayLogs.reduce((n,x)=>n+x.minutes,0)+' min focused'));
  side.remove();front.append(resume);out.append(strip,front,columns);
  if(daily.length)journal.append(head('Next session'),link('planning',daily[0].title+' · '+when(daily[0].date)));
  else journal.append(link('planning','Plan a session'));

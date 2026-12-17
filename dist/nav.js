@@ -39,7 +39,7 @@
  const S=window.FieldnoteSyllabus;if(!S)return;
  const nav=document.querySelector('.fn-nav,.wb-header,.fm-header');if(!nav)return;
  const rail=nav.querySelector('.fn-navlinks'),key='fn-pins-v3';
- const paths={...S.pages,check:['Check','index.html#check'],saved:['Saved research','index.html#saved-tool'],'study-methods':['Study methods','study.html#study-methods']};
+ const paths={...S.pages,planner:['Goal planner','index.html#planner-tool'],check:['Check','index.html#check'],saved:['Saved research','index.html#saved-tool'],'study-methods':['Study methods','study.html#study-methods']};
  const node=(tag,text,cls)=>{const n=document.createElement(tag);n.textContent=text;n.className=cls||'';return n};
  const link=id=>{const a=node('a',paths[id][0]);a.href=paths[id][1];a.dataset.fnRoute=id;return a};
  if(rail)rail.querySelector('[data-fn-route=planning]').before(link('reviews'));
@@ -71,6 +71,13 @@
  search.oninput=refresh;search.onkeydown=e=>{if(e.key==='Enter')list.querySelector('a')?.click()};open.onclick=show;
  window.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'&&!e.isComposing){e.preventDefault();e.stopImmediatePropagation();if(palette.open)palette.close();else show()}},true);
  nav.append(open,pinned);refresh();
+ open.textContent=matchMedia('(max-width:800px)').matches?'Find':/Mac|iPhone|iPad/.test(navigator.platform)?'Find ⌘K':'Find Ctrl K';
+ const help=document.querySelector('#fn-shortcuts-open');
+ if(help){const shortcuts=node('button','Keyboard shortcuts');shortcuts.onclick=()=>{palette.close();help.click()};palette.append(shortcuts)}
+ for(const a of document.querySelectorAll('a[href^="downloads/"]'))if(typeof window.previewAsset==='function'||!location.protocol.startsWith('file')){
+  const unavailable=node('small',a.textContent+' · installer excluded from preview');a.replaceWith(unavailable)
+ }
+ if(rail&&matchMedia('(max-width:800px)').matches){const brand=nav.querySelector('.fn-brand');if(brand?.lastChild?.nodeType===3)brand.lastChild.textContent='Home'}
  const dock=node('nav','','fn-navlinks study-dock');dock.setAttribute('aria-label','Study navigation');
  for(const id of ['study-today','study-sprint','reviews','planning','tools'])dock.append(link(id));
  document.body.append(dock);

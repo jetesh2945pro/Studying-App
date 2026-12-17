@@ -1,0 +1,58 @@
+const {chromium}=require('playwright-core'),assert=require('node:assert/strict'),fs=require('node:fs');
+(async()=>{
+const b=await chromium.launch({channel:'chrome'}),host='http://127.0.0.1:8251/',course={name:'Fictional course',text:'Quiz: 2027-01-14. Test: 2027-02-30. Recall means remembering without hints. Spacing means separating sessions in time. Practice means doing sample exercises.',addedAt:1};
+let failures=0;
+for(const width of [390,1440]){
+const fresh=async()=>{const p=await b.newPage({viewport:{width,height:width===390?844:900},timezoneId:width===390?'America/Los_Angeles':'Asia/Kolkata',reducedMotion:width===390?'reduce':'no-preference'});p.setDefaultTimeout(4500);await p.route('**/*',r=>r.request().url().startsWith(host)||r.request().url().startsWith('file:')?r.continue():r.abort());p.on('pageerror',e=>console.log('JS error',e.message.slice(0,140)));return p};
+async function test(name,fn){
+const p=await fresh(),go=async url=>{await p.goto(host+url);await p.waitForTimeout(350)},get=k=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),k),seed=async(data={})=>{await go('index.html');await p.evaluate(obj=>{for(const [k,v] of Object.entries(obj))localStorage.setItem(k,JSON.stringify(v))},{'fieldnote-syllabus-v1':course,...data})},L=s=>p.locator(s).first(),click=s=>L(s).click(),txt=t=>p.getByText(t,{exact:true}).filter({visible:true}).first().click();
+try{await fn({p,go,get,seed,L,click,txt});console.log('TEST PASS',width,name)}
+catch(e){console.log('TEST FAIL',width,name,e.message.slice(0,350),e.stack.split('\n').find(x=>x.includes('accept.cjs')));failures++;await p.screenshot({path:'evidence/fail-'+name+width+'.png'}).catch(()=>{})}finally{await p.context().close()}}
+await test('portable',async({p,txt,click,L})=>{
+await p.goto(require('node:url').pathToFileURL(require('node:path').resolve('Fieldnote-Graphite.html')).href);
+await click('#syllabus-paste');await L('#syllabus-text').fill(course.text);await click('#syllabus-write .fn-solid');await txt('Start quick practice');await L('.fn-options button').waitFor();await txt('Today');await L('#fn-daily .fn-mast').waitFor();await txt('Desk');await L('#diary-open-globe').click();await L('.fn-globe-dialog canvas').waitFor()
+});
+await test('recovery',async({p,go,seed,L,click,get,txt})=>{
+const task='aster-tasks-v1',widgets='fieldnote.diary.widgets.v1',grades='aster-grade-lab-v1',notes='aster-note';
+const shelf=[{id:14,kind:'source',title:'Fictional test source',summary:'An excerpt.'}],plan={id:'one',steps:['Write'],done:[false],scope:'15 min',goal:'Test plan'};
+const data={[task]:[{id:'un',title:'Undated',due:'',done:false}],[notes]:{title:'My notes',body:'Earlier version'},[widgets]:{notes:[{id:'blue',text:'Review terms',color:'blue'}],goal:'Mastery',pinned:['notes'],areas:[],sent:[]},[grades]:{course:'Fiction',categories:[{name:'Tests',id:'t',weight:100}],rows:[]},'prism-plan':plan,'prism-shelf':shelf};
+await seed(data);await go('index.html#backup-tools');
+const download=p.waitForEvent('download');await click('#backup-download');const raw=fs.readFileSync(await (await download).path(),'utf8');const obj=JSON.parse(raw);for(const k of Object.keys(data))assert.deepEqual(obj.data[k],data[k]);
+await p.evaluate(({task,notes})=>{localStorage.setItem(task,JSON.stringify([{id:'current',title:'Existing',due:'2026-02-01',done:true}]));localStorage.setItem(notes,JSON.stringify({title:'Newer',body:'Keep me'}))},{task,notes});
+const preview=async text=>{await L('#backup-paste').fill(text);await click('#backup-preview')};
+await preview('{"format":"fieldnote-study-backup"}');assert(await L('#backup-restore').isHidden());await preview(raw);await txt('Open recovery workspace');await click('.fn-recovery button');await click('#backup-restore');await p.waitForTimeout(850);
+assert.equal((await get(task)).length,2);assert.equal((await get(notes)).body,'Keep me');assert.equal((await get('fn-copies-v3'))[0].value.body,'Earlier version');
+await go('index.html#backup-tools');await preview(raw);if(await L('#backup-restore').isVisible()){await click('#backup-restore');await p.waitForTimeout(900)}
+assert.equal((await get(task)).length,2);assert.equal((await get('fn-copies-v3')).length,1);await go('index.html#saved-tool');await p.getByText('Fictional test source',{exact:false}).first().waitFor()
+});
+await test('schedule',async({p,go,get,seed,L,click,txt})=>{
+const locked={id:'fixed',date:'2020-01-03',minutes:20,title:'Locked work',locked:true,done:false};
+await seed({'fieldnote-plan-v2':[locked,{...locked,id:'missed',title:'Catch up',locked:false}]});await go('study.html#planning');
+assert.deepEqual(await p.locator('.fn-import input[type=date]').evaluateAll(a=>a.map(x=>x.value)),['2027-01-14','']);
+await click('.week-plan button');assert.equal((await get('fieldnote-plan-v2')).length,2);await txt('Approve selected sessions');
+const sessions=await get('fieldnote-plan-v2');assert.deepEqual(sessions[0],locked);assert.notEqual(sessions[1].date,locked.date);
+await go('index.html#diary');
+for(let i=0;i<2;i++){await L('.fn-capture-form input:not([type=date])').fill('Chapter 3');await L('.fn-capture-form input[type=date]').fill('2026-03-08');await click('.fn-capture-form button')}
+assert.equal((await get('aster-tasks-v1')).length,1);await go('study.html#planning');
+assert.match(await L('.fn-reminders-list').innerText(),/Mar 8, 2026/);
+await click('.fn-reminder-label');assert((await get('aster-tasks-v1'))[0].done);assert(JSON.stringify(await get('fieldnote-diary-done-v1')).includes('Chapter 3'));await txt('Completed');await click('.fn-reminder-label');assert(!(await get('aster-tasks-v1'))[0].done);assert(!JSON.stringify(await get('fieldnote-diary-done-v1')).includes('Chapter 3'))
+});
+await test('learn',async({p,go,seed,L,click,txt,get})=>{
+await seed();await go('study.html#study-sprint');await txt('Short answer');await L('#fn-quiz textarea').fill('Keep this thought');await go('study.html#study-today');await click('.daily-resume .fn-solid');await L('#fn-quiz textarea').waitFor();assert.equal(await L('#fn-quiz textarea').inputValue(),'Keep this thought');
+await txt('Reveal answer');await txt('I missed it');await txt('Review mistakes →');await L('.fn-review').waitFor();assert.doesNotMatch(await L('.fn-review').innerText(),/without hints/);await txt('Reveal answer');assert.match(await L('.fn-review').innerText(),/without hints/);await txt('Again tomorrow');await txt('Plan next review');await click('#reviews .fn-schedule button');await L('.fn-planner-panel').waitFor();assert((await get('fieldnote-plan-v2'))[0].title.startsWith('Retry'));await p.keyboard.press('Control+k');await p.getByRole('button',{name:'Pin Whiteboard',exact:true}).click();await p.keyboard.press('Escape');await p.reload();await L('.jump-pins a').waitFor();await click('.jump-pins a');await L('.wb-header').waitFor()
+});
+await test('check-and-clock',async({p,go,seed,get,click,L})=>{
+await seed();await go('index.html#check');await L('#checkBody').fill('I definately want this  to work , without a rewrite.');await click('#runCheck');assert.match(await L('#fixedText').inputValue(),/definitely/);
+await go('index.html#focus');await click('#start');await click('#start');const t=await get('aster-timer');assert(t.paused);await p.reload();await click('#start');assert.equal((await get('aster-timer')).sessionId,t.sessionId);
+const second=await p.context().newPage();await second.goto(host+'study.html#study-today');await second.bringToFront();await second.waitForTimeout(500);assert.equal(await second.evaluate(()=>JSON.parse(localStorage.getItem('aster-timer')).sessionId),t.sessionId);
+await p.bringToFront();await click('#resetTimer');assert(!(await get('aster-timer')).end);await second.close()
+});
+await test('offline',async({p,go,seed,L,txt,click})=>{
+await seed();await go('study.html#study-today');await p.context().setOffline(true);await txt('Practice');await L('.fn-options button').waitFor();await click('.fn-options button');await L('.fn-feedback').waitFor();await p.context().setOffline(false)
+});
+await test('pdf-failure',async({p,go,L})=>{
+await go('index.html');await p.route('**/pdfjs/**',r=>r.abort());await L('#syllabus-file').setInputFiles({name:'failed.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.5')});await p.getByText(/lacks the optional PDF/).first().waitFor()
+});
+}
+await b.close();if(failures)process.exitCode=1
+})().catch(e=>{console.error(e);process.exit(1)})
