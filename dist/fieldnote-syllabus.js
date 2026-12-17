@@ -123,7 +123,7 @@ function goHome(){
 }
 function visit(){
  const k=route();if(!get())return;
- if(!k&&document.body.matches('.fn-home')&&!location.search&&!gate.open){goHome();return}
+ if(!k&&document.body.matches('.fn-home')&&!new URLSearchParams(location.search).has("q")&&!gate.open){goHome();return}
  if(has(k)&&!['study-today','tools','backup-tools'].includes(k))write('fieldnote-return-v2',k);
  document.querySelectorAll('.fn-navlinks a').forEach(a=>{a.toggleAttribute('data-active',a.dataset.fnRoute===k)});
  if(document.body.matches('.fn-home')){

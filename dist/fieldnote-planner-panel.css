@@ -1,0 +1,46 @@
+/* Inline calendar and Reminders, with the preview’s graphite + thermal palette. */
+.fn-planner-panel{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:28px;align-items:start;margin:20px 0 32px}
+.fn-planner-paper{border-top:1px solid #6a6460;padding-top:14px;min-width:0}
+.fn-planner-heading,.fn-planner-month,.fn-reminders-filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fn-planner-heading{justify-content:space-between;margin:0 0 14px}
+body .fn-reader .fn-planner-large{margin:0;font-size:clamp(1.3rem,3vw,1.9rem);letter-spacing:-.02em}
+body .fn-reader .fn-planner-tag{margin:0 0 3px;color:#ff8e80;letter-spacing:.10em;text-transform:uppercase;font-weight:800;font-size:.72rem}
+.fn-reader .fn-planner-meta{color:#bcb8b5;font-size:.82rem}
+.fn-planner-month button,.fn-reminders-filters button{min-height:36px;padding:.25rem .6rem}
+.fn-planner-month button:first-child,.fn-planner-month button:last-child{font-size:1.4rem}
+.fn-planner-month-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.fn-calendar-weekday{text-align:center;color:#bcb8b5;font-size:.72rem;padding:4px 0}
+body .fn-reader .fn-calendar-date{min-width:0;min-height:42px;padding:2px;display:grid;place-content:center;justify-items:center;border:1px solid transparent;border-radius:7px;background:#202123;color:#f6f0ee;font-variant-numeric:tabular-nums}
+.fn-calendar-date[aria-current=date]{font-weight:800;color:#ff978c}
+body .fn-reader .fn-calendar-date:hover{background:#333337}
+body .fn-reader .fn-calendar-date[aria-pressed=true]{border-color:#ff8e80;background:#452b2d;color:#fff}
+.fn-calendar-dots{display:flex;align-items:center;gap:3px;min-height:5px}
+.fn-calendar-dots i{width:4px;height:4px;border-radius:50%;background:#ff8e80}
+.fn-calendar-dots .fn-calendar-session{background:#bbf69a}
+.fn-planner-paper .fn-planner-day-title{margin:15px 0 2px;padding-top:9px;border-top:1px solid #3b3a3b}
+.fn-reader .fn-planner-agenda,.fn-reader .fn-reminders-list{padding:0;list-style:none;margin:7px 0 10px}
+.fn-reader .fn-planner-agenda li{display:grid;margin:5px 0;padding-inline-start:8px}
+.fn-agenda-deadline{border-inline-start:2px solid #ff8e80}.fn-agenda-session{border-inline-start:2px solid #bbf69a}
+.fn-reminder-count{font-size:1.35rem;color:#ff8e80;font-variant-numeric:tabular-nums}
+.fn-reader .fn-reminders-filters button[aria-pressed=true]{border-color:#ff8e80;color:#ffb0a7}
+.fn-reminder-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr) auto;gap:6px;margin:12px 0}
+.fn-reminder-form>*{min-width:0}
+.fn-reader .fn-reminder-form :is(input,button){font-size:.84rem}
+.fn-reminders-list li{border-top:1px solid #3b3a3b;padding:8px 0;margin:0}
+body .fn-reader .fn-reminder-label{margin:0;position:relative;display:grid;grid-template-columns:auto 1fr;align-items:start;gap:10px;cursor:pointer;min-height:32px;padding:2px 0}
+body .fn-reader .fn-reminder-label input[type=checkbox]{position:absolute;opacity:0;width:22px;height:22px;margin:0;inset-inline-start:0}
+.fn-reminder-mark{width:22px;height:22px;border-radius:50%;border:1.5px solid #9d9796;display:grid;place-content:center;font-weight:900;color:#161718}
+.fn-reminder-label input:focus-visible+.fn-reminder-mark{outline:2px solid #b6dbff;outline-offset:3px}
+.fn-reminder-label input:checked+.fn-reminder-mark{background:#bbf69a;border-color:#bbf69a}
+.fn-reminder-label input:checked+.fn-reminder-mark::before{content:'✓'}
+.fn-reminder-label input:checked~.fn-reminder-copy .fn-reminder-title{text-decoration:line-through;color:#bcb8b5}
+.fn-reminder-copy{display:grid;min-width:0;overflow-wrap:anywhere}
+.fn-reminder-overdue{color:#ffafa4}
+#planning .fn-planner-options{display:flex;gap:.45rem .8rem;flex-wrap:wrap;padding:.4rem .6rem;border:1px solid #343437;border-radius:8px;margin:0}
+#planning .fn-planner-options label{display:flex;align-items:center;gap:.3rem}
+#planning .fn-planner-options input{min-height:0}
+#planning .fn-planner-settings{padding:14px 0;margin:18px 0;border-block:1px solid #3b3a3b}
+@media(max-width:850px){.fn-reminder-form{grid-template-columns:minmax(0,1fr) minmax(0,.8fr)}.fn-reminder-form button{grid-column:1/-1;justify-self:start}}
+@media(max-width:680px){.fn-planner-panel{grid-template-columns:1fr;gap:24px}.fn-planner-paper{width:100%}}
+
+#planning .fn-planner-options input[type=radio]{appearance:auto;inline-size:1rem;min-block-size:0;min-inline-size:0;padding:0;accent-color:#ff8e80}

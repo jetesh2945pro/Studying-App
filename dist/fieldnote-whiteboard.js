@@ -60,11 +60,6 @@ $('boards').onclick=showLibrary;
 $('library-close').onclick=()=>library.close();
 $('title').onchange=()=>{const prior=board().title;board().title=$('title').value.trim()||'Untitled board';if(!save())board().title=prior;resizeOptions()};
 $('new').onclick=$('library-new').onclick=()=>{if(boards.length>=8)return;const next={id:uid(),title:'Whiteboard '+(boards.length+1),objects:[]};boards.push(next);if(library.open)library.close();switchBoard(next.id);$('title').focus();$('title').select()};
-const paperToggle=$('paper-toggle'),paperPanel=$('paper-panel');
-function setPaperOpen(open,returnFocus=false){paperPanel.hidden=!open;paperToggle.setAttribute('aria-expanded',String(open));if(returnFocus)paperToggle.focus()}
-paperToggle.onclick=()=>setPaperOpen(paperPanel.hidden);
-document.addEventListener('click',e=>{if(!paperPanel.hidden&&!e.target.closest('.wb-paper-menu'))setPaperOpen(false)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!paperPanel.hidden){e.preventDefault();setPaperOpen(false,true)}});
 $('grid').onchange=()=>{appearance().grid=$('grid').value;save();later()};
 $('paper').onchange=()=>{const t=$('paper').value, ink=$('color');if(t==='graphite'&&ink.value==='#18191b')ink.value='#edeef0';if(t==='ivory'&&ink.value==='#edeef0')ink.value='#18191b';appearance().theme=t;$('stage').dataset.theme=t;save();later()};
 function point(e){const b=canvas.getBoundingClientRect();return{x:e.clientX-b.left,y:e.clientY-b.top}}

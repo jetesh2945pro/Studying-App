@@ -137,10 +137,10 @@ function complete(){
  if(!t||typeof taskWrite!=='function')return;
  t.done=true;logTask(t);taskWrite('Task completed.');$('diary-open').focus();
 }
-function addTask(title,sourceDay){
+function addTask(title,sourceDay,due){
  if(typeof tasks==='undefined'||!Array.isArray(tasks)||tasks.length>=200||typeof taskWrite!=='function')return false;
  if(typeof title!=='string'||!title.trim())return false;
- tasks.push({id:crypto.randomUUID(),title:title.trim().slice(0,140),due:'',done:false,...(keyPattern.test(sourceDay||'')?{sourceDay}:{})});
+ tasks.push({id:crypto.randomUUID(),title:title.trim().slice(0,140),due:keyPattern.test(due||'')?due:'',done:false,...(keyPattern.test(sourceDay||'')?{sourceDay}:{})});
  taskWrite('Task added from the study diary.');return true;
 }
 const dialog=$('diary-choice');
@@ -276,7 +276,7 @@ function mountDeskFocus(host){
   if(!section.hidden){dispose=dispose||window.FieldnoteFocusUI.mount(body);section.scrollIntoView({block:'nearest'});heading.focus({preventScroll:true})}
  });
 }
-function loadAsset(tag,attr,url){return new Promise((ok,fail)=>{const el=make(tag);el[attr]=url;if(tag==='link')el.rel='stylesheet';el.onload=ok;el.onerror=()=>{el.remove();fail(Error('Could not load the desk asset.'))};document.head.append(el)})}
+function loadAsset(tag,attr,url){return new Promise((ok,fail)=>{const el=make(tag);el[attr]=typeof window.previewAsset==="function"?window.previewAsset(url):url;if(tag==='link')el.rel='stylesheet';el.onload=ok;el.onerror=()=>{el.remove();fail(Error('Could not load the desk asset.'))};document.head.append(el)})}
 async function showDesk(){
  if(!desk.hidden)return true;
  loadDesk.disabled=globeButton.disabled=true;loadDesk.textContent='Opening…';
@@ -290,7 +290,7 @@ async function showDesk(){
 }
 loadDesk.onclick=()=>{if(desk.hidden){showDesk();return}desk.hidden=true;loadDesk.textContent='Open the desk';loadDesk.setAttribute('aria-expanded','false')};
 globeButton.onclick=async()=>{if(await showDesk())desk.dispatchEvent(new CustomEvent('fieldnote:open-globe',{detail:globeButton}))};
-window.FieldnoteWidgets?.mount($('diary-widgets'),{addTask,drawFocus:window.FieldnoteFocusUI?.mount,openTool:id=>{
+window.FieldnoteWidgets?.mount($('diary-widgets'),{addTask:(title,due)=>addTask(title,undefined,due),drawFocus:window.FieldnoteFocusUI?.mount,openTool:id=>{
  if(id==='focus')$('fn-focus-launch').click();else location.href='study.html#focus-reviews';
 }});
 })();

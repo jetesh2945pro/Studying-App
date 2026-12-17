@@ -170,10 +170,23 @@ function scheduleForm(session={},done=()=>{},parent=null){
  };
  return form;
 }
+function plannerChoices(label,name,options,initial,change){
+ const group=el('fieldset','','fn-planner-options');
+ group.append(el('legend',label));
+ for(const [id,text] of options){
+  const i=input('','radio');i.name=name;i.value=id;i.checked=id===initial;
+  i.addEventListener('change',()=>{if(i.checked)change(i.value)});
+  group.append(field(text,i));
+ }
+ return group;
+}
 function planner(){
  const out=$('planning');if(!out||!syllabus())return;
  const m=material(),all=rows(TASK),tasks=openTasks(),cfg=settings(),pending=m.dates.filter(d=>!all.some(t=>t.id===d.id)),sched=sessions(),mode=cfg.mode||'adaptive';
- out.replaceChildren(sub('Planner · '+m.name),title('Make a plan.'),p('Only checked items are added. Edit a date or leave it blank for an undated task.'));
+ out.replaceChildren(sub('Planner · '+m.name),title('Make a plan.'));
+ const panel=window.FieldnotePlannerPanel?.({tasks:all.filter(Boolean),sessions:sched,rows,read,put,taskKey:TASK,refresh:planner,notify,today:C.day(),valid:C.valid});
+ if(panel)out.append(panel);
+ out.append(head('Syllabus deadlines'),p('Only checked items are added. Edit a date or leave it blank for an undated task.'));
  const choices=[];
  for(const t of pending){
   const row=el('div','','fn-import'),check=input('','checkbox'),name=input(t.title,'text',140),date=input(t.due,'date');
@@ -190,14 +203,14 @@ function planner(){
    }catch(e){notify(e.message)}
   },true),button('Clear selection',()=>choices.forEach(x=>x.check.checked=false)),link('study-sprint','Skip to practice'),link('study-today','Today')));
  }else out.append(p(m.dates.length?'All suggestions have been reviewed.':'No clear deadlines found. Add one yourself when you know the date.'),actions(link('outlineTasks','Add a task',true),link('study-today','Today')));
- out.append(head('Your work'),link('outlineTasks','Open to-do list'));
+ if(tasks.length)out.append(head('Break work into study sessions'));
  for(const t of tasks){
   const state=read(NEXT,{}),row=line(),copy=el('div'),id='t:'+t.id,pinned=state.override===id;
   const source=m.dates.find(x=>x.id===t.id);
-  copy.append(el('strong',t.title),sub(when(t.due)));if(source)copy.append(more('Source',p(source.raw)));
-  const difficulty=select([['normal','Normal'],['hard','Hard'],['easy','Easy']],state.difficulty?.[t.id]||'normal',v=>{
+  copy.append(el('strong',t.title),sub(when(t.due)));if(source){const quote=el('blockquote',source.raw);quote.setAttribute('aria-label','Source from the syllabus');copy.append(quote)}
+  const difficulty=plannerChoices('Difficulty for '+t.title,'difficulty-'+t.id,[['normal','Normal'],['hard','Hard'],['easy','Easy']],state.difficulty?.[t.id]||'normal',v=>{
    const pre=read(NEXT,{});put(NEXT,{...pre,difficulty:{...pre.difficulty,[t.id]:v}});
-  });difficulty.setAttribute('aria-label','Difficulty for '+t.title);
+  });
   const plans=el('div');
   const act=actions(difficulty,button(pinned?'Unpin':'Make next',()=>{if(put(NEXT,{...read(NEXT,{}),override:pinned?null:id}))planner()}),button('Break into steps',()=>{
    if(plans.childElementCount){plans.replaceChildren();return}
@@ -205,17 +218,17 @@ function planner(){
    const drafts=C.propose(t,settings(),sessions(),C.day(),mode==='adaptive'?term:'');
    plans.append(p('Suggested steps only. Review each date and save the ones that fit.'));
    if(drafts.length<4)plans.append(p('There is limited time left. Adjust your availability or schedule a step manually.'));
-   for(const draft of drafts)plans.append(scheduleForm(draft,s=>{notify('Saved '+s.title);renderSessions()},null));
+   for(const draft of drafts)plans.append(scheduleForm(draft,s=>{notify('Saved '+s.title);planner()},null));
    if(!drafts.length)plans.append(scheduleForm({title:'Review · '+t.title},()=>planner()));
   }));
   row.append(copy,act);out.append(row,plans);
  }
  out.append(head('Study sessions'));
- const help=select([['manual','Manual'],['assisted','Assisted'],['adaptive','Adaptive']],mode,v=>{if(pref({mode:v}))planner()});
+ const help=plannerChoices('Planning mode','fn-planning-mode',[['manual','Manual'],['assisted','Assisted'],['adaptive','Adaptive']],mode,v=>{if(pref({mode:v})){planner();document.querySelector('#planning input[name=fn-planning-mode]:checked')?.focus({preventScroll:true})}});
  const mins=input(cfg.minutes||25,'number');mins.min=5;mins.max=240;
  const days=el('fieldset');days.append(el('legend','Available days'));
  const ticks=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map((day,i)=>{const t=input('','checkbox');t.checked=cfg.days?.includes(i)??true;days.append(field(day,t));return t});
- const controls=more('Availability & planning mode',actions(field('Assistance',help),field('Minutes per day',mins)),days,button('Save availability',()=>{
+ const controls=el('section','','fn-planner-settings');controls.append(head('Availability & planning mode'),actions(help,field('Minutes per day',mins)),days,button('Save availability',()=>{
   const available=ticks.flatMap((t,i)=>t.checked?[i]:[]);
   if(!available.length||!Number.isInteger(+mins.value)||+mins.value<5||+mins.value>240){notify('Choose a day and 5–240 whole minutes.');return}
   if(pref({minutes:+mins.value,days:available})){planner();notify('Availability saved.')}
@@ -243,7 +256,7 @@ function planner(){
    out.append(head(missed?'Reschedule a missed session':'Suggested session'),p('Check the details before saving to your local plan.'),scheduleForm(suggested,()=>planner()));
   }
  }
- const manual=more('Add a session',scheduleForm({},()=>planner()));manual.open=mode==='manual';out.append(manual);
+ out.append(head('Add a session'),scheduleForm({},()=>planner()));
 }
 
 function noMaterial(out){

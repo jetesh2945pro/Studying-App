@@ -1,8 +1,0 @@
-/
-  Cache-Control: public, max-age=0, must-revalidate
-/index.html
-  Cache-Control: public, max-age=0, must-revalidate
-/study
-  Cache-Control: public, max-age=0, must-revalidate
-/study.html
-  Cache-Control: public, max-age=0, must-revalidate

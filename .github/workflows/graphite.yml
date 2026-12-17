@@ -1,0 +1,34 @@
+name: Graphite browser audit
+on:
+  push:
+    branches: [preview/graphite-audit]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          mkdir -p evidence
+          sha256sum -c audit/files.sha256 > evidence/manifest.txt
+          npm install --prefix audit --ignore-scripts --no-audit --no-fund playwright-core@1.55.0
+          cp audit/preview-tests.html dist/
+          python3 -B -m http.server 8251 --bind 127.0.0.1 --directory dist > /tmp/http.log 2>&1 &
+          node audit/browser.cjs
+      - if: always()
+        run: |
+          for f in evidence/{setup,today,mistake,afterReview,plan,home,focus,desk}{1440,390}.png; do
+            if test -f "$f"; then
+              echo "VIEW_$(basename "$f" .png) $(convert "$f" -thumbnail '600x680>' -quality 62 jpg:- | base64 -w0)"
+            fi
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: graphite-evidence
+          path: evidence/
+          retention-days: 14

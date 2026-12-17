@@ -25,7 +25,7 @@
  },exit(){
   sessionStorage.removeItem(marker);
   for(const k of Object.keys(sessionStorage))if(k.startsWith(prefix))sessionStorage.removeItem(k);
-  location.replace('index.html');
+  location.replace('index.html#diary');
  }};
  window.addEventListener('pageshow',e=>{
   try{if(e.persisted&&sandbox!==(sessionStorage.getItem(marker)==='yes'))location.reload()}catch{}

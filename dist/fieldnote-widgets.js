@@ -6,6 +6,7 @@
     focus: 'Focus', review: 'Reviews Due', capture: 'Quick Capture',
     day: 'Today in Review', goals: 'Goal Map', notes: 'Sticky Notes'
   };
+  const paperColors = { yellow:'Butter yellow', pink:'Rose', blue:'Sky blue', green:'Mint' };
   const el = (name, value) => {
     const e = document.createElement(name);
     if (value !== undefined) e.textContent = value;
@@ -18,7 +19,7 @@
     try { cache = JSON.parse(localStorage.getItem(key)); } catch {}
     const state = {
       pinned: [...new Set(Array.isArray(cache?.pinned) ? cache.pinned.filter(id => Object.hasOwn(items,id)) : ['focus','capture'])],
-      notes: (Array.isArray(cache?.notes) ? cache.notes : []).filter(n=>n&&typeof n.id==='string').slice(0,30).map(n=>({id:n.id,text:clip(n.text,2000)})),
+      notes: (Array.isArray(cache?.notes) ? cache.notes : []).filter(n=>n&&typeof n.id==='string').slice(0,30).map(n=>({id:n.id,text:clip(n.text,2000),color:Object.hasOwn(paperColors,n.color)?n.color:"yellow"})),
       goal: clip(cache?.goal,160),
       areas: Array.from({length:8},(_,i)=>({
         name: clip(cache?.areas?.[i]?.name,90),
@@ -40,15 +41,15 @@
       if (typeof openTool === 'function') return openTool(tool);
       location.href=href;
     };
-    const toTask = async (value, b) => {
+    const toTask = async (value, b, due = "") => {
       const txt=value.trim();
       if (!txt) { status.textContent='Write an action first.'; return; }
       if (!addTask) { status.textContent='The planner is unavailable in this view.'; return; }
       b.disabled=true;
       try {
-        if (await addTask(txt) === false) throw new Error('Task rejected');
+        if (await addTask(txt, due) === false) throw new Error('Task rejected');
         state.sent.unshift({text:txt,day:dateKey()}); state.sent=state.sent.slice(0,80);
-        report('Added to Today.');
+        report(due?'Reminder added with a due date.':'Added to your reminders.');
         renderDay(); return true;
       } catch { status.textContent='Could not add that task. Try again.'; }
       finally { b.disabled=false; }
@@ -106,12 +107,22 @@
             body.append(undo); undo.focus();
           });
           bar.append(button('Back to notes',close),discard);
-          body.append(label,bar); if(focusEditor) input.focus(); return;
+          const paper=el('div'); paper.className='fn-sticky-paper'; paper.dataset.color=n.color;
+          const strip=el('div','●  STICKIES'); strip.className='fn-sticky-strip'; strip.setAttribute('aria-hidden','true');
+          const colors=el('div'); colors.className='fn-sticky-colors'; colors.setAttribute('role','group'); colors.setAttribute('aria-label','Paper color');
+          for(const [key,title] of Object.entries(paperColors)){
+            const swatch=button(title,()=>{
+              n.color=key;paper.dataset.color=key;save();
+              for(const e of colors.children)e.setAttribute('aria-pressed',String(e.dataset.color===key));
+            });
+            swatch.dataset.color=key;swatch.setAttribute('aria-pressed',String(key===n.color));colors.append(swatch);
+          }
+          paper.append(strip,label);body.append(paper,colors,bar); if(focusEditor) input.focus(); return;
         }
       }
       const add=button('New sticky',()=>{
         if(state.notes.length>=30){status.textContent='The stack holds up to 30 notes.';return;}
-        const n={id:globalThis.crypto?.randomUUID?.() ?? String(Date.now()),text:''};
+        const n={id:globalThis.crypto?.randomUUID?.() ?? String(Date.now()),text:'',color:'yellow'};
         state.notes.unshift(n); noteOrigin=null; noteId=n.id; save(); drawNotes(body,false,true);
       });
       body.append(add);
@@ -119,7 +130,7 @@
         const stack=el('div'); stack.className='fn-sticky-stack';
         state.notes.forEach((n,i)=>{
           const b=button(n.text.trim().slice(0,92)||'Untitled note',()=>{noteOrigin=n.id;noteId=n.id;drawNotes(body,false,true);});
-          b.style.setProperty('--tilt',((i%5)-2)*2+'deg'); stack.append(b); if(restoreNote&&noteOrigin===n.id) queueMicrotask(()=>b.focus());
+          b.dataset.color=n.color; stack.append(b); if(restoreNote&&noteOrigin===n.id) queueMicrotask(()=>b.focus());
         });
         body.append(stack);
       } else body.append(el('p','Keep a quick thought within reach.'));
@@ -146,7 +157,10 @@
         for(let i=0;i<9;i++){
           if(i===4){map.append(label); continue;}
           const idx=i<4?i:i-1;
-          map.append(button(state.areas[idx].name||'Area '+(idx+1),()=>{area=idx;drawGoals(body);}));
+          const cell=button('',()=>{area=idx;drawGoals(body);});
+          const name=state.areas[idx].name||'Area '+(idx+1);
+          cell.append(el('small',String(idx+1).padStart(2,'0')),el('span',name));
+          map.append(cell);
         }
         body.append(el('p','One main goal, up to eight areas. Start with just one.'),map);
         if(refocus) input.focus();
@@ -156,7 +170,7 @@
       disposeFocus?.();disposeFocus=null;grid.replaceChildren(); dayContent=null;
       if(!state.pinned.length) grid.append(el('p','No pinned widgets.'));
       for (const [idx,id] of state.pinned.entries()){
-        const card=el('section'); card.className='fn-widget-card';
+        const card=el('section'); card.className='fn-widget-card'; card.dataset.widget=id;
         const heading=el('div'); heading.className='fn-widget-card-head';
         heading.append(el('h3',items[id]));
         const moves=el('div'); moves.className='fn-widget-actions';
@@ -180,10 +194,26 @@
         if(id==='notes') drawNotes(body);
         if(id==='goals') drawGoals(body);
         if(id==='capture'){
-          const [label,input]=field('New task','',160,()=>{});
-          const b=button('Add to Today',()=>{if(input.value.trim()) toTask(input.value,b).then(ok=>{if(ok) input.value='';});});
-          input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();b.click();}});
-          body.append(label,b);
+          const form=el('form');form.className='fn-capture-form';
+          const circle=el('span');circle.className='fn-capture-circle';circle.setAttribute('aria-hidden','true');
+          const [label,input]=field('New reminder','',140,()=>{});label.className='fn-capture-entry';
+          input.placeholder='What do you need to do?';input.required=true;
+          const dueLabel=el('label'); dueLabel.append(el('span','Due date (optional)'));
+          const due=el('input');due.type='date';dueLabel.append(due);
+          const b=el('button','Add');b.type='submit';
+          form.append(circle,label,b,dueLabel);
+          const reminders=el('a','Open Reminders in Plan →');reminders.href='study.html#planning';
+          const recents=el('div');recents.className='fn-capture-recents';
+          function showRecent(){
+            const log=state.sent.filter(i=>i.day===dateKey()).slice(0,3);
+            recents.replaceChildren();
+            if(log.length){const list=el('ul');log.forEach(i=>list.append(el('li',i.text)));recents.append(el('small','Recently added to Plan'),list);}
+          }
+          form.addEventListener('submit',async e=>{
+            e.preventDefault();if(!input.value.trim())return;
+            if(await toTask(input.value,b,due.value)){form.reset();showRecent();input.focus();}
+          });
+          showRecent();body.append(form,recents,reminders);
         }
         grid.append(card);
         if(focus===id) moves.querySelector('button:not([disabled])')?.focus();

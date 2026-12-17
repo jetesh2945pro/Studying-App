@@ -1,0 +1,21 @@
+.fn-shell .book-header .fn-top-search,.fn-top-search{display:flex!important;align-items:center;min-width:min(220px,100%);flex:1;gap:.35rem;margin:0}
+.fn-top-search input{width:100%;min-width:0;min-height:42px;color:#edeef0;background:#212225;border:1px solid #5a6169;border-radius:22px;padding:.6rem 1rem}
+.fn-top-search button{flex:none;min-height:42px;min-width:42px}
+.fn-top-search button svg{width:18px;height:18px}
+.fn-shell .book-header .fn-navlinks{flex:0 1 auto}
+.fn-navlinks .fn-direct-link,.wb-header .fn-direct-link,.fm-header .fn-direct-link{white-space:nowrap;color:inherit}
+.fn-inline-section > .fn-inline-heading{display:block;color:inherit;margin:.6rem 0;font-weight:680;line-height:1.35}
+.fn-native-choice{display:none!important}
+.fn-visible-options{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin-block:.25rem}
+.fn-visible-options[hidden]{display:none!important}
+.fn-visible-options button{color:inherit;background:transparent;border:1px solid currentColor;padding:.4rem .65rem;border-radius:999px;min-height:38px}
+.fn-visible-options button[aria-pressed="true"]{background:#e95a48;color:#131314;border-color:#e95a48;font-weight:700}
+.fn-visible-options button:disabled{opacity:.55}
+.fn-visible-options input[type=number]{max-width:6rem;min-height:42px}
+@media (max-width:700px){.fn-shell .book-header .fn-top-search{flex:1 0 100%;order:4}.fn-shell .book-header .fn-navlinks{display:flex;justify-content:flex-start;overflow:auto;flex-wrap:nowrap;scrollbar-width:thin}.fn-shell .book-header .fn-navlinks a{padding:.4rem .55rem;flex:none;min-height:40px}.fn-nav-actions{margin-inline-start:auto}}
+
+.fn-inline-section > summary[hidden]{display:none!important}
+.fn-home #check-downloads{display:none}.fn-home[data-fn-view=check] #check-downloads{display:block}
+
+.wb-paper-menu{flex:1 1 auto;z-index:auto}.wb-settings .wb-paper-panel{position:static;display:flex;flex-wrap:wrap;align-items:center;padding:0;background:none;border:0;border-radius:0;box-shadow:none;animation:none}
+.wb-paper-panel .fn-visible-options button{min-height:32px;padding:.24rem .55rem}

@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="fieldnote-clock.css">
 <script defer src="fieldnote-study-loop.js"></script><script defer src="fieldnote-study-switch.js"></script>
 <link rel="stylesheet" href="fieldnote-syllabus.css"><script defer src="fieldnote-course.js"></script><script defer src="fieldnote-syllabus.js"></script>
-<link rel="stylesheet" href="fieldnote-look.css"><script defer src="fieldnote-reader.js"></script></head>
+<link rel="stylesheet" href="fieldnote-look.css"><script defer src="fieldnote-reader.js"></script><link rel="stylesheet" href="nav-options.css"><script defer src="nav.js"></script><script defer src="inline-options.js"></script></head>
 <body class="wb-app">
   <header class="wb-header">
     <a class="wb-home" href="./"><span aria-hidden="true">‹</span> Fieldnote</a>
@@ -44,8 +44,7 @@
         <label class="wb-field wb-inline">Ink <input id="wb-color" type="color" value="#18191b"></label>
         <label class="wb-field wb-inline">Size <input id="wb-size" type="range" min="1" max="30" value="3"></label>
         <div class="wb-paper-menu">
-          <button type="button" id="wb-paper-toggle" aria-expanded="false" aria-controls="wb-paper-panel">Paper <span aria-hidden="true">▾</span></button>
-          <div class="wb-paper-panel" id="wb-paper-panel" hidden>
+          <div class="wb-paper-panel" id="wb-paper-panel" role="group" aria-label="Paper options">
             <label class="wb-field">Pattern <select id="wb-grid"><option value="none">Plain</option><option value="dots">Dots</option><option value="grid">Grid</option><option value="lines">Ruled</option></select></label>
             <label class="wb-field">Color <select id="wb-paper"><option value="ivory">Ivory</option><option value="graphite">Graphite</option></select></label>
           </div>
