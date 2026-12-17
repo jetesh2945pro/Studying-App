@@ -3,9 +3,9 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
 const b=await chromium.launch({channel:'chrome'}),host='http://127.0.0.1:8251/',course={name:'Fictional course',text:'Quiz: 2027-01-14. Test: 2027-02-30. Recall means remembering without hints. Spacing means separating sessions in time. Practice means doing sample exercises.',addedAt:1};
 let failures=0;
 for(const width of [390,1440]){
-const fresh=async()=>{const p=await b.newPage({viewport:{width,height:width===390?844:900},timezoneId:width===390?'America/Los_Angeles':'Asia/Kolkata',reducedMotion:width===390?'reduce':'no-preference'});p.setDefaultTimeout(4500);await p.route('**/*',r=>r.request().url().startsWith(host)||r.request().url().startsWith('file:')?r.continue():r.abort());p.on('pageerror',e=>console.log('JS error',e.message.slice(0,140)));return p};
+const fresh=async()=>{const p=await b.newPage({viewport:{width,height:width===390?844:900},timezoneId:width===390?'America/Los_Angeles':'Asia/Kolkata',reducedMotion:width===390?'reduce':'no-preference'});p.setDefaultTimeout(4500);await p.route('**/*',r=>r.request().url().startsWith(host)||r.request().url().startsWith('http://127.0.0.1:8252/')||r.request().url().startsWith('file:')?r.continue():r.abort());p.on('pageerror',e=>console.log('JS error',e.message.slice(0,140)));return p};
 async function test(name,fn){
-const p=await fresh(),go=async url=>{await p.goto(host+url);await p.waitForTimeout(350)},get=k=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),k),seed=async(data={})=>{await go('index.html');await p.evaluate(obj=>{for(const [k,v] of Object.entries(obj))localStorage.setItem(k,JSON.stringify(v))},{'fieldnote-syllabus-v1':course,...data})},L=s=>p.locator(s).first(),click=s=>L(s).click(),txt=t=>p.getByText(t,{exact:true}).filter({visible:true}).first().click();
+const p=await fresh(),go=async url=>{await p.goto(host+url);await p.waitForTimeout(350)},get=k=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),k),seed=async(data={})=>{await go('index.html');await p.evaluate(obj=>{for(const [k,v] of Object.entries(obj))localStorage.setItem(k,JSON.stringify(v))},{'fieldnote-syllabus-v1':course,...data});await p.goto('about:blank')},L=s=>p.locator(s).first(),click=s=>L(s).click(),txt=t=>p.getByText(t,{exact:true}).filter({visible:true}).first().click();
 try{await fn({p,go,get,seed,L,click,txt});console.log('TEST PASS',width,name)}
 catch(e){console.log('TEST FAIL',width,name,e.message.slice(0,350),e.stack.split('\n').find(x=>x.includes('accept.cjs')));failures++;await p.screenshot({path:'evidence/fail-'+name+width+'.png'}).catch(()=>{})}finally{await p.context().close()}}
 await test('portable',async({p,txt,click,L})=>{
@@ -17,7 +17,7 @@ const task='aster-tasks-v1',widgets='fieldnote.diary.widgets.v1',grades='aster-g
 const shelf=[{id:14,kind:'source',title:'Fictional test source',summary:'An excerpt.'}],plan={id:'one',steps:['Write'],done:[false],scope:'15 min',goal:'Test plan'};
 const data={[task]:[{id:'un',title:'Undated',due:'',done:false}],[notes]:{title:'My notes',body:'Earlier version'},[widgets]:{notes:[{id:'blue',text:'Review terms',color:'blue'}],goal:'Mastery',pinned:['notes'],areas:[],sent:[]},[grades]:{course:'Fiction',categories:[{name:'Tests',id:'t',weight:100}],rows:[]},'prism-plan':plan,'prism-shelf':shelf};
 await seed(data);await go('index.html#backup-tools');
-const download=p.waitForEvent('download');await click('#backup-download');const raw=fs.readFileSync(await (await download).path(),'utf8');const obj=JSON.parse(raw);for(const k of Object.keys(data))assert.deepEqual(obj.data[k],data[k]);
+const download=p.waitForEvent('download',{timeout:9000}).catch(()=>null);await click('#backup-download');console.log('CHECK backup',await L('#backup-status').innerText());const raw=fs.readFileSync(await (await download).path(),'utf8');const obj=JSON.parse(raw);for(const k of Object.keys(data))assert.deepEqual(obj.data[k],data[k]);
 await p.evaluate(({task,notes})=>{localStorage.setItem(task,JSON.stringify([{id:'current',title:'Existing',due:'2026-02-01',done:true}]));localStorage.setItem(notes,JSON.stringify({title:'Newer',body:'Keep me'}))},{task,notes});
 const preview=async text=>{await L('#backup-paste').fill(text);await click('#backup-preview')};
 await preview('{"format":"fieldnote-study-backup"}');assert(await L('#backup-restore').isHidden());await preview(raw);await txt('Open recovery workspace');await click('.fn-recovery button');await click('#backup-restore');await p.waitForTimeout(850);
@@ -52,6 +52,41 @@ await seed();await go('study.html#study-today');await p.context().setOffline(tru
 });
 await test('pdf-failure',async({p,go,L})=>{
 await go('index.html');await p.route('**/pdfjs/**',r=>r.abort());await L('#syllabus-file').setInputFiles({name:'failed.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.5')});await p.getByText(/lacks the optional PDF/).first().waitFor()
+});
+await test('migration',async({p,go,click,L,get,seed})=>{
+const old='http://127.0.0.1:8252/';
+await p.goto(old+'index.html');
+await p.evaluate(c=>{localStorage.setItem('fieldnote-syllabus-v1',JSON.stringify(c));localStorage.setItem('aster-tasks-v1',JSON.stringify([{id:'prev',title:'Draft',due:'2026-12-20',done:false}]))},course);await p.goto('about:blank');
+await p.goto(old+'index.html#notebook');await L('#noteTitle').fill('Earlier Graphite');await L('#noteBody').fill('Practice long division.');await p.waitForTimeout(750);
+await p.goto(old+'index.html#backup-tools');let dl=p.waitForEvent('download',{timeout:9000}).catch(()=>null);await click('#backup-download');const raw=fs.readFileSync(await (await dl).path(),'utf8');await go('index.html');
+await p.getByText('Restore a backup',{exact:true}).click();await L('#backup-paste').fill(raw);await click('#backup-preview');await click('#backup-restore');await p.waitForTimeout(900);
+assert.equal((await get('aster-note')).body,'Practice long division.');assert.equal((await get('aster-tasks-v1'))[0].due,'2026-12-20');
+await go('index.html#notebook');assert.equal(await L('#noteTitle').inputValue(),'Earlier Graphite')
+});
+await test('performance',async({p,go,seed,L})=>{
+for(const origin of ['http://127.0.0.1:8252/',host]){
+ await p.goto(origin+'index.html');await p.evaluate(c=>localStorage.setItem('fieldnote-syllabus-v1',JSON.stringify(c)),course);
+ const timings=[];
+ for(let i=0;i<4;i++){
+  await p.goto(origin+'study.html#study-today');await L('#fn-daily .fn-mast').waitFor();
+  const result=await p.evaluate(async()=>{let load=performance.getEntriesByType('navigation')[0].loadEventEnd;
+   const a=[...document.querySelectorAll('.fn-navlinks [data-fn-route="study-sprint"]')].find(x=>x.offsetWidth);const t=performance.now();a.click();
+   for(let i=0;i<120;i++){await new Promise(requestAnimationFrame);if(document.querySelector('.fn-options button')?.offsetWidth)break}
+   return [Math.round(load),Math.round(performance.now()-t),!!document.querySelector('.fn-options button')?.offsetWidth]});
+  assert(result[2]);if(i)timings.push(result.slice(0,2))
+ }
+ console.log('PERF',width,origin===host?'new':'old',JSON.stringify(timings))
+}
+});
+await test('pdf',async({p,go,L,get})=>{
+ function pdf(text){
+ let buf='%PDF-1.4\n',offsets=[],stream='BT /F1 13 Tf 30 690 Td ('+text+') Tj ET';
+ for(const obj of ['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Count 1 /Kids [3 0 R] >>','<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>','<< /Length '+stream.length+' >>\nstream\n'+stream+'\nendstream']){offsets.push(buf.length);buf+=offsets.length+' 0 obj\n'+obj+'\nendobj\n'}
+ return Buffer.from(buf+'xref\n0 6\n0000000000 65535 f \n'+offsets.map(i=>String(i).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+buf.length+'\n%%EOF')
+ }
+ await go('index.html');const send=text=>L('#syllabus-file').setInputFiles({name:'demo.pdf',mimeType:'application/pdf',buffer:pdf(text)});
+ await send('');await p.getByText(/scan needs text recognition/).first().waitFor();assert(!await get('fieldnote-syllabus-v1'));
+ await send('Learning and memory. Quiz due 2027-01-03.');await L('#syllabus-actions .fn-solid').waitFor();assert.match((await get('fieldnote-syllabus-v1')).text,/Learning and memory/)
 });
 }
 await b.close();if(failures)process.exitCode=1

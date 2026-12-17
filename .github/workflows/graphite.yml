@@ -12,7 +12,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: 36b92bf19458e56983818027c843c5316ac80a51
+          path: previous
       - run: |
+          python3 -B -m http.server 8252 --bind 127.0.0.1 --directory previous/dist > /tmp/old.log 2>&1 &
           mkdir -p evidence
           find dist source -type f -exec sha256sum {} + > evidence/manifest.txt
           for x in dist/{study-backup,fieldnote-reader,fieldnote-widgets,fieldnote-planner-panel,nav}.js; do node --check "$x"; done
