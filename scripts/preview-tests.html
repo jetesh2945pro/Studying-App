@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Fieldnote · isolated integration tests</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#161719;color:white}iframe{display:block;border:none}pre{white-space:pre-wrap}</style>
+</head><body><pre id="results">START</pre><iframe title="Test copy"></iframe>
+<script>
+'use strict';
+(async()=>{
+ const opts=new URLSearchParams(location.search),test=opts.get('case'),shot=opts.has('image'),width=+opts.get('width')||1440;
+ const output=document.querySelector('pre'),frame=document.querySelector('iframe');
+ const note=t=>output.textContent+='\n'+t;
+ if(location.hostname!=='127.0.0.1'||!location.pathname.endsWith('/preview-tests.html')||localStorage.length||sessionStorage.length){note('ERROR requires a fresh CI profile');return}
+ output.hidden=shot;
+ frame.width=width;frame.height=width<450?844:900;
+ const sleep=ms=>new Promise(ok=>setTimeout(ok,ms));
+ async function wait(fn,label){for(let i=0;i<90;i++){if(fn())return;await sleep(50)}throw Error('timeout '+label)}
+ const doc=()=>frame.contentDocument,$=s=>doc()?.querySelector(s),all=s=>[...doc().querySelectorAll(s)];
+ const visible=el=>el&&el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden';
+ const ok=(condition,label)=>{if(!condition)throw Error(label);note('ok '+label)};
+ const click=s=>{const b=$(s);if(!visible(b)||b.disabled)throw Error('unavailable '+s);b.click()};
+ const byText=(txt,scope='body')=>{const btn=all(scope+' :is(button,a,summary)').find(b=>visible(b)&&b.textContent.trim()===txt);if(!btn)throw Error('Missing '+txt+' in '+scope);btn.click()};
+ const enter=(s,v)=>{const n=$(s);if(!visible(n))throw Error('missing field '+s);n.value=v;n.dispatchEvent(new Event('input',{bubbles:true}));n.dispatchEvent(new Event('change',{bubbles:true}))};
+ const read=(k,f=null)=>JSON.parse(localStorage.getItem(k))??f;
+ const write=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+ const course='Learning & Memory. Quiz 1: Jan 14, 2027. Reflection: Jan 22, 2027. Midterm next Tuesday. Final: date TBD. Retrieval practice means trying to recall information before checking it. Rereading means looking at the notes again. Spaced practice means revisiting material across sessions.';
+ const key='fieldnote-syllabus-v1',tasks='aster-tasks-v1',decks='aster-study-decks-v1',reviews='aster-srs-v1',clock='aster-timer',log='aster-study-checkin-v1',plan='fieldnote-plan-v2';
+ const courseObj={name:'Learning & Memory',text:course,addedAt:1};
+ const layout=label=>{
+  const html=doc().documentElement;
+  ok(html.scrollWidth<=width+1,label+' width '+html.scrollWidth+'/'+width);
+  const dialog=$('#syllabus-dialog');
+  if(dialog?.open)ok(dialog.scrollWidth<=dialog.clientWidth+1,'setup fits');
+  if(!$('body.wb-app')&&!$('#fm-app'))ok(!$('script[src*="fieldnote-motion"]'),'lightweight core');
+ };
+ const open=async(page='index.html')=>{
+  const prev=doc();frame.src=page;
+  await wait(()=>doc()!==prev&&doc()?.readyState==='complete'&&$('#syllabus-dialog'),page);
+  await sleep(140);
+ };
+ const go=async id=>{click('.fn-navlinks [data-fn-route="'+id+'"]');await wait(()=>frame.contentWindow.location.hash==='#'+id&&doc()?.readyState==='complete'&&$('#syllabus-dialog'),id);await sleep(180)};
+ const file=async (name,text)=>{
+  const data=new DataTransfer();data.items.add(new File([text],name,{type:'text/plain'}));
+  const n=$('#syllabus-file');n.files=data.files;n.dispatchEvent(new Event('change',{bubbles:true}));await sleep(150);
+ };
+ const seed=()=>write(key,courseObj);
+ try{
+  note(test+' · '+width);
+  if(test==='setup'||test==='upload'||test==='sample'){
+   await open();ok($('#syllabus-dialog').open,'fresh setup');layout('onboarding');
+   if(shot)return;
+   $('#syllabus-dialog').dispatchEvent(new Event('cancel',{cancelable:true}));
+   ok($('#syllabus-dialog').open,'cancel cannot escape');
+   if(test==='sample'){
+    click('#syllabus-sample');await wait(()=>visible($('#fn-sandbox')),'temporary course');
+    ok(!read(key),'no sample in real storage');
+    click('#syllabus-actions .fn-solid');await wait(()=>visible($('#planning')),'sample planner');await sleep(120);
+    click('.fn-import input[type=checkbox]');byText('Approve selected','#planning');
+    ok(!read(tasks),'no sample tasks in real storage');
+    click('#fn-sandbox button');await wait(()=>!$('#fn-sandbox')&&$('#syllabus-dialog')?.open,'exit sample');
+    ok(!read(tasks)&&!read(key),'clean exit');
+   }else{
+    if(test==='upload'){
+     await file('blank.txt','');ok(!!$('#syllabus-status').textContent&&!read(key),'blank file rejected');
+     await file('class.exe',course);ok(!read(key),'unsupported file rejected');
+     await file('class.txt',course);
+    }else{
+     click('#syllabus-paste');enter('#syllabus-text','  ');click('#syllabus-write .fn-solid');
+     ok(!read(key)&&!!$('#syllabus-status').textContent,'blank paste rejected');
+     enter('#syllabus-text',course);click('#syllabus-write .fn-solid');
+    }
+    ok(read(key)?.text===course,'saved source');
+    ok(visible($('#syllabus-actions .fn-solid')),'starter options');
+    byText('Replace syllabus','#syllabus-actions');await file('bad.txt','');
+    ok(read(key).text===course,'invalid replacement preserves original');
+    click('#syllabus-close');await wait(()=>visible($('#fn-daily .fn-mast')),'return Today');
+    await open('index.html');await wait(()=>visible($('#fn-daily .fn-mast')),'return to edition');layout('returning');
+   }
+  }else if(test==='loop'){
+   await open();click('#syllabus-paste');enter('#syllabus-text',course);click('#syllabus-write .fn-solid');byText('Plan deadlines','#syllabus-actions');
+   await wait(()=>all('.fn-import').length===4,'dated and undated suggestions');
+   ok(all('.fn-import input[type=date]').map(x=>x.value).join(',')==='2027-01-14,2027-01-22,,','dates and uncertainty');
+   click('.fn-import input[type=checkbox]');enter('.fn-import input[type=date]','2027-01-15');enter('.fn-import input[type=text]','Edited quiz');
+   byText('Approve selected','#planning');ok(read(tasks).length===1&&read(tasks)[0].due==='2027-01-15','one selected deadline');
+   await open('study.html#planning');ok(all('.fn-import').length===3&&read(tasks).length===1,'no duplicate on reload');layout('planner');
+   await go('study-today');ok($('#fn-daily').textContent.includes('Edited quiz'),'Today has approved work');layout('today');
+   if(shot&&opts.get('image')==='today')return;
+   await go('study-sprint');await wait(()=>visible($('.fn-options button')),'practice ready');
+   ok(!$('#fn-quiz blockquote'),'no solution before attempt');
+   const choice=txt=>{const b=all('.fn-options button').find(b=>b.textContent.includes(txt));if(!b)throw Error('option '+txt);b.click()};
+   choice('looking at the notes');ok($('#fn-quiz').textContent.includes('belongs to Rereading')&&$('#fn-quiz blockquote').textContent.includes('recall'),'miss and contrasting explanation');layout('feedback');
+   if(shot)return;
+   ok(!read(decks),'no implicit review');byText('Save a review card','#fn-quiz');ok(read(decks)[0].cards.length===1,'one deliberate card');
+   byText('Next question','#fn-quiz');choice('looking at the notes');ok($('#fn-quiz').textContent.includes('That fits.'),'correct recall');
+   byText('Finish now','#fn-quiz');enter('#fn-quiz .fn-schedule input[type=text]','Recall the difference');
+   click('#fn-quiz .fn-schedule button');await wait(()=>visible($('#planning')),'session handoff');
+   ok(read(plan)[0].title==='Recall the difference','editable plan saved');
+   byText('Lock','#planning');await open('study.html#planning');ok(read(plan)[0].locked,'lock retained');
+   await open('study.html#reviews');byText('Reveal answer','#reviews');byText('Again tomorrow','#reviews');await open('study.html#reviews');
+   ok($('#reviews').textContent.includes('All caught up')&&Object.values(read(reviews))[0].at>Date.now(),'spaced review persisted');
+   await open('study.html#study-sprint');byText('Retry misses','#fn-quiz');ok($('#fn-quiz h2').textContent.includes('Which term'),'reversed retry');
+   await open('study.html#guide');ok($('#guide').textContent.includes('Retrieval practice'),'source guide');
+  }else if(test==='tools'){
+   seed();await open('index.html#notebook');enter('#noteTitle','Field test');enter('#noteBody','Recall means bringing an idea to mind.');
+   await open('index.html#notebook');ok($('#noteBody').value.includes('bringing an idea'),'Note reload');layout('notebook');
+   await go('desk');await wait(()=>visible($('.fn-desk canvas'))||!!$('.fn-desk canvas'),'desk mounted');
+   click('#diary-open-globe');const c=$('.fn-globe-dialog canvas');ok(visible(c)&&!$('.fn-find-mode'),'globe without quiz');
+   const rect=c.getBoundingClientRect(),cx=rect.left+rect.width/2,cy=rect.top+rect.height/2;
+   const fire=(type,x=0,y=0)=>c.dispatchEvent(new PointerEvent(type,{isPrimary:true,button:0,pointerId:1,clientX:cx+x,clientY:cy+y,bubbles:true}));
+   const point=(x,y)=>{fire('pointerdown',x,y);fire('pointerup',x,y)};
+   const pos=()=>$('.fn-place-info').textContent;
+   point(0,0);ok(pos().includes('0.00000, 0.00000'),'water at origin');click('.fn-pin-toggle');
+   const zero=pos();point(-rect.width*.47,-rect.height*.47);ok(pos()===zero,'outside ignored');
+   fire('pointerdown');fire('pointermove',30,10);fire('pointerup',30,10);ok(pos()===zero,'drag does not pin');
+   point(0,0);ok(pos()!==zero,'rotation affects coordinate');
+   enter('.fn-point-form [name=latitude]','15');enter('.fn-point-form [name=longitude]','20');click('.fn-point-form button');point(0,0);
+   ok(pos().includes('15.00000, 20.00000'),'land control point');
+   click('.fn-globe-copy');await sleep(120);ok($('.fn-globe-copied').textContent.includes('15.00000, 20.00000'),'copy or fallback matches');
+   enter('.fn-globe-places input','London');click('.fn-city-results button');click('.fn-route-start');enter('.fn-globe-places input','Tokyo');click('.fn-city-results button');
+   ok($('.fn-globe-route').textContent.includes('London to Tokyo'),'city route');
+   c.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));ok(pos().includes('Custom point'),'keyboard point');
+   await open('whiteboard.html');click('.wb-library-open');click('[data-wb-tool="flash"]');
+   $('#wb-canvas').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));enter('#wb-front','Term');enter('#wb-answer','Definition');click('#wb-edit-form button[type=submit]');
+   const count=()=>read('fieldnote.whiteboard.v1').boards[0].objects.length;
+   ok(count()===1&&!read(decks),'board-only flashcard');click('#wb-undo');ok(count()===0,'undo');click('#wb-redo');ok(count()===1,'redo');
+   await open('whiteboard.html');click('.wb-library-open');click('#wb-shelf-toggle');byText('Add to review','#wb-shelf');byText('Add to review','#wb-shelf');
+   ok(read(decks)[0].cards.length===1&&count()===1,'reopened board and explicit review deduplicated');layout('whiteboard');
+  }else if(test==='clock'){
+   seed();await open('index.html#focus');
+   click('[data-study-switch]');const original=read(clock);ok(original.min===25&&original.end>Date.now(),'25-minute switch');
+   await go('study-today');ok(read(clock).sessionId===original.sessionId,'same session across routes');
+   click('[data-study-switch]');ok(read(clock).paused&&read('fieldnote-study-mode-v1').phase==='break','five-minute break');
+   await go('focus');click('[data-study-switch]');ok(read(clock).sessionId===original.sessionId,'resume paused clock');
+   click('#resetTimer');ok(!read(clock).end&&!read(log,[]).length,'cancel does not log');
+   const second=document.createElement('iframe');second.src='study.html#study-today';document.body.append(second);await wait(()=>second.contentWindow.FieldnoteStudyLoop,'second context');
+   function controlled(id){write(clock,{sessionId:id,started:Date.now()-59000,end:Date.now()+1000,remaining:1,min:1,goal:'Synthetic goal'})}
+   controlled('two-contexts');await sleep(2400);
+   ok(read(log,[]).length===1&&read(log)[0].minutes===1,'one log across two contexts');
+   const receipt=()=>[doc(),second.contentDocument].filter(x=>x.getElementById('fn-receipt'));
+   ok(receipt().length===1,'one receipt');receipt()[0].getElementById('fn-receipt').remove();
+   click('#fn-quiet');controlled('silent');await sleep(2400);ok(read(log).length===2&&!receipt().length,'quiet logging');
+  }else if(test==='legacy'){
+   seed();const legacy={
+    'aster-note':{title:'Draft',body:'Original'},'aster-tasks-v1':[{id:'old',title:'Due yesterday',due:'2020-01-01',done:false}],
+    'aster-study-decks-v1':[{id:'legacy',name:'My deck',cards:[{id:'custom',q:'Term',a:'Meaning'}]}],
+    'aster-srs-v1':{'legacy:custom':{at:1,days:1}},
+    'fieldnote.whiteboard.v1':{id:'b1',boards:[{id:'b1',title:'Pinned board',objects:[]}],meta:{b1:{pinned:true}}},
+    'aster-timer':{min:25,remaining:300,end:0,paused:true,sessionId:'paused'}
+   };
+   Object.entries(legacy).forEach(([k,v])=>write(k,v));await open('index.html#notebook');
+   ok($('#noteBody').value==='Original','legacy notebook opened');enter('#noteBody','Edited');
+   await open('index.html#backup-tools');ok(read('aster-note').body==='Edited','legacy edit survived');
+   const win=frame.contentWindow;let blob;const real=win.URL.createObjectURL.bind(win.URL);
+   win.URL.createObjectURL=x=>{blob=x;return real(x)};
+   doc().addEventListener('click',e=>{if(e.target.download)e.preventDefault()},true);
+   click('#backup-download');if(!blob)throw Error($('#backup-status').textContent);
+   const raw=await blob.text(),data=JSON.parse(raw).data;
+   ok(Object.keys(legacy).every(k=>k in data)&&key in data,'legacy categories exported');
+   frame.src='about:blank';await sleep(150);
+   for(const k of Object.keys(data))localStorage.removeItem(k);
+   await open();byText('Restore a backup','#syllabus-dialog');enter('#backup-paste',raw);click('#backup-preview');
+   ok(!read(key)&&visible($('#backup-restore')),'restore preview only');byText('Back to setup','#syllabus-dialog');ok(!read(key),'cancel did not change local records');
+   byText('Restore a backup','#syllabus-dialog');click('#backup-restore');await wait(()=>read(key)&&visible($('#fn-daily .fn-mast')),'restore and return');
+   ok(read('aster-note').body==='Edited'&&read(decks)[0].cards.length===1&&read('fieldnote.whiteboard.v1').meta.b1.pinned&&read(clock).paused&&!read(log,[]).length,'restored records, no false completion');
+  }
+  note('PASS '+test);
+ }catch(e){note('FAIL '+test+' '+e.message+' '+e.stack.split('\n').slice(0,3).join(' '))}
+})();
+</script></body></html>

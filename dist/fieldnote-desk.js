@@ -245,7 +245,7 @@ canvas.addEventListener("keydown",e=>{
  if(e.key==="Enter"||e.key===" "){e.preventDefault();selectPoint([angle,latitude]);return}if(!delta)return;e.preventDefault();turn(...delta);
 });
 let spin;
-canvas.addEventListener("pointerdown",e=>{if(!e.isPrimary||e.button!==0)return;spin={x:e.clientX,y:e.clientY,moved:0,id:e.pointerId};canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener("pointerdown",e=>{if(!e.isPrimary||e.button!==0)return;spin={x:e.clientX,y:e.clientY,moved:0,id:e.pointerId};if(e.isTrusted)canvas.setPointerCapture(e.pointerId)});
 canvas.addEventListener("pointermove",e=>{if(!spin||spin.id!==e.pointerId)return;const dx=e.clientX-spin.x,dy=e.clientY-spin.y;spin.moved+=Math.hypot(dx,dy);if(spin.moved>4)turn(-dx*.65,dy*.5);spin.x=e.clientX;spin.y=e.clientY});
 canvas.addEventListener("pointerup",e=>{
  if(spin?.id!==e.pointerId)return;

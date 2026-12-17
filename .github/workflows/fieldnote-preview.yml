@@ -19,3 +19,11 @@ jobs:
           if [ -f scripts/preview-check.sh ]; then
             bash scripts/preview-check.sh
           fi
+      - name: Keep fictional preview evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: fieldnote-preview
+          path: preview-evidence/
+          retention-days: 7
+          if-no-files-found: warn
