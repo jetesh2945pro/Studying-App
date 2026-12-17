@@ -132,6 +132,7 @@ window.FieldnotePlannerPanel = (ctx) => {
     const name=what.value.trim(), current=rows(taskKey);
     if(!name) return;
     if(due.value&&!valid(due.value)){status.textContent='Choose a valid date.';return}
+    if(current.some(t=>!t.done&&t.title.trim().toLowerCase()===name.toLowerCase()&&t.due===due.value)){status.textContent='Already on your list.';return}
     if(current.length>=200){status.textContent='The list is full. Remove an old reminder first.';return}
     filter='open';
     commit([...current,{id:crypto.randomUUID(),title:name,due:due.value,done:false}],'Reminder added.','fn-reminder-input');

@@ -44,6 +44,8 @@
     const toTask = async (value, b, due = "") => {
       const txt=value.trim();
       if (!txt) { status.textContent='Write an action first.'; return; }
+      const reminders=JSON.parse(localStorage.getItem('aster-tasks-v1')||'[]');
+      if(reminders.some(t=>!t.done&&t.title.trim().toLowerCase()===txt.toLowerCase()&&t.due===due)){status.textContent='Already in Plan for this date.';return false}
       if (!addTask) { status.textContent='The planner is unavailable in this view.'; return; }
       b.disabled=true;
       try {

@@ -21,7 +21,7 @@ function more(label,...children){const d=el('details');d.append(el('summary',lab
 function notify(text){
  let n=$('fn-notice');
  if(!n){n=el('div');n.id='fn-notice';n.setAttribute('role','status');document.body.append(n)}
- n.textContent=text;n.hidden=false;clearTimeout(notify.clock);notify.clock=setTimeout(()=>n.hidden=true,4200);
+ n.textContent=text;n.hidden=false;clearTimeout(notify.clock);notify.clock=setTimeout(()=>n.hidden=true,2100);
 }
 function put(k,v){if(write(k,v))return true;notify('Could not save. Check available storage before leaving.');return false}
 const pref=patch=>put(PREF,{...settings(),...patch});
@@ -62,7 +62,7 @@ function cardEditor(c,after){
   if(!deckSave(q.value,a.value,c.origin||{label:c.label||'Manual card',excerpt:c.source||''}))return;
   save.textContent='Saved';save.disabled=true;after?.();
  });
- const edit=more('Edit card before saving',field('Question',q),field('Checked answer',a));
+ const edit=disclosure('Edit card before saving',field('Question',q),field('Checked answer',a));
  const box=el('div','','fn-card-editor');box.append(edit,actions(save,link('reviews','Open review')));return box;
 }
 function receipt(item){
@@ -90,13 +90,33 @@ function prefs(){
  const quiet=input('','checkbox');quiet.checked=!!cfg.quiet;quiet.onchange=()=>pref({quiet:quiet.checked});
  out.replaceChildren(actions(link('diary'),link('board'),link('lab'),link('backup-tools','Move my data'),link('motion')),more('Workspace preferences',field('Open Fieldnote to',home),field('Quiet Focus receipts',quiet),link('planning','Study availability')));
 }
+const PROGRESS='fn-progress-v3';
+function progress(){
+ const ids=new Set(material().cards.map(c=>c.id));
+ return rows(PROGRESS).filter(r=>ids.has(r.id)).sort((a,b)=>a.due.localeCompare(b.due)||b.misses-a.misses)
+}
+function record(c,right,response,days){
+ const all=rows(PROGRESS),old=all.find(r=>r.id===c.id),streak=right?(old?.streak||0)+1:0;
+ if(!old&&all.length>=500){notify('Progress is full. Export a backup before adding topics.');return}
+ const item={id:c.id,q:c.q,term:c.term,answer:c.answer,source:c.source,label:c.label,
+  attempts:(old?.attempts||0)+1,misses:(old?.misses||0)+Number(!right),streak,
+  lastMiss:right?old?.lastMiss||'':response||'Skipped',due:C.add(C.day(),days??(right?Math.min(30,2**streak):0))};
+ put(PROGRESS,[item,...all.filter(x=>x.id!==item.id)])
+}
+function needsWork(){return progress().filter(x=>x.misses&&x.streak<2)}
+function disclosure(label,...children){
+ const wrap=el('div','','fn-disclosure'),box=el('div'),toggle=button(label,()=>{box.hidden=!box.hidden;toggle.setAttribute('aria-expanded',String(!box.hidden));toggle.textContent=box.hidden?label:label==='Reveal answer'?'Hide answer':'Close editor'});
+ box.hidden=true;toggle.setAttribute('aria-expanded','false');box.append(...children);wrap.append(toggle,box);return wrap
+}
 function today(){
  const out=$('fn-daily');if(!out||!syllabus())return;
  const now=C.day(),m=material(),tasks=openTasks(),daily=sessions(),last=recent(),logs=rows(LOG),todayLogs=logs.filter(x=>x.date===now);
  const cards=savedCards(),due=cards.filter(isDue),practice=run(),ready=!!practice&&!practice.finished;
  const other=rows('fieldnote-focus-recall-v1').filter(x=>x.due<=now).length;
  const legacy=Object.entries(read(SRS,{})).filter(([id,v])=>!id.startsWith(ID+':')&&!id.startsWith('mod1-psyc:seed')&&v?.at<=Date.now()).length;
- const next=C.recommend(tasks,read(NEXT,{}),now,due.length+other+legacy);
+ const forgotten=needsWork().filter(x=>x.due<=now&&!cards.some(c=>c.q===x.q));
+ const count=due.length+forgotten.length;
+ const next=C.recommend(tasks,read(NEXT,{}),now,count+other+legacy);
  const pending=m.dates.filter(x=>!rows(TASK).some(t=>t.id===x.id));
  const bar=el('div','','fn-datebar');
  const todayDate=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
@@ -108,8 +128,8 @@ function today(){
   heading=next.task.title;reason=next.why+(next.task.due?' · '+fmt(next.task.due):'');
   cta=button('Focus on this',()=>focusGoal(heading),true);
  }else if(next.review){
-  heading='Bring it back to mind.';reason=(due.length+other+legacy)+' prompts ready to revisit.';
-  cta=due.length?link('reviews','Review now',true):other?button('Resume recall',()=>openLog('focus-reviews'),true):link('study-drills','Study cards',true);
+  heading='Bring it back to mind.';reason=(count+other+legacy)+' prompts ready to revisit.';
+  cta=count?link('reviews','Review now',true):other?button('Resume recall',()=>openLog('focus-reviews'),true):link('study-drills','Study cards',true);
  }else if(daily.length&&daily[0].date<=now){
   heading=daily[0].title;reason='Planned session · '+daily[0].minutes+' min';cta=button('Start focus',()=>focusGoal(heading),true);
  }else if(pending.length){
@@ -130,18 +150,24 @@ function today(){
  for(const t of dated.slice(0,4)){const row=el('p',t.title);row.append(el('small',when(t.due),t.due<now?'fn-overdue':''));dates.append(row)}
  if(!dated.length)dates.append(p('No confirmed dates yet.'));
  dates.append(link('planning',pending.length?'Review suggestions':'Open planner'));
- practiceCol.append(head('Practice'),p(m.cards.length?m.cards.length+' source questions · '+due.length+' course cards due.':'Add notes with terms and explanations to make a quiz.'),link('study-sprint','Quick practice'),el('br'),link('guide','Study guide'));
- if(cards.length)practiceCol.append(el('br'),link('reviews','Review cards'));
+ practiceCol.append(head('Practice'),p(m.cards.length?m.cards.length+' source questions · '+count+' reviews due.':'Add notes with terms and explanations to make a quiz.'),link('study-sprint','Quick practice'),el('br'),link('guide','Study guide'));
+ if(cards.length||needsWork().length)practiceCol.append(el('br'),link('reviews','Review cards'));
  journal.append(head('Last session'));
  if(logs[0])journal.append(p(logs[0].topic+' · '+logs[0].minutes+' min'),sub(fmt(logs[0].date)),p(logs[0].next||logs[0].learned||''));
  else journal.append(p('Your study log will appear here after a Focus session or check-in.'));
  journal.append(button('Study check-in',()=>openLog('study-log')));
  columns.append(dates,practiceCol,journal);
  out.replaceChildren(mast,bar);
- if(settings().home!=='today'&&Object.hasOwn(S.pages,last)&&last!=='study-today'){
-  const back=link(last,'Resume '+S.pages[last][0]);back.className='fn-resume-link';out.append(back);
- }
- out.append(front,columns);
+ const resume=el('section','','daily-resume'),timer=read('aster-timer'),running=timer?.paused||timer?.end>Date.now();
+ const target=running?'focus':ready?'study-sprint':Object.hasOwn(S.pages,last)&&!['study-today','tools','planning'].includes(last)?last:count?'reviews':m.cards.length?'study-sprint':'notebook';
+ const desc=running?(timer.goal||'Focus timer'):ready?('Question '+Math.min(practice.at+1,practice.order.length)+' of '+practice.order.length+' · '+(modes.find(x=>x[0]===practice.mode)?.[1]||'Practice')):S.pages[target][0];
+ resume.append(sub(ready||running?'In progress':'Your workspace'),head(desc),link(target,'Continue →',true));
+ if(ready&&running)resume.append(link('study-sprint','Resume question '+(practice.at+1)));
+ if(last==='notebook'&&target!=='notebook')resume.append(link('notebook','Return to notes'));
+ const strip=el('div','','daily-strip');strip.append(link('planning',tasks.length+' open tasks'),link('reviews',count+' due for review'),link('focus',todayLogs.reduce((n,x)=>n+x.minutes,0)+' min focused'));
+ side.remove();front.append(resume);out.append(strip,front,columns);
+ if(daily.length)journal.append(head('Next session'),link('planning',daily[0].title+' · '+when(daily[0].date)));
+ else journal.append(link('planning','Plan a session'));
 }
 function openLog(k){
  $('fn-log-tools').open=true;location.hash=k;
@@ -163,6 +189,7 @@ function scheduleForm(session={},done=()=>{},parent=null){
  form.onsubmit=e=>{
   e.preventDefault();if(!titleField.value.trim()||!C.valid(date.value))return;
   const all=rows(PLAN);
+  if(session.id&&all.find(x=>x.id===session.id)?.locked){notify('Unlock this session before editing.');return}
   const s={...session,id:session.id||crypto.randomUUID(),title:titleField.value.trim(),date:date.value,minutes:Number(mins.value),locked:lock.checked,done:false};
   if(!session.id&&all.some(x=>x.title===s.title&&x.date===s.date&&!x.done)){notify('Already planned for that date.');return}
   if(!session.id&&all.length>=240){notify('Session list full. Finish or remove an old plan.');return}
@@ -180,12 +207,64 @@ function plannerChoices(label,name,options,initial,change){
  }
  return group;
 }
+function weekly(cfg,sched,tasks,mode){
+ const today=C.day(),budget=cfg.minutes||25,available=cfg.days||[0,1,2,3,4,5,6];
+ const box=el('section','','week-plan'),slots=Array.from({length:7},(_,i)=>{
+  const date=C.add(today,i),capacity=available.includes(new Date(date+'T12:00').getDay())?budget:0;
+  const used=sched.filter(s=>s.date===date).reduce((n,s)=>n+s.minutes,0);
+  return {date,used,capacity,free:capacity-used}
+ });
+ const exam=tasks.find(t=>t.due&&t.due>=today&&/exam|quiz|midterm|final|test/i.test(t.title));
+ box.append(sub('Next seven days'),head('Study budget'));
+ if(exam)box.append(p(exam.title+' · '+Math.round((new Date(exam.due+'T12:00')-new Date(today+'T12:00'))/86400000)+' days left'));
+ const meter=el('div','','week-meter');
+ for(const s of slots){
+  const cell=el('div');cell.append(el('strong',new Date(s.date+'T12:00').toLocaleDateString(undefined,{weekday:'short'})),el('span',s.used+' / '+s.capacity));
+  if(s.free<0)cell.className='over';meter.append(cell);
+ }
+ box.append(meter,sub('Scheduled / available minutes. Locked sessions stay in place.'));
+ const missed=sched.filter(s=>s.date<today);
+ for(const x of missed.filter(s=>s.locked))box.append(p('Locked and overdue · '+x.title));
+ for(const s of slots.filter(x=>x.free<0))box.append(p(fmt(s.date)+' exceeds availability by '+(-s.free)+' min.'));
+ if(mode==='manual')return box;
+ const ideas=[],unplaced=[],snapshot=JSON.stringify(rows(PLAN)),pool=slots.slice();
+ function offer(title,minutes,due,reason,prior){
+  title=title.slice(0,160);
+  if(!prior&&sched.some(s=>s.title===title))return;
+  const slot=pool.filter(s=>s.free>=minutes&&(!due||s.date<=due)).sort((a,b)=>b.free-a.free||a.date.localeCompare(b.date))[0];
+  if(!slot){unplaced.push(title);return}
+  slot.free-=minutes;ideas.push({title,minutes,date:slot.date,reason,prior})
+ }
+ const length=Math.min(20,budget);
+ if(mode==='adaptive')for(const x of missed.filter(s=>!s.locked))offer(x.title,x.minutes,'','Catch up from '+fmt(x.date),x);
+ for(const t of tasks.filter(x=>x.due&&x.due<=C.add(today,7)).slice(0,5))offer('Prepare · '+t.title,length,t.due<today?'':t.due,when(t.due));
+ if(mode==='adaptive')for(const w of needsWork().slice(0,3))offer('Retry '+w.term,Math.min(10,budget),'',w.misses+' missed attempts');
+ if(!ideas.length&&!unplaced.length&&tasks[0])offer('Study · '+tasks[0].title,length,'','Next open task');
+ if(unplaced.length)box.append(p('No free slot · '+unplaced.join(', ')+'. Adjust availability or schedule manually.'));
+ if(!ideas.length)return box;
+ const draft=el('div');draft.hidden=true;
+ for(const obj of ideas){
+  const check=input('','checkbox');check.checked=true;obj.check=check;
+  draft.append(field(fmt(obj.date)+' · '+obj.minutes+' min · '+obj.title+' ('+obj.reason+')',check))
+ }
+ const toggle=button('Preview week · '+ideas.length,()=>{draft.hidden=!draft.hidden;toggle.setAttribute('aria-expanded',String(!draft.hidden))});
+ draft.append(button('Approve selected sessions',()=>{
+  const latest=rows(PLAN);
+  if(JSON.stringify(latest)!==snapshot||JSON.stringify(settings())!==JSON.stringify(cfg)){planner();notify('Plan changed. Check the new suggestions.');return}
+  for(const x of ideas.filter(x=>x.check.checked)){
+   if(x.prior){const old=latest.find(s=>s.id===x.prior.id);if(old&&!old.locked)old.date=x.date}
+   else latest.push({id:crypto.randomUUID(),title:x.title,date:x.date,minutes:x.minutes,locked:false,done:false})
+  }
+  if(latest.length>240)return notify('Not enough space for these sessions.');
+  if(put(PLAN,latest)){planner();notify('Study plan updated.')}
+ },true));box.append(toggle,draft);return box
+}
 function planner(){
  const out=$('planning');if(!out||!syllabus())return;
  const m=material(),all=rows(TASK),tasks=openTasks(),cfg=settings(),pending=m.dates.filter(d=>!all.some(t=>t.id===d.id)),sched=sessions(),mode=cfg.mode||'adaptive';
  out.replaceChildren(sub('Planner · '+m.name),title('Make a plan.'));
  const panel=window.FieldnotePlannerPanel?.({tasks:all.filter(Boolean),sessions:sched,rows,read,put,taskKey:TASK,refresh:planner,notify,today:C.day(),valid:C.valid});
- if(panel)out.append(panel);
+ if(panel)out.append(panel);out.append(weekly(cfg,sched,tasks,mode));
  out.append(head('Syllabus deadlines'),p('Only checked items are added. Edit a date or leave it blank for an undated task.'));
  const choices=[];
  for(const t of pending){
@@ -240,7 +319,7 @@ function planner(){
   for(const s of sessions()){
    const row=line(),info=el('div');info.append(el('strong',s.title),sub(when(s.date)+' · '+s.minutes+' min'+(s.locked?' · Locked':'')));
    const update=patch=>{if(put(PLAN,rows(PLAN).map(x=>x.id===s.id?{...x,...patch}:x)))planner()};
-   row.append(info,actions(button('Edit',()=>row.replaceWith(scheduleForm(s,()=>planner()))),button(s.locked?'Unlock':'Lock',()=>update({locked:!s.locked})),button('Done',()=>update({done:true}))));
+   row.append(info,actions(...(s.locked?[]:[button('Edit',()=>row.replaceWith(scheduleForm(s,()=>planner())))]),button(s.locked?'Unlock':'Lock',()=>update({locked:!s.locked})),button('Done',()=>update({done:true}))));
    list.append(row);
   }
  }
@@ -287,17 +366,42 @@ function guide(){
 }
 function reviews(){
  const out=$('reviews');if(!out)return;
- const cards=savedCards(),due=cards.filter(isDue);
- out.replaceChildren(sub('Course review'),title(due.length?due.length+' ready now.':'All caught up.'),actions(link('study-sprint','Practice'),link('study-drills','All decks'),link('planning','Plan next review')));
- if(!cards.length){out.append(p('No cards saved here yet. Save one after a question or add your own.'),cardEditor({}));return}
- for(const c of [...due,...cards.filter(c=>!isDue(c))]){
-  const k=ID+':'+c.id,prior=read(SRS,{})[k],days=Math.min(60,Math.max(2,(prior?.days||1)*2));
+ const stats=progress(),misses=stats.filter(x=>x.misses),saved=savedCards();
+ const cards=[...saved,...misses.filter(x=>!saved.some(s=>s.q===x.q)).map(x=>({id:'mistake-'+x.id,q:x.q,a:x.answer,origin:{label:x.label,excerpt:x.source},auto:x}))];
+ const ready=c=>c.auto?c.auto.due<=C.day():isDue(c),due=cards.filter(ready);
+ const exam=openTasks().find(t=>t.due&&t.due>=C.day()&&/test|exam|quiz|final|midterm/i.test(t.title));
+ const mastered=stats.filter(s=>s.streak>=2).length,all=material().cards.length;
+ out.replaceChildren(sub('Course review'),title(due.length?due.length+' ready now.':'All caught up.'),actions(link('study-sprint','Practice'),link('study-drills','All decks')));
+ const overview=el('div','','fn-learning');
+ overview.append(head('Mistakes & readiness'),p(mastered+' of '+all+' topics recalled twice in a row · '+misses.length+' with prior mistakes'),sub('Based on practice, including self-checks. Not an exam score.'));
+ if(exam)overview.append(p(exam.title+' · '+when(exam.due)));
+ const weak=needsWork(),draft=weak[0]||misses[0];
+ const plan=button('Plan next review',()=>{form.hidden=!form.hidden;if(!form.hidden)form.querySelector('input').focus()});
+ const form=scheduleForm({title:draft?('Retry '+draft.term).slice(0,160):'Review saved cards',date:draft&&draft.due>C.day()?draft.due:C.add(C.day(),1)},()=>location.hash='planning');form.hidden=true;
+ overview.append(actions(plan,button('Topic history',()=>{historyBox.hidden=!historyBox.hidden})),form);
+ const historyBox=el('div');historyBox.hidden=true;
+ for(const x of stats)historyBox.append(p(x.term+' · '+x.misses+' missed in '+x.attempts+' attempts · '+x.streak+' correct in a row'));
+ if(!stats.length)historyBox.append(p('Answer a practice question to start your history.'));
+ overview.append(historyBox);out.append(overview);
+ if(!cards.length){out.append(p('Missed questions will appear here. You can also make your own card.'),cardEditor({}));return}
+ for(const c of [...due,...cards.filter(c=>!ready(c))]){
+  const k=ID+':'+c.id,prior=read(SRS,{})[k],stat=stats.find(x=>x.q===c.q),days=Math.min(60,Math.max(2,(prior?.days||1)*2));
   const row=el('article','','fn-review');
-  function reschedule(n){const date=C.add(C.day(),n);if(put(SRS,{...read(SRS,{}),[k]:{at:+new Date(date+'T00:00:00'),days:n}})){reviews();notify('Next review · '+fmt(date));document.dispatchEvent(new Event('fieldnote-decks-change'))}}
-  row.append(sub(isDue(c)?'Due now':'Next · '+fmt(C.day(new Date(prior.at)))),head(c.q));
-  const reveal=more('Reveal answer',p(c.a),actions(button('Again tomorrow',()=>reschedule(1)),button('Remembered · '+days+' days',()=>reschedule(days),true)));
-  if(c.origin){reveal.append(sub(c.origin.label),el('blockquote',c.origin.excerpt));if(c.origin.label==='Notebook')reveal.append(link('notebook','Open source note'))}
-  row.append(reveal,button('Postpone one day',()=>reschedule(1)));out.append(row);
+  function reschedule(n,mark){
+   const date=C.add(C.day(),n);
+   if(!c.auto&&!put(SRS,{...read(SRS,{}),[k]:{at:+new Date(date+'T00:00:00'),days:n}}))return;
+   const source=material().cards.find(x=>x.q===c.q);
+   if(source&&mark!=null)record(source,mark,stat?.lastMiss||'Recall check',n);
+   else if(c.auto)put(PROGRESS,rows(PROGRESS).map(x=>x.id===c.auto.id?{...x,due:date}:x));
+   reviews();notify('Next review · '+fmt(date));document.dispatchEvent(new Event('fieldnote-decks-change'))
+  }
+  row.append(sub(ready(c)?'Due now':'Next · '+fmt(c.auto?.due||C.day(new Date(prior.at)))),head(c.q));
+  const reveal=disclosure('Reveal answer',p(c.a));
+  const box=reveal.lastChild;
+  if(stat?.lastMiss)box.append(sub('Previous miss · '+stat.lastMiss));
+  if(c.origin){box.append(sub(c.origin.label),el('blockquote',c.origin.excerpt));if(c.origin.label==='Notebook')box.append(link('notebook','Open source note'))}
+  box.append(actions(button('Again tomorrow',()=>reschedule(1,false)),button('Remembered · '+days+' days',()=>reschedule(days,true),true)));
+  row.append(reveal,button('Postpone one day',()=>reschedule(1)));out.append(row)
  }
 }
 const modes=[['adaptive','Adaptive'],['tutor','Tutor'],['recall','Flashcards'],['written','Short answer'],['exam','Mock exam']];
@@ -311,7 +415,8 @@ function practice(){
  const byId=id=>cards.find(c=>c.id===id);
  const prior=run();
  function begin(mode='adaptive',retry=null){
-  const ids=retry||cards.map(c=>c.id);
+  const weak=mode==='adaptive'?needsWork().filter(r=>r.due<=C.day()).map(r=>r.id):[];
+  const ids=retry||[...new Set([...weak,...cards.map(c=>c.id)])];
   const order=ids.slice(0,mode==='adaptive'?4:20);
   const r={source:m.id,mode,order,answers:[],at:0,misses:[],retry:!!retry,finished:false,deadline:mode==='exam'?Date.now()+order.length*60000:0};
   if(put(RUN,r))practice();
@@ -342,6 +447,7 @@ function practice(){
   }
   section.append(p('Expected · '+solution),el('blockquote',c.source),sub(c.label));
   if(!response.right) section.append(p('Try explaining why “'+c.term+'” fits this excerpt before you move on.'));
+  if(!response.right)section.append(sub('Recorded in Mistakes'),link('reviews','Review mistakes →'));
   section.append(cardEditor(c));return section;
  };
  if(state.finished){
@@ -359,6 +465,7 @@ function practice(){
  const advance=()=>{state.at++;delete state.draft;delete state.revealed;if(state.at>=queue.length)state.finished=true;persist()};
  const answer=(right,text,choice='',self=false)=>{
   if(state.answers[i])return;
+  record(c,right,text);
   state.answers.push({id:c.id,right,text,choice,self});
   if(!right&&!state.misses.includes(c.id))state.misses.push(c.id);
   if(exam)advance();else persist();
