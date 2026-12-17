@@ -59,6 +59,17 @@ await test('research',async({p,go,seed,click,L,get})=>{
 await test('pdf-failure',async({p,go,L})=>{
 await go('index.html');await p.route('**/pdfjs/**',r=>r.abort());await L('#syllabus-file').setInputFiles({name:'failed.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.5')});await p.getByText(/lacks the optional PDF/).first().waitFor()
 });
+await test('layout',async({go,seed,p,L,click})=>{
+ await seed();
+ for(const url of ['study.html#study-today','study.html#study-sprint','study.html#reviews','study.html#planning','index.html#check','index.html#desk','motion-studio.html']){
+  await go(url);assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),url+' width');
+  assert.equal(await p.locator('select:visible').count(),0,url+' dropdowns');
+  if(url==='index.html#desk'){
+    await L('.fn-object .fn-open').waitFor();
+    assert(await p.evaluate(()=>[...document.querySelectorAll('.fn-object .fn-open,.fn-object .fn-grip')].every(a=>{const r=a.getBoundingClientRect();const n=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return r.top>innerHeight||r.bottom>innerHeight||!!(n&&a.contains(n))})), 'Desk controls')
+  }
+ }
+});
 await test('migration',async({p,go,click,L,get,seed})=>{
 const old='http://127.0.0.1:8252/';
 await p.goto(old+'index.html');

@@ -274,14 +274,18 @@ const node=document.createElement("div");node.className="fn-object fn-object-"+i
 const open=document.createElement(link?"a":"button");if(link)open.href=link;else{open.type="button";open.addEventListener("click",()=>openGlobe(open))}open.className="fn-open";open.innerHTML='<span aria-hidden="true">'+icon+'</span><strong>'+name+'</strong>';
 const grip=document.createElement("button");grip.type="button";grip.className="fn-grip";grip.textContent="⠿";grip.setAttribute("aria-label","Move "+name+" with arrow keys or drag");
 node.append(open,grip);stage.append(node);
-let pos=[x,y],drag;
-const apply=(a,b,save)=>{pos=[Math.max(13,Math.min(87,Math.round(a/2)*2)),Math.max(15,Math.min(83,Math.round(b/2)*2))];node.style.left=pos[0]+"%";node.style.top=pos[1]+"%";if(save){layout[i]=pos;try{localStorage.setItem("fieldnote-desk-v1",JSON.stringify(layout))}catch{}status.textContent=name+" moved."}};
-const old=layout[i];apply(...(Array.isArray(old)&&old.length===2&&old.every(Number.isFinite)?old:[x,y]),false);
+const compact=()=>matchMedia('(max-width:600px)').matches;
+const start=()=>compact()?[[27,31],[27,71],[68,33],[71,72]][i]:[x,y];
+let pos=start(),drag;
+const apply=(a,b,save)=>{if(compact()){a=clamp(a,23,77);b=clamp(b,21,79)}pos=[Math.max(13,Math.min(87,Math.round(a/2)*2)),Math.max(15,Math.min(83,Math.round(b/2)*2))];node.style.left=pos[0]+"%";node.style.top=pos[1]+"%";if(save){layout[i]=pos;try{localStorage.setItem("fieldnote-desk-v1",JSON.stringify(layout))}catch{}status.textContent=name+" moved."}};
+const old=layout[i];apply(...(Array.isArray(old)&&old.length===2&&old.every(Number.isFinite)?old:start()),false);
 grip.addEventListener("keydown",e=>{const delta={ArrowLeft:[-4,0],ArrowRight:[4,0],ArrowUp:[0,-4],ArrowDown:[0,4]}[e.key];if(!delta)return;e.preventDefault();apply(pos[0]+delta[0],pos[1]+delta[1],true)});
 grip.addEventListener("pointerdown",e=>{drag=[e.clientX,e.clientY,...pos];node.classList.add("fn-held");stage.classList.add("fn-moving");grip.setPointerCapture(e.pointerId)});
 grip.addEventListener("pointermove",e=>{if(!drag)return;const bounds=stage.getBoundingClientRect();apply(drag[2]+100*(e.clientX-drag[0])/bounds.width,drag[3]+100*(e.clientY-drag[1])/bounds.height,false)});
 for(const event of ["pointerup","pointercancel","lostpointercapture"])grip.addEventListener(event,()=>{if(!drag)return;drag=null;node.classList.remove("fn-held");stage.classList.remove("fn-moving");apply(...pos,true)});
-return()=>apply(x,y,false);
+const sizingMode=matchMedia('(max-width:600px)');
+sizingMode.addEventListener('change',()=>apply(...(layout[i]||start()),false));
+return()=>apply(...start(),false);
 });
 host.querySelector(".fn-reset").addEventListener("click",()=>{size.value="100";resize();size.onchange();objects.forEach(reset=>reset());layout=[];try{localStorage.removeItem("fieldnote-desk-v1")}catch{}status.textContent="Study desk reset."});
 }

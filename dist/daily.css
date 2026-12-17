@@ -113,3 +113,11 @@ body #fn-wispr-footer{min-height:2px}
 body .fn-reader .fn-disclosure button{min-height:44px}
 body .fn-recovery{color-scheme:dark}
 body .fn-recovery pre{font:14px/1.45 ui-monospace,monospace;border-left:2px solid #a3cf91;padding-left:1em}
+
+@media(min-width:801px){
+ body .book-header #fn-notice:not([hidden]){position:absolute;inset:calc(100% + .25rem) .4rem auto auto;transform:none;box-shadow:0 3px 14px #0002}
+}
+@media(max-width:600px){
+ body.fn-home .fn-desk .fn-stage{min-height:368px}
+ body.fn-home .fn-desk .fn-object .fn-grip{min-width:35px;min-height:44px}
+}
