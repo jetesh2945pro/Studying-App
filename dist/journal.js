@@ -24,7 +24,20 @@ function capture(){
  what.id='j-what';date.id='j-date';what.required=true;
  const quick=el('div','','j-picks');
  for(const [t,d] of [['Today',0],['Tomorrow',1],['No date',null]])quick.append(button(t,()=>{date.value=d===null?'':C.add(C.day(),d)}));
- form.append(label,due,quick,el('button','Save reminder','j-hot'));body.append(form);what.focus();
+ const preview=el('output','','rc-preview'),suggest=button('',()=>{});
+ function display(){
+  const v=what.value.trim(),match=v.match(/^(.+?)\s+(today|tomorrow|\d{4}-\d\d-\d\d)$/i);
+  const d=match&&(/today/i.test(match[2])?C.day():/tomorrow/i.test(match[2])?C.add(C.day(),1):match[2]);
+  suggest.hidden=!d||!C.valid(d)||!!date.value;
+  if(!suggest.hidden){
+   suggest.textContent='Use '+d+' as the due date';
+   suggest.onclick=()=>{what.value=match[1];date.value=d;display();what.focus()}
+  }
+  preview.textContent=(v||'New reminder')+'  ·  '+(date.value?new Date(date.value+'T12:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',year:'numeric'}):'No date');
+  [...quick.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(date.value===[C.day(),C.add(C.day(),1),''][i])))
+ }
+ what.placeholder='Try “Read chapter 3 tomorrow”';what.oninput=date.oninput=quick.onclick=display;display();
+ form.append(label,suggest,due,quick,preview,el('button','Save reminder','j-hot'));body.append(form);what.focus();
  form.onsubmit=e=>{
   e.preventDefault();
   const title=what.value.trim(),due=date.value,all=list(tasks);
@@ -75,12 +88,17 @@ function design(){
  const r=recommend(),[tl,target]=input('I want to work on','text',r.target,160),[ml,minutes]=input('Minutes available','number',r.minutes);
  target.className='j-target';minutes.min=10;minutes.max=90;
  const picks=el('div','','j-picks'),alts=el('div','','j-picks'),why=el('p',r.why),steps=el('ol','','j-steps'),budget=el('strong','','j-budget');
+ const dial=el('input','','rc-dial');dial.type='range';dial.min=10;dial.max=90;dial.setAttribute('aria-label','Adjust study minutes');
+ const ribbon=el('div','','rc-ribbon');ribbon.setAttribute('aria-hidden','true');
+ dial.oninput=()=>{minutes.value=dial.value;update()};
  let draft=[];
  const paint=()=>{
-  steps.replaceChildren();budget.textContent=draft.reduce((n,x)=>n+x.m,0)+' min';
+  steps.replaceChildren();ribbon.replaceChildren();dial.value=minutes.value;dial.setAttribute('aria-valuetext',dial.value+' minutes');
+  draft.forEach(x=>{const part=el('i');part.style.flex=x.m;ribbon.append(part)});
+  budget.textContent=draft.reduce((n,x)=>n+x.m,0)+' min';
   draft.forEach((x,i)=>{
    const li=el('li');li.append(el('b',x.t),el('span',x.m+' min'));
-   if(i){const up=button('↑',()=>{[draft[i-1],draft[i]]=[draft[i],draft[i-1]];paint();steps.children[i-1].querySelector('button')?.focus()},'j-move');up.setAttribute('aria-label','Move '+x.t+' earlier');li.append(up)}
+   if(i){const up=button('↑',()=>{[draft[i-1],draft[i]]=[draft[i],draft[i-1]];paint();steps.children[Math.max(1,i-1)].querySelector('button')?.focus();status.textContent=x.t+' moved to step '+i},'j-move');up.setAttribute('aria-label','Move '+x.t+' earlier');li.append(up)}
    steps.append(li)
   })
  };
@@ -92,7 +110,7 @@ function design(){
  target.oninput=minutes.oninput=update;
  for(const n of [10,20,30,45,60])picks.append(button(n+' min',()=>{minutes.value=n;update()}));
  for(const t of new Set([...r.all,...r.booked].map(t=>t.title).concat(get().name)))alts.append(button(t,()=>{target.value=t.slice(0,160);update()}));
- body.append(tl,why,alts,ml,picks,budget,steps,button('Start this plan',()=>{
+ body.append(tl,why,alts,ml,dial,picks,budget,ribbon,steps,button('Start this plan',()=>{
   if(!draft.length){status.textContent='Choose a topic and 10–90 whole minutes.';return}
   const prior=current();
   if(prior&&!confirm('Replace your current step list? Completed study logs and planned dates will stay.'))return;

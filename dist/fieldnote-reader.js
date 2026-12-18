@@ -564,7 +564,7 @@ function practice(){
   else out.append(p('Say the answer to yourself before you turn the card over.'));
   if(exam){
    question.textContent='Name the term for “'+c.answer+'”.';
-   out.append(button('Submit answer',()=>answer(C.clean(answerField.value)===C.clean(c.term),answerField.value),true));
+   out.append(button('Submit answer',()=>{if(!answerField.value.trim()){notify('Write an answer or choose Skip.');answerField.focus();return}answer(C.clean(answerField.value)===C.clean(c.term),answerField.value)},true));
   }else if(state.revealed){
    answerField.readOnly=true;
    out.append(el('blockquote',c.source),sub('Check your own answer against the source.'),actions(button('I missed it',()=>answer(false,answerField.value,'',true)),button('I got it',()=>answer(true,answerField.value,'',true),true)));

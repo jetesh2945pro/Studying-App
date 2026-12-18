@@ -38,6 +38,9 @@ const mark=key=>document.querySelectorAll('[data-fn-route]').forEach(a=>{if(a.da
 const jump=node=>{if(node)requestAnimationFrame(()=>node.scrollIntoView({block:'start'}))};
 const resumeKey='fieldnote-recent-tool-v1';
 const resumeRoutes={
+ focus:['Focus','index.html#focus'],check:['Check','index.html#check'],desk:['Workspace','index.html#desk'],
+ reviews:['Review','study.html#reviews'],planning:['Plan','study.html#planning'],guide:['Study guide','study.html#guide'],
+ board:['Whiteboard','whiteboard.html'],motion:['Motion Studio','motion-studio.html'],
  'lab':['Search','./#lab'],'notebook':['Notebook','./#notebook'],'outlineTasks':['To-do','./#outlineTasks'],
  'study-today':['Today','study.html#study-today'],'study-sprint':['Study Sprint','study.html#study-sprint'],
  'study-drills':['Flashcards','study.html#study-drills'],'cornell':['Cornell notes','study.html#cornell'],
@@ -50,11 +53,13 @@ function renderResume(){
  if(!a)return;
  let previous;try{previous=localStorage.getItem(resumeKey)}catch{}
  const route=previous&&Object.hasOwn(resumeRoutes,previous)?resumeRoutes[previous]:null;
- a.hidden=!route;if(route){a.href=route[1];a.textContent='Continue '+route[0];}
+ a.hidden=!route;if(route){a.href=route[1];a.textContent='Continue '+route[0];a.setAttribute('aria-label',a.textContent);
+ const icon=document.createElement('span');icon.textContent='→';icon.setAttribute('aria-hidden','true');a.append(icon);
+ }else a.removeAttribute('href');
 }
 const names={research:'Search sources',notes:'Notebook',tasks:'To-do',check:'Check',focus:'Focus timer',plan:'Planner',saved:'Saved'};
 if(body.classList.contains('fn-home')){
- window.fnWorkspace=name=>{if(!names[name])return;record({research:'lab',notes:'notebook',tasks:'outlineTasks'}[name]);body.dataset.fnView='workspace';$('fn-work-title').textContent=names[name];mark(name==='notes'||name==='tasks'?'notebook':name==='research'?'lab':name==='focus'?'focus':'')};
+ window.fnWorkspace=name=>{if(!names[name])return;record({research:'lab',notes:'notebook',tasks:'outlineTasks',focus:'focus',check:'check'}[name]);body.dataset.fnView='workspace';$('fn-work-title').textContent=names[name];mark(name==='notes'||name==='tasks'?'notebook':name==='research'?'lab':name==='focus'?'focus':'')};
  function homeRoute(){
   const key=routeKey(), modes={check:'check',lab:'research',notebook:'notes',outlineTasks:'tasks',focus:'focus','saved-tool':'saved','planner-tool':'plan'};
   if(key==='check-downloads'||key==='privacy'||key==='backup-tools'){body.dataset.fnView=key==='check-downloads'?'check':key==='backup-tools'?'privacy':key;mark('');jump($(key));return}
@@ -63,7 +68,7 @@ if(body.classList.contains('fn-home')){
    else window.fnWorkspace(modes[key]);
    if(key==='outlineTasks')jump($(key));return;
   }
-  body.dataset.fnView='start';mark('');renderResume();
+  body.dataset.fnView='start';mark('');if(key==='desk')record('desk');renderResume();if(key==='diary')requestAnimationFrame(()=>{if(routeKey()==='diary')window.scrollTo(0,0)});
  }
  $('fn-focus-launch')?.addEventListener('click',()=>{
   location.hash='focus';

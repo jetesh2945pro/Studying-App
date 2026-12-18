@@ -55,6 +55,16 @@
  start.onclick=()=>{palette.close();Journal.plan()};capture.onclick=()=>{palette.close();Journal.capture()};
  const research=link('lab');research.textContent='Research sources ↗';research.onclick=()=>palette.close();
  quick.append(start,capture,research);
+ const ask=document.getElementById('coachOpen');
+ if(ask){
+  const help=node('button','Ask Fieldnote');help.id='rc-ask';
+  help.onclick=()=>{palette.close();if(document.getElementById('coachPanel').hidden)ask.click()};
+  quick.append(help);
+  const schedule=node('button','Schedule');schedule.id='rc-schedule';
+  schedule.onclick=()=>{help.click();const docs=document.getElementById('coachDocuments');if(!docs.open)document.getElementById('coachAttach').click();document.getElementById('coachFile').focus()};
+  quick.append(schedule)
+ }
+ if(['board','motion'].includes(S.route()))try{localStorage.setItem('fieldnote-recent-tool-v1',S.route())}catch{}
  palette.append(bar,quick,hint,list);document.body.append(palette);
  const pinned=node('div','','jump-pins');pinned.setAttribute('aria-label','Pinned tools');
  const readPins=()=>{const value=S.read(key,[]);return Array.isArray(value)?value.filter(k=>Object.hasOwn(paths,k)).slice(0,4):[]};
