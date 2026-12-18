@@ -29,15 +29,17 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
   await go('study.html#study-today');assert.match(await p.title(),/Study App/);
   assert.equal(await p.locator('#fn-wispr-footer').count(),0);
   assert.equal(await p.locator('.sa-status-board').count(),3);
+  assert.equal(await p.locator('.fn-nav [data-syllabus-open]:visible').count(),0);assert.equal(await p.locator('.sa-logo svg').count(),1);assert(await p.getByRole('switch',{name:'Study mode'}).isVisible());
   const trigger=p.getByRole('button',{name:'Settings',exact:true});await trigger.click();
   const settings=p.getByRole('dialog',{name:'Settings'});await settings.waitFor();
+  await settings.getByRole('group',{name:'Default study plan'}).getByRole('button',{name:'45 min',exact:true}).click();await settings.getByRole('group',{name:'Break duration'}).getByRole('button',{name:'10 min',exact:true}).click();assert.equal((await get('fieldnote-preferences-v2')).minutes,45);assert.equal((await get('fieldnote-preferences-v2')).breakMinutes,10);
   await settings.getByRole('button',{name:'Glacier',exact:true}).click();
   await settings.getByRole('button',{name:'Mint',exact:true}).click();
   assert.equal(await settings.getByRole('button',{name:'Mint',exact:true}).getAttribute('aria-pressed'),'true');
   await settings.getByRole('button',{name:'Close',exact:true}).click();await p.reload();
   assert.equal(await p.locator('html').getAttribute('data-sa-theme'),'glacier');
   assert.equal(await p.locator('.sa-logo').evaluate(x=>getComputedStyle(x).backgroundColor),'rgb(145, 219, 189)');
-  await trigger.click();await settings.getByRole('button',{name:'Reset appearance'}).click();await settings.getByRole('button',{name:'Close',exact:true}).click();
+  await trigger.click();await settings.getByRole('button',{name:'Reset appearance'}).click();await settings.getByRole('group',{name:'Default study plan'}).getByRole('button',{name:'30 min',exact:true}).click();await settings.getByRole('group',{name:'Break duration'}).getByRole('button',{name:'5 min',exact:true}).click();await settings.getByRole('button',{name:'Close',exact:true}).click();
  });
  await test('resume',async()=>{
  await go('index.html#notebook');const note='Memory 🧠 · hello 分析\n'.repeat(140);

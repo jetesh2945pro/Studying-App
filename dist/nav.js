@@ -174,9 +174,13 @@
  const make=(tag,text='',cls='')=>{const n=document.createElement(tag);n.textContent=text;n.className=cls;return n};
  const button=(name,fn,cls='')=>{const b=make('button',name,cls);b.type='button';b.addEventListener('click',fn);return b};
  const brand=nav.querySelector('.fn-brand,.wb-home')||nav.querySelector('a[href="./"],a[href="index.html#diary"]');
- if(brand){const mark=make('span','S','sa-logo');mark.setAttribute('aria-hidden','true');brand.querySelector('img')?.remove();brand.prepend(mark)}
+ if(brand){
+  const mark=make('span','','sa-logo');mark.setAttribute('aria-hidden','true');
+  mark.innerHTML='<svg viewBox="0 0 32 32" width="24" height="24" fill="none" aria-hidden="true"><path d="M6 9c0-2 1.7-3.6 3.7-3.6h14.8L26 9l-4 3.4H11c-1.2 0-2 .7-2 1.7s.8 1.7 2 1.7h10c3 0 5.3 2.1 5.3 5s-2.3 5.1-5.3 5.1H7L5.5 24l4.5-3.5h10.4c1.2 0 2-.7 2-1.7s-.8-1.7-2-1.7H11c-3 0-5-2-5-5V9Z" fill="currentColor"/><path d="M7 2.5h17M9 29.5h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity=".65"/></svg>';
+  brand.querySelector('img')?.remove();brand.prepend(mark)
+ }
  const dialog=make('dialog','','j-sheet sa-settings');dialog.setAttribute('aria-labelledby','sa-settings-title');const head=make('header'),title=make('h2','Settings');title.id='sa-settings-title';
- const trigger=button('Settings',()=>{if(!document.querySelector('dialog[open]'))dialog.showModal()},'sa-settings-open');trigger.setAttribute('aria-haspopup','dialog');
+ const trigger=button('Settings',()=>{if(!document.querySelector('dialog[open]')){syncPreferences();dialog.showModal()}},'sa-settings-open');trigger.setAttribute('aria-haspopup','dialog');
  const close=button('Close',()=>dialog.close());head.append(title,close);
  const blurb=make('p','Make your workspace yours. Appearance settings are saved on this device.');const status=make('p','','j-status');status.role='status';
  const themeGrid=make('div','','sa-choice-grid'),logoGrid=make('div','','sa-choice-grid');themeGrid.setAttribute('role','group');themeGrid.setAttribute('aria-label','Color theme');logoGrid.setAttribute('role','group');logoGrid.setAttribute('aria-label','Logo color');
@@ -188,7 +192,30 @@
  for(const [key,color] of Object.entries(logos))choice(logoGrid,'logo',key,key[0].toUpperCase()+key.slice(1),color);
  const motion=button('',()=>select({motion:!state.motion}),'sa-motion-toggle');
  const reset=button('Reset appearance',()=>select({theme:'ember',logo:'coral',motion:true}));
- dialog.append(head,blurb,make('h3','Theme'),themeGrid,make('h3','Logo color'),logoGrid,make('h3','Animation'),motion,reset,status);
- document.body.append(dialog);nav.append(trigger);apply();
- dialog.addEventListener('close',()=>trigger.focus());
+ const planGrid=make('div','','sa-choice-grid'),breakGrid=make('div','','sa-choice-grid'),prefs='fieldnote-preferences-v2',picks=[];
+ planGrid.setAttribute('role','group');planGrid.setAttribute('aria-label','Default study plan');
+ breakGrid.setAttribute('role','group');breakGrid.setAttribute('aria-label','Break duration');
+ const quiet=button('Quiet focus receipts',()=>setPreference('quiet',!S.settings().quiet),'sa-quiet');
+ function syncPreferences(){
+  const p=S.settings();for(const k of picks)k.b.setAttribute('aria-pressed',String((p[k.key]??(k.key==='minutes'?30:5))===k.value));
+  quiet.setAttribute('aria-pressed',String(!!p.quiet))
+ }
+ function setPreference(key,value){
+  if(!S.write(prefs,{...S.settings(),[key]:value})){status.textContent='Could not save study preferences.';return}
+  syncPreferences();status.textContent='Study preferences saved for your next session.';
+  window.dispatchEvent(new Event('journal-refresh'))
+ }
+ function prefChoices(grid,key,values){
+  for(const value of values){const b=button(value+' min',()=>setPreference(key,value),'sa-choice');grid.append(b);picks.push({b,key,value})}
+ }
+ prefChoices(planGrid,'minutes',[15,25,30,45,60,90]);prefChoices(breakGrid,'breakMinutes',[3,5,10,15]);
+ const course=button('Manage syllabus',()=>{dialog.close();S.open()});
+ const shortcuts=make('div','','sa-keylist');
+ for(const [key,label] of [['⌘ / Ctrl + K','Search'],['Alt + Shift + T','Today'],['Alt + Shift + P','Practice'],['Alt + Shift + N','Notebook']]){const row=make('div');row.append(make('kbd',key),make('span',label));shortcuts.append(row)}
+ dialog.append(head,blurb,make('h3','Theme'),themeGrid,make('h3','Logo color'),logoGrid,make('h3','Animation'),motion,reset,make('h3','Default study plan'),planGrid,make('h3','Break duration'),breakGrid,quiet,make('h3','Course material'),course,make('h3','Shortcuts'),shortcuts,status);
+ document.body.append(dialog);nav.append(trigger);
+ // Keep syllabus management reachable, without a separate Sample/Syllabus control in the header.
+ nav.querySelectorAll('[data-syllabus-open]').forEach(b=>{b.hidden=true;b.classList.add('sa-hidden-course')});
+ apply();syncPreferences();
+ dialog.addEventListener('close',()=>{if(!document.querySelector('dialog[open]'))trigger.focus()});
 })();
