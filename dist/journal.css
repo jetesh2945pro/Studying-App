@@ -256,3 +256,19 @@ body .jump-items a{justify-content:flex-start;min-width:0;text-align:left}
  body.fn-shell .fn-top.book-header .fn-navlinks a:not(.search-short){min-height:40px;padding-inline:8px}
  body :where(main,footer,dialog,.jump-pins,.wb-header,.fm-header,.fn-desk) a[href]:not(.skip):not(.sr):not([hidden]):not(.fn-brand):not(.fn-desk-notebook):not(#fn-resume):not(:has(>strong)):not(:has(>article)):not(:has(>h2)):not(:has(>h3)){min-height:40px}
 }
+
+/* Small screens must retain every direct study destination. Swiping the
+   navigation rail is preferable to hiding sections behind a menu. */
+@media(max-width:800px){
+ body.fn-shell .fn-top.book-header .fn-nav{flex-wrap:wrap}
+ body.fn-shell .fn-top.book-header .fn-navlinks{
+  display:flex!important;flex:1 1 100%;min-width:0;max-width:100%;
+  flex-wrap:nowrap!important;justify-content:flex-start;gap:5px;
+  overflow-x:auto!important;overflow-y:hidden;scrollbar-width:thin;padding:4px 2px;
+ }
+ body.fn-shell .fn-top.book-header .fn-navlinks a:not(.search-short){
+  display:inline-flex!important;flex:0 0 auto;min-height:42px;padding:6px 11px;
+ }
+ body.fn-shell .fn-top.book-header .fn-navlinks a.search-short{display:none!important}
+ body.fn-shell .fn-top.book-header .fn-nav .jump-key{flex:1 1 108px;width:auto}
+}

@@ -64,6 +64,7 @@ if(body.classList.contains('fn-home')){
   const key=routeKey(), modes={check:'check',lab:'research',notebook:'notes',outlineTasks:'tasks',focus:'focus','saved-tool':'saved','planner-tool':'plan'};
   if(key==='check-downloads'||key==='privacy'||key==='backup-tools'){body.dataset.fnView=key==='check-downloads'?'check':key==='backup-tools'?'privacy':key;mark('');jump($(key));return}
   if(modes[key]){
+   record(key);
    if(typeof show==='function'){show(modes[key]);if(['research','plan','saved'].includes(modes[key])&&typeof setMode==='function')setMode(modes[key]);}
    else window.fnWorkspace(modes[key]);
    if(key==='outlineTasks')jump($(key));return;
