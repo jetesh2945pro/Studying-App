@@ -13,7 +13,7 @@
   if(name==='Home')rail.prepend(a);else rail.append(a);
   if((name==='Home'&&onHome&&(!location.hash||location.hash==='#diary'))||(name==='Check'&&onHome&&location.hash==='#check'))a.setAttribute('aria-current','page');
  };
- addLink('Home','index.html#diary');addLink('Check','index.html#check');
+ addLink('Check','index.html#check');
  let form=root.querySelector('.fn-top-search');
  if(!form){
   form=document.createElement('form');form.className='fn-top-search';
@@ -109,13 +109,12 @@
  search.oninput=refresh;search.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();palette.close()}else if(e.key==='Enter')list.querySelector('a')?.click()};open.onclick=show;
  window.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'&&!e.isComposing){e.preventDefault();e.stopImmediatePropagation();if(palette.open)palette.close();else show()}},true);
  nav.append(open,pinned);refresh();
- open.textContent='Search';open.title='Search your work (⌘K or Ctrl K)';
+ open.textContent='Search';open.setAttribute('aria-label','Search');open.title='Search your work (⌘K or Ctrl K)';
  const help=document.querySelector('#fn-shortcuts-open');
  if(help){const shortcuts=node('button','Keyboard shortcuts');shortcuts.onclick=()=>{palette.close();help.click()};palette.append(shortcuts)}
  for(const a of document.querySelectorAll('a[href^="downloads/"]'))if(typeof window.previewAsset==='function'||!location.protocol.startsWith('file')){
   const unavailable=node('small',a.textContent+' · installer excluded from preview');a.replaceWith(unavailable)
  }
- if(rail&&matchMedia('(max-width:800px)').matches){const brand=nav.querySelector('.fn-brand');if(brand?.lastChild?.nodeType===3)brand.lastChild.textContent='Home'}
  const dock=node('nav','','fn-navlinks study-dock');dock.setAttribute('aria-label','Study navigation');
  for(const id of ['study-today','study-sprint','reviews','planning','tools'])dock.append(link(id));
  document.body.append(dock);

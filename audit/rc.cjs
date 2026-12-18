@@ -9,6 +9,22 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
  const L=s=>p.locator(s).first(),click=s=>L(s).click(),txt=t=>p.getByText(t,{exact:true}).filter({visible:true}).first().click(),go=async(path,base=host)=>{await p.goto(base+path);await p.waitForTimeout(280)},get=k=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),k),snap=name=>p.screenshot({path:'evidence/'+name+width+'.png'});
  const test=async(name,fn)=>{try{await fn();console.log('RC PASS',width,name)}catch(e){failures++;console.log('RC FAIL',width,name,e.stack.slice(0,1100));await snap('error'+name);await p.keyboard.press('Escape')}};
  await go('index.html');await p.evaluate(()=>localStorage.setItem('fieldnote-syllabus-v1',JSON.stringify({name:'Memory',text:'Recall means remembering without hints. Repetition means practicing repeatedly.',addedAt:1})));await p.goto('about:blank');
+ await test('navigation polish',async()=>{
+  await go('study.html#study-today');
+  const nav=p.getByRole('navigation',{name:'Main'}), find=p.getByRole('button',{name:'Search',exact:true});
+  assert.equal(await nav.getByRole('link',{name:'Home',exact:true}).count(),0);
+  for(const name of ['Today','Practice','Review','Plan','Notes','Workspace','Focus','Tools','Check']){
+   const a=nav.getByRole('link',{name,exact:true});assert(await a.isVisible());
+   assert.equal(await a.evaluate(e=>getComputedStyle(e).textDecorationLine),'none');
+   assert.equal(await a.evaluate(e=>getComputedStyle(e).borderTopStyle),'solid')
+  }
+  const size=await find.boundingBox();assert(size.width>=108&&size.height>=44&&size.x+size.width<=width+1);
+  await find.click();await p.getByRole('searchbox',{name:'Search your Fieldnote'}).fill('practice');
+  assert(await L('.jump-items').getByText('Practice',{exact:true}).isVisible());await p.keyboard.press('Escape');
+  await nav.getByRole('link',{name:'Practice',exact:true}).click();await p.waitForURL('**/study.html#study-sprint');
+  await nav.getByRole('link',{name:'Fieldnote Home'}).click();await p.waitForURL('**/index.html#diary');
+  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))
+ });
  await test('resume',async()=>{
  await go('index.html#notebook');const note='Memory 🧠 · hello 分析\n'.repeat(140);
  await L('#noteBody').fill(note);await p.waitForTimeout(650);
