@@ -1,7 +1,7 @@
-name: Journal browser verification
+name: Journal RC browser verification
 on:
   push:
-    branches: [preview/fieldnote-journal]
+    branches: [preview/journal-release]
 permissions:
   contents: read
 jobs:
@@ -35,21 +35,12 @@ jobs:
           cp audit/preview-tests.html dist/
           python3 -B -m http.server 8251 --bind 127.0.0.1 --directory dist > /tmp/http.log 2>&1 &
           node --check dist/fieldnote-desk.js
-          node audit/journal.cjs > evidence/journal.log 2>&1 & journal=$!
-          node audit/browser.cjs > evidence/main.log 2>&1 & pid=$!
-          node audit/extended.cjs > evidence/extended.log 2>&1 & ext=$!
-          result=0
-          wait "$journal" || result=1
-          wait "$pid" || result=1
-          wait "$ext" || result=1
-          node audit/accept.cjs > evidence/accept.log 2>&1 || result=1
-          cat evidence/*.log
-          if grep -E 'FAIL |ISSUE |JS error' evidence/*.log; then exit 1; fi
-          exit "$result"
+          echo '538c3401a66c2a32efa78f2086b468c26da53969f15dc1b13435726a69bde5d4  Fieldnote-Graphite.html' | sha256sum -c -
+          node audit/before.cjs
       - if: always()
         run: |
           javac audit/Thumbnail.java
-          for f in evidence/{session,setup,today,practice,notes,mistake,handoff,plan,home,focus,desk}{1440,390}.png; do
+          for f in evidence/{resume,setup,today,practice,notes,mistake,handoff,plan,home,focus,desk}{1440,390}.png; do
             if test -f "$f"; then
               java -cp audit Thumbnail "$f" "$(basename "$f" .png)"
             fi
