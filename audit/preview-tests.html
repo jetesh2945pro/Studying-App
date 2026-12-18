@@ -53,8 +53,8 @@
    if(test==='sample'){
     click('#syllabus-sample');await wait(()=>visible($('#fn-sandbox')),'temporary course');
     ok(!read(key),'no sample in real storage');
-    click('#syllabus-actions .fn-solid');await wait(()=>visible($('#planning')),'sample planner');await sleep(120);
-    click('.fn-import input[type=checkbox]');byText('Approve selected','#planning');
+    click('#syllabus-actions .fn-solid');await wait(()=>visible($('#planning')),'sample planner');
+    await wait(()=>visible($('.fn-import input[type=checkbox]')),'sample deadline controls ready');click('.fn-import input[type=checkbox]');byText('Approve selected','#planning');
     ok(!read(tasks),'no sample tasks in real storage');
     click('#fn-sandbox button');await wait(()=>!$('#fn-sandbox')&&$('#syllabus-dialog')?.open,'exit sample');
     ok(!read(tasks)&&!read(key),'clean exit');
