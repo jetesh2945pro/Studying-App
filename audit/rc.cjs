@@ -1,0 +1,51 @@
+const {chromium}=require('playwright-core'),assert=require('node:assert/strict'),fs=require('fs');
+(async()=>{
+ const b=await chromium.launch({channel:'chrome'}),host='http://127.0.0.1:8251/',key='aster-coach-schedule-v1';
+ let failures=0;
+ for(const width of [390,1440,320,1280,1920]){
+ const ctx=await b.newContext({viewport:{width,height:width<500?844:900},hasTouch:width<500,timezoneId:'America/New_York',reducedMotion:'reduce'});
+ await ctx.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:825')||r.request().url().startsWith('file:')?r.continue():r.abort());
+ const p=await ctx.newPage();p.setDefaultTimeout(3500);p.on('pageerror',e=>{failures++;console.log('JS error',e.message)});
+ const L=s=>p.locator(s).first(),click=s=>L(s).click(),txt=t=>p.getByText(t,{exact:true}).filter({visible:true}).first().click(),go=async(path,base=host)=>{await p.goto(base+path);await p.waitForTimeout(280)},get=k=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),k),snap=name=>p.screenshot({path:'evidence/'+name+width+'.png'});
+ const test=async(name,fn)=>{try{await fn();console.log('RC PASS',width,name)}catch(e){failures++;console.log('RC FAIL',width,name,e.stack.slice(0,1100));await snap('error'+name);await p.keyboard.press('Escape')}};
+ await go('index.html');await p.evaluate(()=>localStorage.setItem('fieldnote-syllabus-v1',JSON.stringify({name:'Memory',text:'Recall means remembering without hints. Repetition means practicing repeatedly.',addedAt:1})));await p.goto('about:blank');
+ await test('resume',async()=>{
+ await go('index.html#notebook');const note='Memory 🧠 · hello 分析\n'.repeat(140);
+ await L('#noteBody').fill(note);await p.waitForTimeout(650);
+ await click('.fn-brand');await L('#fn-resume').waitFor();await p.waitForTimeout(450);const card=L('#fn-resume');
+ assert.match(await card.innerText(),/Continue Notebook/);const r=await card.boundingBox();console.log('DIM',width,JSON.stringify(r));assert(r.width>=Math.min(300,width-72)&&r.height>=58);
+ await snap('resume');await card.focus();assert(await card.evaluate(x=>getComputedStyle(x).outlineStyle!=='none'));
+ await p.keyboard.press('Enter');await L('#noteBody').waitFor();assert.equal(await L('#noteBody').inputValue(),note);
+ await click('.fn-brand');await card.click({position:{x:r.width-9,y:12}});await L('#noteBody').waitFor();await p.reload();assert.equal(await L('#noteBody').inputValue(),note);
+ await go('index.html#focus');await click('.fn-brand');assert.match(await card.innerText(),/Focus/);
+ assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))
+ });
+ if(width>1500||width===1280){await ctx.close();continue}
+ await test('composer',async()=>{
+ await go('study.html#study-today');await click('#fn-daily .j-build');await L('.rc-dial').focus();await p.keyboard.press('Home');await p.keyboard.press('ArrowRight');assert.equal(await L('.j-budget').innerText(),'11 min');await txt('30 min');await snap('budget');await p.keyboard.press('Escape');
+ await click('#fn-daily .j-add');await L('#j-what').fill('Read chapter 3 tomorrow');await p.getByRole('button',{name:/Use .* as the due date/}).click();assert.equal(await L('#j-what').inputValue(),'Read chapter 3');await txt('Save reminder');assert.equal((await get('aster-tasks-v1'))[0].due,await p.evaluate(()=>FieldnoteCourse.add(FieldnoteCourse.day(),1)));await txt('Undo');assert.equal((await get('aster-tasks-v1')).length,0)
+ });
+ await test('schedule',async()=>{
+ await go('index.html#diary');await click('.jump-key');await click('#rc-schedule');
+ await L('#coachFile').setInputFiles({name:'class.ics',mimeType:'text/calendar',buffer:Buffer.from('BEGIN:VCALENDAR\nBEGIN:VEVENT\nSUMMARY:Memory workshop\nDTSTART;TZID=America/New_York:20350116T093000\nEND:VEVENT\nBEGIN:VEVENT\nSUMMARY:Earlier lab\nDTSTART:20350116T130000Z\nEND:VEVENT\nEND:VCALENDAR')});
+ await L('#coachSaveSchedule').waitFor();assert.equal(await get(key),null);await click('#coachSaveSchedule');const schedule=await get(key);assert.equal(schedule.length,2);
+ await click('#coachForgetDocument');await click('#coachAttach');
+ const ask=async()=>{await L('#coachQuestion').fill('What is my next event?');await p.keyboard.press('Enter');await L('#coachHistory').getByText(/Earlier lab/).first().waitFor();let s=await L('#coachHistory').innerText();assert(s.indexOf('Earlier lab')<s.indexOf('Memory workshop'))};await ask();await snap('ask');
+ await p.evaluate(()=>localStorage.setItem('aster-coach-history-v1','["private-chat-canary"]'));await click('#coachClose');await go('index.html#backup-tools');
+ const done=p.waitForEvent('download',{timeout:4800}).catch(()=>null);await click('#backup-download');const raw=fs.readFileSync(await (await done).path(),'utf8');assert(!raw.includes('private-chat-canary'));assert.deepEqual(JSON.parse(raw).data[key],schedule);
+ await go('index.html','http://127.0.0.1:8254/');assert.equal(await get(key),null);await txt('Restore a backup');
+ const preview=async raw=>{await L('#backup-paste').fill(raw);await click('#backup-preview')};
+ const restore=async()=>{await click('#backup-restore');await p.waitForTimeout(1050)};
+ await preview(raw);await restore();assert.deepEqual(await get(key),schedule);
+ await go('index.html#diary','http://127.0.0.1:8254/');await click('.jump-key');await click('#rc-ask');await ask();await click('#coachClose');
+ await go('index.html#backup-tools','http://127.0.0.1:8254/');
+ const incoming=items=>JSON.stringify({format:'fieldnote-study-backup',version:2,data:{[key]:items}});
+ for(const bad of [{date:'2035-02-31'},{zone:'Bad/Zone'},{time:'25:70'},{instant:'wrong'},{history:'secret'},{title:'x'.repeat(101)}]){
+ await preview(incoming([{...schedule[0],...bad}]));assert(await L('#backup-restore').isHidden())}
+ await preview(incoming(Array(61).fill(schedule[0])));assert(await L('#backup-restore').isHidden());
+ const conflict=[{...schedule[0],title:'Local physics'}];await preview(incoming(conflict));await restore();assert.deepEqual(await get(key),schedule);assert((await get('fn-copies-v3')).some(x=>x.key===key&&x.value[0].title==='Local physics'))
+ });
+ await ctx.close()
+ }
+ await b.close();if(failures)process.exitCode=1
+})().catch(e=>{console.error(e);process.exit(1)})

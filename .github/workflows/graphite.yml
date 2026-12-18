@@ -22,7 +22,14 @@ jobs:
           persist-credentials: false
           ref: 17873c985bf71145d27211ea754284ebec062dfa
           path: graphite
+      - uses: actions/checkout@v4
+        with:
+          ref: 14f04914b512ee46a33f5f679daa64fff38170e5
+          persist-credentials: false
+          path: control
       - run: |
+          python3 -B -m http.server 8255 --bind 127.0.0.1 --directory control/dist >/tmp/control.log 2>&1 &
+          python3 -B -m http.server 8254 --bind 127.0.0.1 --directory dist >/tmp/dest.log 2>&1 &
           python3 -B -m http.server 8253 --bind 127.0.0.1 --directory graphite/dist >/tmp/g.log 2>&1 &
           python3 -B -m http.server 8252 --bind 127.0.0.1 --directory previous/dist > /tmp/old.log 2>&1 &
           mkdir -p evidence
@@ -35,12 +42,11 @@ jobs:
           cp audit/preview-tests.html dist/
           python3 -B -m http.server 8251 --bind 127.0.0.1 --directory dist > /tmp/http.log 2>&1 &
           node --check dist/fieldnote-desk.js
-          echo '538c3401a66c2a32efa78f2086b468c26da53969f15dc1b13435726a69bde5d4  Fieldnote-Graphite.html' | sha256sum -c -
-          node audit/before.cjs
+          node audit/rc.cjs
       - if: always()
         run: |
           javac audit/Thumbnail.java
-          for f in evidence/{resume,setup,today,practice,notes,mistake,handoff,plan,home,focus,desk}{1440,390}.png; do
+          for f in evidence/err*.png evidence/{resume,ask,budget,session,setup,today,practice,notes,mistake,handoff,plan,home,focus,desk}{1440,390}.png; do
             if test -f "$f"; then
               java -cp audit Thumbnail "$f" "$(basename "$f" .png)"
             fi

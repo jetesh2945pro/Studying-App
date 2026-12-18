@@ -1,6 +1,7 @@
 'use strict';
 (() => {
  const groups={
+  'Ask · explicitly remembered schedule only':['aster-coach-schedule-v1'],
   'Grade Lab':['aster-grade-lab-v1'],'Saved research and plans':['prism-shelf','prism-plan'],
   'Mistakes and progress':['fn-progress-v3'],'Pinned tools':['fn-pins-v3'],'Recovery copies':['fn-copies-v3'],
   'Notebook':['aster-note','aster-notebook-vault-v1'],
@@ -32,13 +33,14 @@
  const optional=(v,fn)=>v===undefined||fn(v);
  const steps=x=>array(x.steps,100,s=>text(s,4000))&&array(x.done,100,d=>typeof d==='boolean')&&x.steps.length===x.done.length&&text(x.scope,100);
  const expected={
+  'aster-coach-schedule-v1':v=>docCoachCore.validSchedule(v),
   'prism-shelf':v=>array(v,30,x=>object(x)&&['plan','brief','source'].includes(x.kind)&&text(x.title,5000)&&(id(x.id)||Number.isSafeInteger(x.id)||text(x.id,500))&&(x.kind!=='plan'||steps(x))&&(!x.url||/^https?:[/][/]/i.test(x.url))),
   'prism-plan':x=>object(x)&&text(x.goal,4000)&&steps(x),
   'aster-grade-lab-v1':x=>object(x)&&array(x.rows,300,object)&&array(x.categories,12,object)&&x.categories.length>0,
   'fn-progress-v3':x=>array(x,500,r=>object(r)&&id(r.id)&&text(r.term,600)&&text(r.q,1000)&&text(r.answer,2000)&&date(r.due)&&Number.isInteger(r.misses)&&Number.isInteger(r.streak)&&Number.isInteger(r.attempts)),
   'fn-session-v1':x=>object(x)&&id(x.course)&&id(x.id)&&text(x.target,160)&&Number.isInteger(x.at)&&x.at>=0&&array(x.steps,5,s=>object(s)&&text(s.t,60)&&text(s.tip,480)&&['notebook','study-sprint','focus','reviews','planning'].includes(s.k)&&Number.isInteger(s.m)&&s.m>=1&&s.m<=90)&&x.at<=x.steps.length,
   'fn-pins-v3':x=>array(x,4,id),
-  'fn-copies-v3':x=>array(x,150,r=>object(r)&&keys.includes(r.key)&&r.key!=='fn-copies-v3'&&Object.hasOwn(r,'value')),
+  'fn-copies-v3':x=>array(x,150,r=>object(r)&&keys.includes(r.key)&&r.key!=='fn-copies-v3'&&Object.hasOwn(r,'value')&&(r.key!=='aster-coach-schedule-v1'||docCoachCore.validSchedule(r.value))),
   'fieldnote-syllabus-v1':x=>object(x)&&text(x.name,180)&&text(x.text,160000)&&x.text.length>=12&&Number.isFinite(x.addedAt),
   'aster-timer':x=>object(x)&&Number.isInteger(x.min)&&x.min>=1&&x.min<=360&&Number.isFinite(x.end)&&Number.isFinite(x.remaining)&&x.remaining>=0&&x.remaining<=x.min*60&&optional(x.goal,g=>text(g,120))&&optional(x.sessionId,id),
   'fieldnote-focus-receipts-v1':x=>array(x,240,id),
@@ -130,6 +132,7 @@
  const identity=v=>object(v)?v.id!=null?[v.kind,v.id]:v.focusId||json(v):json(v);
  function combine(k,a,b,conflict){
   if(json(a)===json(b))return a;
+  if(k==='aster-coach-schedule-v1'){conflict();return a}
   if(Array.isArray(a)&&Array.isArray(b)&&!['fieldnote-desk-v1','fieldnote-mat-v1','fn-pins-v3'].includes(k)){
    const list=a.slice();
    for(const item of b){
@@ -210,7 +213,7 @@
    if(archive.length){const all=combine(copies,pending.get(copies)||[],archive,()=>{});if(!expected[copies](all))return msg('Recovery limit reached. Export your copies first.');pending.set(copies,all)}
    const touched=[];
    try{
-    for(const k of keys)if((pending.has(k)||['aster-note','aster-notebook-vault-v1'].includes(k))&&localStorage.getItem(k)!==snapshot[k])throw Error();
+    for(const k of keys)if((pending.has(k)||changes.some(c=>c.k===k&&c.box.checked)||['aster-note','aster-notebook-vault-v1'].includes(k))&&localStorage.getItem(k)!==snapshot[k])throw Error();
     for(const [k,value] of pending){localStorage.setItem(k,json(value));touched.push(k)}
    }catch(e){for(const k of touched.reverse())if(snapshot[k]===null)localStorage.removeItem(k);else localStorage.setItem(k,snapshot[k]);throw e}
    staged=null;$('restore').hidden=true;$('summary').replaceChildren();

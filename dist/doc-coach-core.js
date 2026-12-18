@@ -55,6 +55,21 @@ const docCoachCore=(()=>{
   const ordered=[...remaining].filter(x=>x.status!=='unposted').sort((a,b)=>b.points-a.points);
   return {graded:graded.length,remaining:remaining.length,left,current,best,required,top:ordered.slice(0,3),submitted:remaining.filter(x=>x.status==='unposted').length};
  }
+ function validSchedule(events){
+  if(!Array.isArray(events)||!events.length||events.length>60)return false;
+  return events.every(e=>{
+   if(!e||typeof e!=='object'||Object.keys(e).length!==5||!['date','time','title','zone','instant'].every(k=>Object.hasOwn(e,k)))return false;
+   const {date,time,title,zone,instant}=e;
+   if(typeof title!=='string'||!title.trim()||title.length>100||/[\u0000-\u001f\u007f]/.test(title))return false;
+   if(typeof date!=='string'||!/^\d{4}-\d\d-\d\d$/.test(date)||!Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date)return false;
+   if(typeof time!=='string'||time&&!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time))return false;
+   if(typeof zone!=='string'||zone.length>80||zone&&!/^[A-Za-z][A-Za-z0-9_+/-]*$/.test(zone))return false;
+   try{if(zone)new Intl.DateTimeFormat('en',{timeZone:zone})}catch{return false}
+   if(instant===null)return true;
+   const start=Date.parse(date+'T'+time+':00Z');
+   return zone==='UTC'&&Number.isSafeInteger(instant)&&instant>=start&&instant<start+60000
+  })
+ }
  function schedule(text){
   const result=[];
   function date(y,m,d){
@@ -67,7 +82,7 @@ const docCoachCore=(()=>{
   const input=String(text).slice(0,120000).replace(/\r?\n[ \t]/g,'');
   if(/BEGIN:VCALENDAR/i.test(input)){
    for(const item of input.split(/BEGIN:VEVENT/i).slice(1,61)){
-    const ve=item.split(/END:VEVENT/i)[0], st=ve.match(/^DTSTART([^:\r\n]*):(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?/mi);
+    const ve=item.split(/END:VEVENT/i)[0], st=ve.match(/^DTSTART([^:\r\n]*):(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?\s*$/mi);
     if(!st)continue;
     const title=(ve.match(/^SUMMARY[^:\r\n]*:(.*)$/mi)?.[1]||'').replace(/\\[nN]/g,' ').replace(/\\([,;\\])/g,'$1');
     const day=date(st[2],st[3],st[4]), time=st[5]?st[5]+':'+st[6]:'';
@@ -83,6 +98,6 @@ const docCoachCore=(()=>{
   }
   return result.sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).slice(0,60);
  }
- return {PATHS,passages,parseGrades,targetFrom,gradeAnswer,schedule};
+ return {PATHS,passages,parseGrades,targetFrom,gradeAnswer,schedule,validSchedule};
 })();
 if(typeof module!=='undefined')module.exports=docCoachCore;

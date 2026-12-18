@@ -7,7 +7,8 @@ const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}ca
 const drop=k=>{try{localStorage.removeItem(k)}catch{}};
 const make=(tag,text)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;return n};
 let active=null, rev=0, pending=null, marks=0, lastGoal=null;
-let remembered=read(scheduleKey,[]);if(!Array.isArray(remembered))remembered=[];
+let remembered=read(scheduleKey,[]);if(!core.validSchedule(remembered))remembered=[];
+window.addEventListener('storage',e=>{if(e.key===scheduleKey){const v=read(scheduleKey,[]);remembered=core.validSchedule(v)?v:[];context()}});
 const savedHistory=read(historyKey,[]);let logs=Array.isArray(savedHistory)?savedHistory.slice(-12):[];
 $('RememberHistory').checked=Boolean(read(rememberKey,false));
 if(!$('RememberHistory').checked)logs=[];
@@ -81,6 +82,9 @@ $('ForgetDocument').onclick=()=>{
 };
 $('SaveSchedule').onclick=()=>{
  if(!active?.events.length)return;
+ if(!core.validSchedule(active.events)){say('Check the event dates, clock times and time zones before saving.');return}
+ const existing=read(scheduleKey,null);
+ if(existing&&JSON.stringify(existing)!==JSON.stringify(active.events)&&!confirm('Replace the remembered schedule? Export your existing schedule in Study Backup first if you need to keep both.'))return;
  if(write(scheduleKey,active.events)){remembered=active.events;context();say('Schedule remembered in this browser.')}
  else say('Could not save the schedule. It is still open for this visit.');
 };
@@ -146,8 +150,21 @@ function gradeReply(q){
 }
 function localDay(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function eventList(items){
- const today=localDay(new Date());
- return items.filter(x=>x&&typeof x.date==='string'&&(Number.isFinite(x.instant)?x.instant>=Date.now():x.date>=today)).slice(0,6);
+ const now=new Date(),today=localDay(now);
+ function at(e){
+  if(Number.isFinite(e.instant))return e.instant;
+  if(!e.time)return e.date<today?0:Date.parse(e.date+'T00:00');
+  if(!e.zone)return Date.parse(e.date+'T'+e.time);
+  const fmt=new Intl.DateTimeFormat('en-GB',{timeZone:e.zone,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
+  const wanted=Date.parse(e.date+'T'+e.time+'Z');let guess=wanted;
+  for(let i=0;i<3;i++){
+   const f=Object.fromEntries(fmt.formatToParts(guess).map(t=>[t.type,t.value]));
+   const diff=wanted-Date.UTC(+f.year,+f.month-1,+f.day,+f.hour,+f.minute);
+   if(!diff)return guess;guess+=diff
+  }
+  return NaN
+ }
+ return items.map(e=>[e,at(e)]).filter(([e,t])=>t>=+now||!e.time&&e.date===today).sort((a,b)=>a[1]-b[1]).map(pair=>pair[0])
 }
 function formatEvent(x){
  if(Number.isFinite(x.instant))return new Date(x.instant).toLocaleString()+' — '+x.title;
@@ -157,13 +174,14 @@ function basic(q){
  const k=topic(q), events=active?.kind==='schedule'?active.events:remembered;
  if(active?.kind==='grades'&&!/\b(where|how do i open|find the)\b/i.test(q))return {...gradeReply(q),privateResult:true};
  if(events.length&&(/\b(schedule|calendar|today|tomorrow|next|upcoming|deadline|class|when)\b/i.test(q)||active?.kind==='schedule')){
+  if(!core.validSchedule(events))return {text:'Check the schedule format, dates and time zones.',privateResult:true};
   let ahead=eventList(events);
   const which=q.match(/\b(today|tomorrow)\b/i);
   if(which){const date=new Date();if(which[1].toLowerCase()==='tomorrow')date.setDate(date.getDate()+1);
    const code=localDay(date);ahead=events.filter(x=>(Number.isFinite(x.instant)?localDay(new Date(x.instant)):x.date)===code).slice(0,8)}
   const named=q.toLowerCase().match(/[a-z]{3,}/g)?.filter(w=>!new Set('what when where which the for my next upcoming today tomorrow calendar schedule class classes deadline are have ask aster after before'.split(' ')).has(w))||[];
   const matching=ahead.filter(x=>named.some(w=>x.title.toLowerCase().includes(w)));if(matching.length)ahead=matching;
-  return {text:ahead.length?(which?'From your schedule:\n':'Your next saved schedule entries:\n')+ahead.map(x=>'• '+formatEvent(x)).join('\n'):'No matching upcoming entries in the schedule. Recurring events are not expanded from calendar files.',privateResult:true};
+  return {text:ahead.length?(which?'From your schedule:\n':'Your next saved schedule entries:\n')+ahead.slice(0,6).map(x=>'• '+formatEvent(x)).join('\n'):'No matching upcoming entries in the schedule. Recurring events are not expanded from calendar files.',privateResult:true};
  }
  if(active?.kind==='document'){
   const hits=core.passages(active.text,q);
