@@ -13,7 +13,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
   await go('study.html#study-today');
   const nav=p.getByRole('navigation',{name:'Main'}), find=p.getByRole('button',{name:'Search',exact:true});
   assert.equal(await nav.getByRole('link',{name:'Home',exact:true}).count(),0);
-  for(const name of ['Today','Practice','Review','Plan','Notes','Workspace','Focus','Tools','Check']){
+  for(const name of ['Today','Practice','Review','Plan','Notes','Workspace','Focus','Tools']){
    const a=nav.getByRole('link',{name,exact:true});assert(await a.isVisible());
    assert.equal(await a.evaluate(e=>getComputedStyle(e).textDecorationLine),'none');
    assert.equal(await a.evaluate(e=>getComputedStyle(e).borderTopStyle),'none')
@@ -41,6 +41,16 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
   assert.equal(await p.locator('.sa-logo').evaluate(x=>getComputedStyle(x).backgroundColor),'rgb(145, 219, 189)');
   await trigger.click();await settings.getByRole('button',{name:'Appearance',exact:true}).click();await settings.getByRole('button',{name:'Reset appearance'}).click();await settings.getByRole('button',{name:'Study',exact:true}).click();await settings.getByRole('group',{name:'Default study plan'}).getByRole('button',{name:'30 min',exact:true}).click();await settings.getByRole('group',{name:'Break duration'}).getByRole('button',{name:'5 min',exact:true}).click();await settings.getByRole('button',{name:'Shortcuts',exact:true}).click();assert(await settings.getByText('Alt + Shift + R',{exact:true}).isVisible());await settings.getByRole('button',{name:'Close',exact:true}).click();await trigger.press('Alt+Shift+r');await p.waitForURL('**/study.html#reviews');
  });
+ await test('focus, break and index card',async()=>{
+  await go('index.html#focus');assert.equal(await p.locator('#fn-quiet').count(),0);assert.equal(await p.locator('.sa-hidden-focus-extras:visible').count(),0);
+  const slider=p.getByRole('slider',{name:'Focus duration minutes'});await slider.focus();await p.keyboard.press('Home');await p.keyboard.press('ArrowRight');assert.equal((await get('aster-timer')).min,2);
+  const start=p.getByRole('button',{name:'Start break',exact:true});await start.click();assert.equal(await p.locator('.sa-break-clock').getAttribute('data-active'),'true');
+  await p.getByRole('button',{name:'End break',exact:true}).click();assert.equal(await p.locator('.sa-break-clock').getAttribute('data-active'),'false');
+  await p.getByRole('button',{name:'25 min',exact:true}).first().click();
+  await go('study.html#study-sprint');await p.getByRole('button',{name:'Short answer',exact:true}).click();await p.locator('.sa-answer-card textarea').fill('Remembering without looking.');
+  await p.getByRole('button',{name:'Reveal answer',exact:true}).click();assert.equal(await p.locator('.sa-answer-card textarea').inputValue(),'Remembering without looking.');
+  assert(await p.locator('.sa-answer-back blockquote').isVisible());await p.evaluate(()=>localStorage.removeItem('fieldnote-practice-v2'))
+ });
  await test('resume',async()=>{
  await go('index.html#notebook');const note='Memory 🧠 · hello 分析\n'.repeat(140);
  await L('#noteBody').fill(note);await p.waitForTimeout(650);
@@ -51,6 +61,19 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
  assert.equal(new URL(p.url()).hash,'#notebook');await p.waitForLoadState('load');await click('.fn-brand');await p.waitForURL('**/index.html#diary');await card.click({position:{x:r.width-9,y:12}});await L('#noteBody').waitFor();await p.reload();assert.equal(await L('#noteBody').inputValue(),note);
  await go('index.html#focus');await p.waitForFunction(()=>localStorage.getItem('fieldnote-recent-tool-v1')==='focus');await click('.fn-brand');await p.waitForURL('**/index.html#diary');await card.filter({hasText:'Continue Focus'}).waitFor();assert.match(await card.innerText(),/Focus/);
  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))
+ });
+ if(width===1440)await test('direct desk handles',async()=>{
+  await go('index.html#desk');const opener=p.getByRole('button',{name:'Open the desk',exact:true});if(await opener.isVisible())await opener.click();const object=p.locator('.fn-object-0 .fn-open');await object.waitFor();
+  const before=await object.boundingBox();await p.mouse.move(before.x+before.width/2,before.y+before.height/2);await p.mouse.down();await p.mouse.move(before.x+before.width/2+35,before.y+before.height/2+25,{steps:6});await p.mouse.up();
+  const after=await object.boundingBox();assert(after.x>before.x+5||after.y>before.y+5);assert.equal(new URL(p.url()).hash,'#desk');
+  const resize=p.getByRole('button',{name:'Resize Notebook with arrow keys or drag'});await resize.focus();await p.keyboard.press('ArrowRight');assert((await get('fieldnote-desk-object-sizes-v1'))[0]>100);
+  assert(await object.evaluate(e=>{const a=e.getBoundingClientRect(),b=e.closest('.fn-mat').getBoundingClientRect();return a.left>=b.left-1&&a.right<=b.right+1&&a.top>=b.top-1&&a.bottom<=b.bottom+1}));
+  const prior=await object.boundingBox();await p.getByRole('button',{name:'Move cutting mat by dragging or using arrow keys'}).press('ArrowRight');const moved=await object.boundingBox();assert(moved.x>prior.x);
+  await p.getByRole('button',{name:'Resize cutting mat by dragging or using arrow keys'}).press('ArrowRight');assert((await get('fieldnote-mat-size-v1'))[0]>86);
+  await p.getByRole('button',{name:'Resize toolbar · Home resets'}).press('ArrowLeft');assert((await get('study-app-dock-v1')).width<100);
+  await p.getByRole('button',{name:'Move toolbar left or right · Home resets'}).press('ArrowRight');assert((await get('study-app-dock-v1')).x>0);
+  await p.getByRole('button',{name:'Resize toolbar · Home resets'}).press('Home');
+
  });
  if(width>1500||width===1280){await ctx.close();continue}
  await test('composer',async()=>{

@@ -23,6 +23,13 @@ for(let i=0;i<=4;i++)clockHours.add(new Option(String(i),String(i)));
 for(let i=0;i<60;i++)clockMinutes.add(new Option(String(i).padStart(2,'0'),String(i)));
 function applyClockDuration(){if(timer.end||timer.paused)return;newTimer(Math.min(240,Math.max(1,Number(clockHours.value)*60+Number(clockMinutes.value))));}
 clockHours.onchange=clockMinutes.onchange=applyClockDuration;
+// One continuous volume-style duration control; preserve the old selects internally.
+clockHours.closest('label').hidden=true;clockMinutes.closest('label').hidden=true;
+const durationSlider=document.createElement('input'),durationLabel=document.createElement('label'),durationValue=document.createElement('output');
+durationLabel.className='sa-duration-control';durationSlider.type='range';durationSlider.min=1;durationSlider.max=240;durationSlider.step=1;durationSlider.setAttribute('aria-label','Focus duration minutes');durationValue.className='sa-duration-value';
+durationLabel.append(durationValue,durationSlider);clockPicker.append(durationLabel);
+durationSlider.oninput=()=>{if(!timer.end&&!timer.paused)newTimer(Number(durationSlider.value))};
+
 const endFmt=new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'});
 function setClockText(node,value){if(node.textContent!==value)node.textContent=value}
 function renderClock(){
@@ -37,6 +44,7 @@ function renderClock(){
  const hours=Math.floor(seconds/3600), mm=hours?Math.floor(seconds/60)%60:Math.floor(seconds/60);
  setClockText(el('clock'),(hours?hours+':':'')+String(mm).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0'));
  const phase=timer.end?'running':timer.paused?'paused':seconds===0?'done':'ready';
+ durationSlider.value=String(timer.min);durationSlider.setAttribute('aria-valuetext',timer.min+' minutes');durationSlider.style.setProperty('--sa-volume',((timer.min-1)/239*100)+'%');durationValue.textContent=timer.min+' min';
  el('focus').dataset.clockState=phase;clockPicker.disabled=phase==='running'||phase==='paused';
  clockChoices.forEach(b=>b.disabled=clockPicker.disabled);
  if(!clockPicker.disabled){const h=String(Math.floor(timer.min/60)),m=String(timer.min%60);if(clockHours.value!==h)clockHours.value=h;if(clockMinutes.value!==m)clockMinutes.value=m;}

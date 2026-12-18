@@ -10,14 +10,14 @@
   'Flashcards and reviews':['aster-study-decks-v1','aster-srs-v1','aster-sprint-v1','fieldnote-focus-recall-v1'],
   'Study check-ins':['aster-study-checkin-v1'],
   'Study diary':['fieldnote-diary-v1','fieldnote-diary-done-v1','fieldnote-diary-next-v1','fieldnote-diary-timeline-v1'],
-  'Desk and widgets':['fieldnote-desk-v1','fieldnote.diary.widgets.v1','fieldnote-mat-v1','fieldnote-desk-scale-v1'],
+  'Desk and widgets':['fieldnote-desk-v1','fieldnote.diary.widgets.v1','fieldnote-mat-v1','fieldnote-desk-scale-v1','fieldnote-desk-object-sizes-v1','fieldnote-mat-size-v1'],
   'Syllabus':['fieldnote-syllabus-v1'],
   'Focus timer and receipts':['aster-timer','fieldnote-focus-receipts-v1'],
   'Whiteboards and pins':['fieldnote.whiteboard.v1'],
   'Globe':['fieldnote-globe-pins-v1','fieldnote-globe-points-v1'],
   'Upcoming sessions':['fieldnote-plan-v2','fn-session-v1'],
   'Practice progress':['fieldnote-practice-v2'],
-  'Preferences':['fieldnote-preferences-v2','fieldnote-return-v2','fieldnote-study-skills-v1','study-app-appearance-v1']
+  'Preferences':['fieldnote-preferences-v2','fieldnote-return-v2','fieldnote-study-skills-v1','study-app-appearance-v1','study-app-dock-v1']
  };
  const keys=Object.values(groups).flat(), max=6500000;
  const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
@@ -46,6 +46,10 @@
   'aster-timer':x=>object(x)&&Number.isInteger(x.min)&&x.min>=1&&x.min<=360&&Number.isFinite(x.end)&&Number.isFinite(x.remaining)&&x.remaining>=0&&x.remaining<=x.min*60&&optional(x.goal,g=>text(g,120))&&optional(x.sessionId,id),
   'fieldnote-focus-receipts-v1':x=>array(x,240,id),
   'fieldnote-mat-v1':x=>array(x,2,Number.isFinite)&&x.length===2,
+  'fieldnote-desk-object-sizes-v1':x=>array(x,4,v=>v===null||Number.isFinite(v)&&v>=75&&v<=130),
+  'fieldnote-mat-size-v1':x=>array(x,2,Number.isFinite)&&x.length===2&&x[0]>=76&&x[0]<=90&&x[1]>=68&&x[1]<=86,
+  'study-app-dock-v1':x=>object(x)&&ownKeys(x,['width','x'])&&Number.isFinite(x.width)&&x.width>=76&&x.width<=100&&Number.isFinite(x.x)&&Math.abs(x.x)<=1000,
+
   'fieldnote-desk-scale-v1':x=>Number.isFinite(x)&&x>=85&&x<=120,
   'fieldnote-globe-pins-v1':x=>array(x,150,name=>text(name,120)),
   'fieldnote-globe-points-v1':x=>array(x,120,p=>array(p,2,Number.isFinite)&&Math.abs(p[0])<=180&&Math.abs(p[1])<=90),
@@ -134,7 +138,7 @@
  function combine(k,a,b,conflict){
   if(json(a)===json(b))return a;
   if(k==='aster-coach-schedule-v1'){conflict();return a}
-  if(Array.isArray(a)&&Array.isArray(b)&&!['fieldnote-desk-v1','fieldnote-mat-v1','fn-pins-v3'].includes(k)){
+  if(Array.isArray(a)&&Array.isArray(b)&&!['fieldnote-desk-v1','fieldnote-mat-v1','fieldnote-mat-size-v1','fieldnote-desk-object-sizes-v1','fn-pins-v3'].includes(k)){
    const list=a.slice();
    for(const item of b){
     const index=list.findIndex(x=>json(identity(x))===json(identity(item))||k==='aster-tasks-v1'&&x.title===item.title&&x.due===item.due&&x.done===item.done);

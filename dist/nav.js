@@ -13,7 +13,7 @@
   if(name==='Home')rail.prepend(a);else rail.append(a);
   if((name==='Home'&&onHome&&(!location.hash||location.hash==='#diary'))||(name==='Check'&&onHome&&location.hash==='#check'))a.setAttribute('aria-current','page');
  };
- addLink('Check','index.html#check');
+ // Check remains a searchable tool rather than a permanent top tab.
  let form=root.querySelector('.fn-top-search');
  if(!form){
   form=document.createElement('form');form.className='fn-top-search';
@@ -180,7 +180,7 @@
  const brand=nav.querySelector('.fn-brand,.wb-home')||nav.querySelector('a[href="./"],a[href="index.html#diary"]');
  if(brand){
   const mark=make('span','','sa-logo');mark.setAttribute('aria-hidden','true');
-  mark.innerHTML='<svg viewBox="0 0 32 32" width="24" height="24" fill="none" aria-hidden="true"><path d="M6 9c0-2 1.7-3.6 3.7-3.6h14.8L26 9l-4 3.4H11c-1.2 0-2 .7-2 1.7s.8 1.7 2 1.7h10c3 0 5.3 2.1 5.3 5s-2.3 5.1-5.3 5.1H7L5.5 24l4.5-3.5h10.4c1.2 0 2-.7 2-1.7s-.8-1.7-2-1.7H11c-3 0-5-2-5-5V9Z" fill="currentColor"/><path d="M7 2.5h17M9 29.5h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity=".65"/></svg>';
+  mark.innerHTML='<svg viewBox="0 0 32 32" width="27" height="27" aria-hidden="true"><g transform="rotate(-42 16 16)"><rect x="12" y="3" width="8" height="6" rx="2" fill="#f8a7af" stroke="#6b4a51" stroke-width=".7"/><path d="M12 9h8v3h-8z" fill="#c8ccd1" stroke="#777d84" stroke-width=".6"/><path d="M12 12h8v14h-8z" fill="#f3c34a" stroke="#b38325" stroke-width=".6"/><path d="M14 12v14M18 12v14" stroke="#d5a437" stroke-width=".8"/><path d="m12 26 4 5 4-5" fill="#f0d19f" stroke="#a17c44" stroke-width=".5"/><path d="m14.5 29 1.5 2 1.5-2" fill="#30343a"/></g></svg>';
   brand.querySelector('img')?.remove();brand.prepend(mark)
  }
  const dialog=make('dialog','','j-sheet sa-settings');dialog.setAttribute('aria-labelledby','sa-settings-title');const head=make('header'),title=make('h2','Settings');title.id='sa-settings-title';
@@ -200,10 +200,8 @@
  const planGrid=make('div','','sa-choice-grid'),breakGrid=make('div','','sa-choice-grid'),prefs='fieldnote-preferences-v2',picks=[];
  planGrid.setAttribute('role','group');planGrid.setAttribute('aria-label','Default study plan');
  breakGrid.setAttribute('role','group');breakGrid.setAttribute('aria-label','Break duration');
- const quiet=button('Quiet focus receipts',()=>setPreference('quiet',!S.settings().quiet),'sa-quiet');
  function syncPreferences(){
   const p=S.settings();for(const k of picks)k.b.setAttribute('aria-pressed',String((p[k.key]??(k.key==='minutes'?30:5))===k.value));
-  quiet.setAttribute('aria-pressed',String(!!p.quiet))
  }
  function setPreference(key,value){
   if(!S.write(prefs,{...S.settings(),[key]:value})){status.textContent='Could not save study preferences.';return}
@@ -220,7 +218,7 @@
  const tabs=make('div','','sa-settings-tabs');tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Settings sections');
  const pane=make('div','','sa-settings-pane'),sections=[
  ['Appearance',blurb,make('h3','Accent theme'),themeGrid,make('h3','Logo color'),logoGrid,make('h3','Animation'),motion,reset],
- ['Study',make('h3','Default study plan'),planGrid,make('h3','Break duration'),breakGrid,quiet],
+ ['Study',make('h3','Default study plan'),planGrid,make('h3','Break duration'),breakGrid],
  ['Course',make('h3','Course material'),make('p','Replace your syllabus or return to your study setup.'),course],
  ['Shortcuts',make('h3','Keyboard shortcuts'),shortcuts]
  ];const sectionButtons=[];
@@ -247,4 +245,30 @@
   if(a){a.click();return}
   const jump=make('a');jump.href=S.pages[id][1];jump.hidden=true;document.body.append(jump);jump.click();jump.remove()
  });
+})();
+
+/* A movable/resizable toolbar, deliberately constrained to its sticky header. */
+(()=>{
+ const S=window.FieldnoteSyllabus,nav=document.querySelector('.fn-top.book-header .fn-nav');if(!S||!nav)return;
+ const parent=nav.parentElement,key='study-app-dock-v1',limit=(n,min,max)=>Math.max(min,Math.min(max,n));
+ let cfg=S.read(key,{});cfg={width:limit(Number(cfg?.width)||100,76,100),x:Number.isFinite(cfg?.x)?cfg.x:0};
+ const desktop=matchMedia('(min-width:1051px)');
+ function draw(save=false){
+  nav.style.setProperty('--sa-dock-width',cfg.width+'%');
+  const room=Math.max(0,(parent.clientWidth-nav.offsetWidth)/2);cfg.x=limit(cfg.x,-room,room);
+  nav.style.setProperty('--sa-dock-x',(desktop.matches?cfg.x:0)+'px');
+  if(save)S.write(key,cfg)
+ }
+ function handle(label,text,kind){
+  const b=document.createElement('button');b.type='button';b.className='sa-dock-handle sa-dock-'+kind;b.setAttribute('aria-label',label);b.title=label;b.textContent=text;nav.append(b);
+  let origin;
+  b.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();origin=[e.clientX,cfg.width,cfg.x];try{b.setPointerCapture(e.pointerId)}catch{}});
+  b.addEventListener('pointermove',e=>{if(!origin)return;const dx=e.clientX-origin[0];if(kind==='resize')cfg.width=limit(origin[1]+200*dx/parent.clientWidth,76,100);else cfg.x=origin[2]+dx;draw()});
+  for(const name of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(name,()=>{if(!origin)return;origin=null;draw(true)});
+  b.addEventListener('keydown',e=>{if(e.key==='Home'){e.preventDefault();cfg={width:100,x:0};draw(true);return}
+   if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();const sign=e.key==='ArrowRight'?1:-1;if(kind==='resize')cfg.width=limit(cfg.width+sign*2,76,100);else cfg.x+=sign*12;draw(true)});
+  b.addEventListener('dblclick',()=>{cfg={width:100,x:0};draw(true)});
+ }
+ handle('Move toolbar left or right · Home resets','↔','move');handle('Resize toolbar · Home resets','↘','resize');
+ nav.classList.add('sa-liquid-dock');draw();window.addEventListener('resize',()=>draw(),{passive:true});
 })();

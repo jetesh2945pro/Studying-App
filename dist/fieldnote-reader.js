@@ -104,8 +104,7 @@ document.addEventListener('fieldnote-study-log-change',e=>{if(e.detail?.focusId)
 function prefs(){
  const out=$('fn-preferences');if(!out)return;
  const cfg=settings(),home=select([['adaptive','Today with Resume'],['today','Newspaper Today'],['desk','Interactive Desk'],['resume','Last workspace']],cfg.home||'adaptive',v=>pref({home:v}));
- const quiet=input('','checkbox');quiet.checked=!!cfg.quiet;quiet.onchange=()=>pref({quiet:quiet.checked});
- out.replaceChildren(actions(link('diary'),link('board'),link('lab'),link('backup-tools','Move my data'),link('motion')),more('Workspace preferences',field('Open Study App to',home),field('Quiet Focus receipts',quiet),link('planning','Study availability')));
+ out.replaceChildren(actions(link('diary'),link('board'),link('lab'),link('backup-tools','Move my data'),link('motion')),more('Workspace preferences',field('Open Study App to',home),link('planning','Study availability')));
 }
 const PROGRESS='fn-progress-v3';
 function progress(){
@@ -186,13 +185,13 @@ function today(){
  if(last==='notebook'&&target!=='notebook')resume.append(link('notebook','Return to notes'));
  const strip=el('div','','daily-strip sa-status-boards');
  function board(route,value,label){
-  const a=link(route,String(value)+' '+label);a.classList.add('sa-status-board');
+  const a=route==='study-log'?el('a',String(value)+' '+label):link(route,String(value)+' '+label);if(route==='study-log')a.href='study.html#study-log';a.classList.add('sa-status-board');
   a.setAttribute('aria-label',String(value)+' '+label);a.textContent='';
   const number=el('span','','sa-board-number');number.setAttribute('aria-hidden','true');
   for(const digit of String(value)){const tile=el('span',digit,'sa-digit');number.append(tile)}
   a.append(number,el('span',label,'sa-board-label'));return a
  }
- strip.append(board('planning',tasks.length,tasks.length===1?'open task':'open tasks'),board('reviews',count,'due for review'),board('focus',todayLogs.reduce((n,x)=>n+x.minutes,0),'min focused'),board('focus',todayLogs.length,todayLogs.length===1?'study session':'study sessions'));
+ strip.append(board('planning',tasks.length,tasks.length===1?'open task':'open tasks'),board('reviews',count,'due for review'),board('focus',todayLogs.reduce((n,x)=>n+x.minutes,0),'min focused'),board('study-log',todayLogs.length,todayLogs.length===1?'study session':'study sessions'));
  side.remove();front.append(resume);
  const weekly=el('section','','j-week'),week=el('div','','j-days'),sum=el('strong');
  let total=0;
@@ -570,14 +569,23 @@ function practice(){
  }else if(mode==='written'||mode==='recall'||cards.length<2){
   const answerField=el('textarea');answerField.rows=3;answerField.maxLength=1200;answerField.value=state.draft||'';
   answerField.oninput=()=>{state.draft=answerField.value;put(RUN,state)};
-  if(mode!=='recall')out.append(field(exam?'Type the exact term':'Your answer · self-check',answerField));
+  let writtenCard;
+  if(mode==='written'){
+   writtenCard=el('section','','sa-answer-card');
+   const label=el('div','INDEX CARD / ACTIVE RECALL','sa-answer-label');
+   answerField.rows=7;answerField.placeholder='Write what you remember before revealing the answer…';
+   answerField.spellcheck=false;
+   writtenCard.append(label,field('Your answer · self-check',answerField));out.append(writtenCard)
+  }else if(mode!=='recall')out.append(field(exam?'Type the exact term':'Your answer · self-check',answerField));
   else out.append(p('Say the answer to yourself before you turn the card over.'));
   if(exam){
    question.textContent='Name the term for “'+c.answer+'”.';
    out.append(button('Submit answer',()=>{if(!answerField.value.trim()){notify('Write an answer or choose Skip.');answerField.focus();return}answer(C.clean(answerField.value)===C.clean(c.term),answerField.value)},true));
   }else if(state.revealed){
    answerField.readOnly=true;
-   out.append(el('blockquote',c.source),sub('Check your own answer against the source.'),actions(button('I missed it',()=>answer(false,answerField.value,'',true)),button('I got it',()=>answer(true,answerField.value,'',true),true)));
+   if(writtenCard){const back=el('div','','sa-answer-back');back.append(el('strong','ANSWER / SOURCE'),el('blockquote',c.source));writtenCard.append(back)}
+   else out.append(el('blockquote',c.source));
+   out.append(sub('Check your own answer against the source.'),actions(button('I missed it',()=>answer(false,answerField.value,'',true)),button('I got it',()=>answer(true,answerField.value,'',true),true)));
   }else out.append(button('Reveal answer',()=>{state.revealed=true;persist()},true));
  }else{
   const options=[c,...cards.filter(x=>x.id!==c.id&&C.clean(x.answer)!==C.clean(c.answer)&&C.clean(x.term)!==C.clean(c.term)).slice(0,3)];

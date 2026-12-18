@@ -128,7 +128,12 @@
             });
             swatch.dataset.color=key;swatch.setAttribute('aria-pressed',String(key===n.color));colors.append(swatch);
           }
-          paper.append(strip,label);body.append(paper,colors,bar); if(focusEditor) input.focus(); return;
+          const corner=button('↘',()=>{});corner.className='sa-sticky-resize';corner.setAttribute('aria-label','Resize sticky note with arrow keys or drag');let lastY=null;
+          corner.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();lastY=e.clientY;try{corner.setPointerCapture(e.pointerId)}catch{}});
+          corner.addEventListener('pointermove',e=>{if(lastY===null)return;resize(Math.round(e.clientY-lastY));lastY=e.clientY});
+          for(const t of ['pointerup','pointercancel','lostpointercapture'])corner.addEventListener(t,()=>lastY=null);
+          corner.addEventListener('keydown',e=>{if(!['ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();resize(e.key==='ArrowDown'?24:-24)});
+          paper.append(strip,label,corner);body.append(paper,colors,bar); if(focusEditor) input.focus(); return;
         }
       }
       const add=button('New sticky',()=>{

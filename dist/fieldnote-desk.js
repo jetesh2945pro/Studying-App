@@ -34,6 +34,10 @@ const stage=host.querySelector(".fn-stage"), status=host.querySelector(".fn-stat
 let layout=[];try{layout=JSON.parse(localStorage.getItem("fieldnote-desk-v1"))||[];if(!Array.isArray(layout))layout=[]}catch{}
 let angle=0,latitude=0,zoom=1,opener;
 const canvas=dialog.querySelector("canvas"),ctx=canvas.getContext("2d");
+const centerReadout=document.createElement("p");centerReadout.className="fn-globe-center";centerReadout.textContent="Center: 0°, 0°";canvas.after(centerReadout);let orbit=0,orbitAt=0;const orbitButton=document.createElement("button");orbitButton.type="button";orbitButton.textContent="Auto rotate";orbitButton.setAttribute("aria-pressed","false");
+function stopOrbit(){if(orbit)cancelAnimationFrame(orbit);orbit=0;orbitAt=0;orbitButton.textContent="Auto rotate";orbitButton.setAttribute("aria-pressed","false")}
+function rotateFrame(t){if(!dialog.open){stopOrbit();return}if(orbitAt&&t-orbitAt>=70){angle=wrap(angle+(t-orbitAt)*.01);draw();orbitAt=t}else if(!orbitAt)orbitAt=t;orbit=requestAnimationFrame(rotateFrame)}
+orbitButton.onclick=()=>{if(orbit){stopOrbit();return}orbitButton.textContent="Pause rotation";orbitButton.setAttribute("aria-pressed","true");orbit=requestAnimationFrame(rotateFrame)};dialog.querySelector(".fn-globe-tools").append(orbitButton);
 const land=[
 [[-167,65],[-143,70],[-125,72],[-104,75],[-79,74],[-58,58],[-57,48],[-68,45],[-76,34],[-82,24],[-88,18],[-84,10],[-99,21],[-114,31],[-124,49],[-140,56]],
 [[-80,8],[-70,12],[-61,9],[-50,2],[-35,-7],[-37,-16],[-48,-29],[-57,-39],[-67,-55],[-74,-46],[-72,-30],[-79,-15]],
@@ -209,6 +213,7 @@ for(let i=0;i<points.length;i++){const a=points[i],b=points[(i+1)%points.length]
 if(fill)ctx.fill();else ctx.stroke();
 }
 function draw(){
+centerReadout.textContent="Center: "+latitude.toFixed(1)+"°, "+angle.toFixed(1)+"°";
 if(!ctx)return;canvas.dataset.longitude=String(Math.round(angle*10)/10);const r=147*zoom;ctx.clearRect(0,0,360,360);ctx.save();ctx.beginPath();ctx.arc(180,180,r,0,Math.PI*2);ctx.clip();
 const sea=ctx.createRadialGradient(130,110,10,180,180,r*1.1);sea.addColorStop(0,"#494949");sea.addColorStop(1,"#242424");ctx.fillStyle=sea;ctx.fillRect(0,0,360,360);
 if(map) detailedLand(r);else{ctx.fillStyle="#bcbcbc";for(const p of land)trace(p,r,true);}
@@ -231,7 +236,7 @@ if(custom)marker(...custom,"#ff8068",6);
 
 ctx.restore();ctx.strokeStyle="#d0d0d0";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(180,180,r,0,Math.PI*2);ctx.stroke();
 }
-const turn=(dx,dy=0)=>{angle=wrap(angle+dx);latitude=clamp(latitude+dy,-75,75);draw()};
+const turn=(dx,dy=0)=>{stopOrbit();angle=wrap(angle+dx);latitude=clamp(latitude+dy,-75,75);draw()};
 for(const [name,callback] of [["Left",()=>turn(-15)],["Right",()=>turn(15)],["Up",()=>turn(0,15)],["Down",()=>turn(0,-15)],["Zoom in",()=>{zoom=Math.min(1.4,zoom+.1);draw()}],["Zoom out",()=>{zoom=Math.max(.65,zoom-.1);draw()}],["Reset globe",()=>{angle=latitude=0;zoom=1;custom=null;coordinates.reset();picked=routeStart=-1;choice.value="";showPlaces();placeInfo.textContent=copyStatus.textContent="";renderPins();renderExplore();draw()}]]){
  const b=document.createElement("button");b.type="button";b.textContent=name;b.addEventListener("click",callback);dialog.querySelector(".fn-globe-tools").append(b);
 }
@@ -262,32 +267,50 @@ canvas.addEventListener("pointerup",e=>{
 for(const event of ["pointercancel","lostpointercapture"])canvas.addEventListener(event,()=>spin=null);
 const openGlobe=(from)=>{if(dialog.open)return;opener=from;dialog.showModal();loadLand();draw();canvas.focus({preventScroll:true})};
 host.addEventListener("fieldnote:open-globe",e=>openGlobe(e.detail));
-dialog.addEventListener("close",()=>{spin=null;opener?.focus({preventScroll:true})});
+dialog.addEventListener("close",()=>{stopOrbit();spin=null;opener?.focus({preventScroll:true})});
 const sizing=document.createElement("label"),size=document.createElement("input");
 sizing.textContent='Object size ';size.type="range";size.min="85";size.max="120";size.value="100";
 try{size.value=localStorage.getItem('fieldnote-desk-scale-v1')||'100'}catch{}
-const resize=()=>stage.style.setProperty('--desk-size',Number(size.value)/100);
+const resize=()=>{stage.style.setProperty('--desk-size',Number(size.value)/100);stage.dispatchEvent(new Event("fieldnote-desk-resize"))};
 size.oninput=resize;size.onchange=()=>{try{localStorage.setItem('fieldnote-desk-scale-v1',size.value)}catch{status.textContent='Could not save size.'}};
 sizing.append(size);stage.after(sizing);resize();
+const mat=stage.querySelector(".fn-mat");mat.removeAttribute("aria-hidden");
+let objectSizes=[];try{objectSizes=JSON.parse(localStorage.getItem("fieldnote-desk-object-sizes-v1"))||[];if(!Array.isArray(objectSizes))objectSizes=[]}catch{};
 const objects=tools.map(([name,link,icon,x,y],i)=>{
 const node=document.createElement("div");node.className="fn-object fn-object-"+i;
 const open=document.createElement(link?"a":"button");if(link)open.href=link;else{open.type="button";open.addEventListener("click",()=>openGlobe(open))}open.className="fn-open";open.innerHTML='<span aria-hidden="true">'+icon+'</span><strong>'+name+'</strong>';
 const grip=document.createElement("button");grip.type="button";grip.className="fn-grip";grip.textContent="⠿";grip.setAttribute("aria-label","Move "+name+" with arrow keys or drag");
-node.append(open,grip);stage.append(node);
+node.append(open,grip);mat.append(node);open.draggable=false;open.addEventListener("dragstart",e=>e.preventDefault());open.title="Click to open · drag to move · arrow keys to reposition";
 const compact=()=>matchMedia('(max-width:600px)').matches;
 const start=()=>compact()?[[27,31],[27,71],[68,33],[71,72]][i]:[x,y];
 let pos=start(),drag;
-const apply=(a,b,save)=>{if(compact()){a=clamp(a,23,77);b=clamp(b,21,79)}pos=[Math.max(13,Math.min(87,Math.round(a/2)*2)),Math.max(15,Math.min(83,Math.round(b/2)*2))];node.style.left=pos[0]+"%";node.style.top=pos[1]+"%";if(save){layout[i]=pos;try{localStorage.setItem("fieldnote-desk-v1",JSON.stringify(layout))}catch{}status.textContent=name+" moved."}};
+let objectScale=clamp(Number(objectSizes[i])||100,75,130);node.style.setProperty("--object-scale",objectScale/100);
+const apply=(a,b,save)=>{const r=node.getBoundingClientRect(), mw=mat.clientWidth||stage.clientWidth, mh=mat.clientHeight||stage.clientHeight;
+ const xEdge=mw?Math.min(49,100*(r.width/2+4)/mw):15,yEdge=mh?Math.min(49,100*(r.height/2+5)/mh):15;
+ pos=[clamp(Math.round(a/2)*2,xEdge,100-xEdge),clamp(Math.round(b/2)*2,yEdge,100-yEdge)];
+ node.style.left=pos[0]+"%";node.style.top=pos[1]+"%";
+ if(save){layout[i]=pos;try{localStorage.setItem("fieldnote-desk-v1",JSON.stringify(layout))}catch{}status.textContent=name+" moved."}};
 const old=layout[i];apply(...(Array.isArray(old)&&old.length===2&&old.every(Number.isFinite)?old:start()),false);
-grip.addEventListener("keydown",e=>{const delta={ArrowLeft:[-4,0],ArrowRight:[4,0],ArrowUp:[0,-4],ArrowDown:[0,4]}[e.key];if(!delta)return;e.preventDefault();apply(pos[0]+delta[0],pos[1]+delta[1],true)});
-grip.addEventListener("pointerdown",e=>{drag=[e.clientX,e.clientY,...pos];node.classList.add("fn-held");stage.classList.add("fn-moving");grip.setPointerCapture(e.pointerId)});
-grip.addEventListener("pointermove",e=>{if(!drag)return;const bounds=stage.getBoundingClientRect();apply(drag[2]+100*(e.clientX-drag[0])/bounds.width,drag[3]+100*(e.clientY-drag[1])/bounds.height,false)});
-for(const event of ["pointerup","pointercancel","lostpointercapture"])grip.addEventListener(event,()=>{if(!drag)return;drag=null;node.classList.remove("fn-held");stage.classList.remove("fn-moving");apply(...pos,true)});
-const sizingMode=matchMedia('(max-width:600px)');
-sizingMode.addEventListener('change',()=>apply(...(layout[i]||start()),false));
-return()=>apply(...start(),false);
+let suppressClick=false;
+function arrows(e){const delta={ArrowLeft:[-4,0],ArrowRight:[4,0],ArrowUp:[0,-4],ArrowDown:[0,4]}[e.key];if(!delta||e.altKey||e.ctrlKey||e.metaKey)return;e.preventDefault();apply(pos[0]+delta[0],pos[1]+delta[1],true)}
+for(const target of [open,grip]){
+ target.addEventListener("keydown",arrows);
+ target.addEventListener("pointerdown",e=>{if(!e.isPrimary||e.button!==0)return;drag={x:e.clientX,y:e.clientY,pos:[...pos],moved:false,id:e.pointerId};suppressClick=false;node.classList.add("fn-held");stage.classList.add("fn-moving");try{target.setPointerCapture(e.pointerId)}catch{}});
+ target.addEventListener("pointermove",e=>{if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)<5&&!drag.moved)return;drag.moved=true;const bounds=mat.getBoundingClientRect();apply(drag.pos[0]+100*dx/bounds.width,drag.pos[1]+100*dy/bounds.height,false)});
+ for(const event of ["pointerup","pointercancel","lostpointercapture"])target.addEventListener(event,()=>{if(!drag)return;const moved=drag.moved;drag=null;node.classList.remove("fn-held");stage.classList.remove("fn-moving");if(moved){suppressClick=true;setTimeout(()=>suppressClick=false,350);apply(...pos,true)}});
+}
+open.addEventListener("click",e=>{if(suppressClick){e.preventDefault();e.stopImmediatePropagation();suppressClick=false}},true);
+const corner=document.createElement("button");corner.type="button";corner.className="fn-object-resize";corner.textContent="↘";corner.setAttribute("aria-label","Resize "+name+" with arrow keys or drag");node.append(corner);
+function scale(next,save){objectScale=clamp(Math.round(next),75,130);node.style.setProperty("--object-scale",objectScale/100);apply(...pos,false);if(save){objectSizes[i]=objectScale;try{localStorage.setItem("fieldnote-desk-object-sizes-v1",JSON.stringify(objectSizes))}catch{}status.textContent=name+" size "+objectScale+"%."}}
+let sizingDrag=null;
+corner.addEventListener("pointerdown",e=>{if(e.button!==0)return;e.preventDefault();sizingDrag=[e.clientX,e.clientY,objectScale];try{corner.setPointerCapture(e.pointerId)}catch{}});
+corner.addEventListener("pointermove",e=>{if(sizingDrag)scale(sizingDrag[2]+(e.clientX-sizingDrag[0]+e.clientY-sizingDrag[1])*.45,false)});
+for(const event of ["pointerup","pointercancel","lostpointercapture"])corner.addEventListener(event,()=>{if(!sizingDrag)return;sizingDrag=null;scale(objectScale,true)});
+corner.addEventListener("keydown",e=>{if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key))return;e.preventDefault();scale(objectScale+(['ArrowRight','ArrowDown'].includes(e.key)?5:-5),true)});
+const sizingMode=matchMedia('(max-width:600px)');sizingMode.addEventListener('change',()=>apply(...pos,false));stage.addEventListener("fieldnote-desk-resize",()=>apply(...pos,false));window.addEventListener("resize",()=>apply(...pos,false),{passive:true});requestAnimationFrame(()=>apply(...pos,false));
+return()=>{scale(100,false);apply(...start(),false)};
 });
-host.querySelector(".fn-reset").addEventListener("click",()=>{size.value="100";resize();size.onchange();objects.forEach(reset=>reset());layout=[];try{localStorage.removeItem("fieldnote-desk-v1")}catch{}status.textContent="Study desk reset."});
+host.querySelector(".fn-reset").addEventListener("click",()=>{size.value="100";resize();size.onchange();objects.forEach(reset=>reset());layout=[];try{localStorage.removeItem("fieldnote-desk-v1");localStorage.removeItem("fieldnote-desk-object-sizes-v1");objectSizes=[]}catch{}status.textContent="Study desk reset."});
 }
 window.FieldnoteDesk={mount};})();
 

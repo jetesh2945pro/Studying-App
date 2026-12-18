@@ -5,7 +5,7 @@ const read=(k)=>{try{return JSON.parse(localStorage.getItem(k))}catch{return nul
 const write=(k,v)=>{try{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
 const sw=document.querySelector('[data-study-switch]'), countdown=document.querySelector('[data-study-countdown]'), live=document.querySelector('[data-study-announcement]');
 if(!sw||!countdown)return;
-let ticker=0;
+let ticker=0,breakClock,breakStart,breakEnd,breakInfo;
 const now=()=>Date.now(), timed=s=>s&&Number.isFinite(s.end)&&s.end>now(), usable=s=>s&&Number.isInteger(s.min)&&s.min>=1&&s.min<=360;
 function changeClock(s){if(!write(T,s))return false;window.dispatchEvent(new CustomEvent('fieldnote-timer-set'));window.FieldnoteStudyLoop?.schedule();return true}
 function mark(phase,deadline,id=''){return write(S,{phase,deadline,id})}
@@ -28,6 +28,14 @@ function sync(){
  sw.setAttribute('aria-checked',String(running));sw.dataset.phase=phase;document.body.dataset.studyPhase=phase;
  countdown.textContent=phase==='idle'?'':display;
  countdown.hidden=phase==='idle';
+ if(breakClock){
+  const bsec=phase==='break'?sec:breakLength()*60;
+  breakClock.textContent=Math.floor(bsec/60)+':'+String(bsec%60).padStart(2,'0');
+  breakClock.dataset.active=String(phase==='break');
+  breakStart.disabled=phase==='break';breakStart.textContent=running?'Pause & take break':'Start break';
+  breakEnd.disabled=phase!=='break';breakInfo.textContent=phase==='break'?'Break in progress · Study turns back on when you choose.':'Take a short break before your next focused session.';
+ }
+
  if(end&&!ticker)ticker=setInterval(sync,1000);
  if(!end&&ticker){clearInterval(ticker);ticker=0;}
 }
@@ -57,9 +65,22 @@ if(picker){
  const paint=()=>choices.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.value===breakLength())));
  for(const n of [3,5,10,15]){
   const b=document.createElement('button');b.type='button';b.textContent=n+' min';b.value=n;
-  b.onclick=()=>{if(write(preferences,{...read(preferences),breakMinutes:n})){paint();announce('Next break set to '+n+' minutes.')}else announce('Could not save break.')};choices.append(b)
+  b.onclick=()=>{if(write(preferences,{...read(preferences),breakMinutes:n})){paint();sync();announce('Next break set to '+n+' minutes.')}else announce('Could not save break.')};choices.append(b)
  }
- picker.after(choices);paint();window.addEventListener('storage',paint);
+ const panel=document.createElement('section');panel.className='sa-break-timer';panel.setAttribute('aria-labelledby','sa-break-title');
+ const title=document.createElement('h3');title.id='sa-break-title';title.textContent='Break timer';
+ breakClock=document.createElement('output');breakClock.className='sa-break-clock';breakClock.setAttribute('role','timer');breakClock.setAttribute('aria-label','Break time remaining');
+ breakStart=document.createElement('button');breakStart.type='button';breakStart.textContent='Start break';
+ breakEnd=document.createElement('button');breakEnd.type='button';breakEnd.textContent='End break';
+ breakInfo=document.createElement('p');breakInfo.className='sa-break-info';
+ breakStart.onclick=()=>{
+  if(timed(read(T))){toggle();return}
+  if(mark('break',now()+breakLength()*60000)){announce('Break started.');sync()}else announce('Could not save break.')
+ };
+ breakEnd.onclick=()=>{if(write(S,null)){announce('Break ended. Resume when you are ready.');sync()}};
+ const buttons=document.createElement('div');buttons.className='sa-break-buttons';buttons.append(breakStart,breakEnd);
+ panel.append(title,breakClock,breakInfo,buttons);
+ picker.after(choices,panel);paint();window.addEventListener('storage',paint);sync();
 }
 sw.addEventListener('click',toggle);
 window.addEventListener('storage',e=>{if(e.key===T||e.key===S)sync()});

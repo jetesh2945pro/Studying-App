@@ -141,7 +141,7 @@
    ok(read(log,[]).length===1&&read(log)[0].minutes===1,'one log across two contexts');
    const receipt=()=>[doc(),second.contentDocument].filter(x=>x.getElementById('fn-receipt'));
    ok(receipt().length===1,'one receipt');receipt()[0].getElementById('fn-receipt').remove();
-   click('#fn-quiet');await controlled('silent');await wait(()=>read(log).length>=2,'second finish');await sleep(500);ok(read(log).length===2&&!receipt().length,'quiet logging');
+   write('fieldnote-preferences-v2',{...read('fieldnote-preferences-v2',{}),quiet:true});await controlled('silent');await wait(()=>read(log).length>=2,'second finish');await sleep(500);ok(read(log).length===2&&!receipt().length,'quiet logging');
   }else if(test==='legacy'){
    seed();const legacy={
     'aster-note':{title:'Draft',body:'Original'},'aster-tasks-v1':[{id:'old',title:'Due yesterday',due:'2020-01-01',done:false}],

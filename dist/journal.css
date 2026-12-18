@@ -385,3 +385,97 @@ body .fn-top.book-header .fn-navlinks a[data-active]{box-shadow:inset 0 -2px var
 }
 @media(prefers-reduced-motion:reduce){body .sa-settings-open svg{transition:none}}
 html[data-sa-motion=off] .sa-settings-open svg{transition:none}
+
+/* A proper separate break dial driven by the existing shared Study state. */
+body #focus .sa-break-timer{max-width:560px;margin:18px auto 24px;padding:18px;border:1px solid #62666d;border-radius:17px;background:linear-gradient(145deg,#26292d,#191b1d);text-align:center;color:#edeef0}
+body #focus .sa-break-timer h3{font:650 15px/1.3 system-ui;letter-spacing:.02em;color:#d0d4d9;margin:0 0 10px}
+.sa-break-clock{display:inline-grid;place-items:center;min-width:150px;padding:10px 17px;border-radius:8px;background:linear-gradient(#303237 49%,#101113 49%,#101113 52%,#242629 52%);box-shadow:inset 0 1px 0 #ffffff16,0 4px 0 #121315; font:700 clamp(36px,5vw,52px)/1.1 ui-monospace,monospace;font-variant-numeric:tabular-nums;color:#dedfe2;border:1px solid #666c73}
+.sa-break-clock[data-active=true]{border-color:#c99d64;color:#f7cf9b}
+body #focus .sa-break-info{font-size:13px;color:#c5c7ca;margin:12px 0}
+.sa-break-buttons{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+body #focus .sa-break-buttons button{border:1px solid #666a71;color:#edeef0;background:#303338;padding:10px 17px;border-radius:9px;min-height:44px;font:600 14px system-ui;cursor:pointer}
+body #focus .sa-break-buttons button:first-child:not(:disabled){background:#f5c68d;color:#1b1713;border-color:#f5c68d}
+body #focus .sa-break-buttons button:disabled{opacity:.45;cursor:default}
+/* Wide capture, without leaving the rest of the desk empty. */
+body .fn-widgets .fn-widget-card[data-widget=capture]{min-width:0;padding:clamp(16px,3vw,26px)}
+body .fn-widgets .fn-widget-card[data-widget=capture] h3{font-size:1.25rem}
+body .fn-widgets .fn-widget-card[data-widget=capture] input{min-height:48px;font-size:16px}
+@media(min-width:850px){body .fn-widgets .fn-widget-grid:has(>[data-widget=capture]){grid-template-columns:repeat(3,minmax(0,1fr))}
+ body .fn-widgets .fn-widget-grid>[data-widget=capture]{grid-column:span 2;min-height:235px}}
+@media(max-width:849px){body .fn-widgets .fn-widget-grid>[data-widget=capture]{grid-column:1/-1}}
+/* Short-answer practice uses a ruled index card, with the reveal beneath the student's own response. */
+body #fn-quiz .sa-answer-card{background:#fbf6e7;color:#252422;max-width:880px;margin:16px auto;padding:16px 18px 18px;border:1px solid #bdb19a;border-radius:5px 5px 9px 9px;box-shadow:0 4px 0 -1px #d5c9af,0 8px 0 -3px #aaa18c,0 14px 24px #0002}
+body #fn-quiz .sa-answer-label{font:700 12px/1.35 ui-monospace,monospace;letter-spacing:.1em;color:#7e5149;padding-bottom:9px;border-bottom:2px solid #b56d60;margin-bottom:10px}
+body #fn-quiz .sa-answer-card label{color:#35312c}
+body #fn-quiz .sa-answer-card textarea{color:#262626;background:repeating-linear-gradient(0deg,transparent 0 28px,#8ba8c84d 29px 30px),#fffaf0;line-height:30px;padding:4px 9px;border:1px solid #b8af9e;border-radius:3px;font:400 17px/30px Georgia,serif;width:100%;min-height:214px;resize:vertical}
+body #fn-quiz .sa-answer-card textarea::placeholder{color:#78736a}
+body #fn-quiz .sa-answer-back{background:#f2ead7;border-top:1px solid #ac997a;margin-top:14px;padding:14px;color:#28221a}
+body #fn-quiz .sa-answer-back strong{font:650 12px ui-monospace,monospace;letter-spacing:.07em;color:#80594c}
+body #fn-quiz .sa-answer-back blockquote{color:#27231d;border:0;background:none;margin:8px 0;padding:0;font:400 17px/1.5 Georgia,serif}
+@media(max-width:700px){body #fn-quiz .sa-answer-card{padding:12px}body #focus .sa-break-timer{margin-inline:0}}
+
+/* Quiet Clock-style Focus: keep the controls and actual logging, not extra prompts. */
+body #focus .sa-hidden-focus-extras{display:none!important}
+body #focus{max-width:760px;margin-inline:auto}
+body #focus .fn-clock-face{max-width:500px;margin-inline:auto}
+body #focus .fn-clock-actions{justify-content:center}
+body #focus #timerStatus{min-height:1.5em;text-align:center;color:#b7bbbf}
+/* Notebook security is a small macOS-style lock sheet, using the original
+   encrypted vault and the original passphrase controls. */
+body details.outline-settings:has(#vaultForm){max-width:580px;margin:15px auto 20px;overflow:hidden;background:#242629;border:1px solid #555a61;border-radius:15px;color:#edeef0;box-shadow:0 10px 30px #0002}
+body details.outline-settings:has(#vaultForm)>summary{display:flex!important;align-items:center;justify-content:space-between;cursor:pointer;min-height:46px;background:#303337;border-bottom:1px solid #44494e;font:650 15px system-ui;color:#edeef0;padding:10px 17px;list-style:none}
+body details.outline-settings:has(#vaultForm)>summary::after{content:'⌄';color:#b9bdc4;font-size:17px}
+body details.outline-settings:has(#vaultForm)[open]>summary::after{transform:rotate(180deg)}
+.sa-lock-heading{display:flex;align-items:center;gap:15px;padding:20px 18px 8px}
+.sa-lock-heading strong{font:700 19px system-ui;color:#edeef0;display:block}
+body .sa-lock-heading p{font:400 13px/1.4 system-ui;color:#b9bdc4;margin:.3rem 0}
+.sa-lock-symbol{position:relative;display:block;width:35px;height:29px;flex:0 0 35px;background:linear-gradient(#f8d38f,#bd873e);border:1px solid #c68e47;border-radius:6px;box-shadow:0 4px 8px #0004}
+.sa-lock-symbol:before{content:'';position:absolute;top:-15px;left:7px;width:17px;height:19px;border:3px solid #cbced2;border-bottom:0;border-radius:11px 11px 0 0;box-sizing:border-box}
+.sa-lock-symbol:after{content:'';position:absolute;left:15px;top:9px;width:5px;height:10px;background:#65421e;border-radius:4px}
+body details.outline-settings #vaultForm{display:flex;flex-wrap:wrap;gap:9px;padding:8px 18px;margin:0;align-items:center}
+body #vaultForm input{flex:1 1 190px;min-height:44px;background:#181a1c;color:#edeef0;border:1px solid #777c85;border-radius:8px;padding:9px 12px}
+body #vaultForm button{background:#2581df;border:1px solid #398ae3;color:#fff;border-radius:8px;min-height:44px;padding:9px 14px;font:650 14px system-ui}
+body #vaultStatus{padding:0 18px 16px;color:#c9ccd1;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+@media(max-width:700px){body details.outline-settings:has(#vaultForm){margin-inline:0}body #vaultForm button{flex:1 1 100%}}
+
+/* The sticky toolbar has a restrained liquid-glass surface and safe desktop move/resize handles. */
+body.fn-shell .fn-top.book-header .sa-liquid-dock{position:relative;min-height:62px;box-sizing:border-box;border-radius:22px;background:linear-gradient(135deg,#36393cdd,#1d2023e8);border:1px solid #777b8455;backdrop-filter:blur(22px) saturate(130%);box-shadow:inset 0 1px 0 #ffffff24,0 8px 25px #0003}
+body.fn-shell[data-fn-nav-small] .fn-top.book-header .sa-liquid-dock{border-radius:17px;background:linear-gradient(135deg,#222529f0,#191a1df2);box-shadow:inset 0 1px 0 #ffffff15,0 3px 12px #0003}
+body .sa-dock-handle{display:none}
+@media(min-width:1051px){
+ body.fn-shell .fn-top.book-header .sa-liquid-dock{width:clamp(960px,var(--sa-dock-width,100%),100%);margin-inline:auto;transform:translateX(var(--sa-dock-x,0px));flex-wrap:wrap}
+ body .sa-dock-handle{position:absolute;bottom:1px;display:grid;place-items:center;width:21px;height:21px;border:0;background:#3e4146;color:#e0e1e2;border-radius:5px;font:650 13px system-ui;touch-action:none;opacity:.38;z-index:12}
+ body .sa-liquid-dock:is(:hover,:focus-within) .sa-dock-handle{opacity:1}
+ body .sa-dock-move{left:4px;cursor:ew-resize}
+ body .sa-dock-resize{right:4px;cursor:nwse-resize}
+}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-sa-motion=off]) body .sa-liquid-dock{transition:background .24s ease,box-shadow .28s ease,border-radius .28s cubic-bezier(.2,.9,.35,1.25)}
+}
+/* Flat cutting mat with objects as its children: moving/resizing the mat
+   carries the tools, while each tool retains pointer and keyboard controls. */
+body .fn-stage.fn-front-mat .fn-mat{transform:translate(var(--mat-x,0px),var(--mat-y,0px));box-shadow:0 3px 7px #0005;border-radius:5px;cursor:grab;touch-action:none;overflow:visible}
+body .fn-stage.fn-front-mat .fn-mat.fn-mat-moving{cursor:grabbing}
+body .fn-desk .fn-object{display:grid;grid-template-columns:1fr;scale:calc(var(--desk-size,1) * var(--object-scale,1));touch-action:none}
+body .fn-desk .fn-object .fn-open{cursor:grab;touch-action:none;box-shadow:0 2px 5px #0006}
+body .fn-desk .fn-object.fn-held .fn-open{cursor:grabbing;box-shadow:0 2px 7px #0008}
+body .fn-desk .fn-object .fn-grip,body .fn-desk .fn-object-resize,body .fn-desk .fn-mat-resize{
+ position:absolute;display:grid;place-items:center;width:23px;height:23px;min-width:0;min-height:0;padding:0;border:1px solid #838b91;border-radius:5px;background:#25282c;color:#edeef0;z-index:6;font:650 13px system-ui;touch-action:none;opacity:.4}
+body .fn-desk .fn-object .fn-grip{top:-4px;left:-4px;cursor:grab}
+body .fn-desk .fn-object-resize{right:-4px;bottom:-4px;cursor:nwse-resize}
+body .fn-desk .fn-mat-resize{right:5px;bottom:5px;cursor:nwse-resize}
+body .fn-desk :is(.fn-object,.fn-mat):is(:hover,:focus-within) :is(.fn-grip,.fn-object-resize,.fn-mat-resize){opacity:1}
+body .fn-desk .fn-globe-center{font:600 13px ui-monospace,monospace;color:#cbd0d4;text-align:center}
+/* Apple-style volume slider for the exact focus duration. */
+body #focus .sa-duration-control{display:grid;grid-template-columns:70px minmax(0,1fr);align-items:center;gap:12px;max-width:480px;margin:8px auto}
+body #focus .sa-duration-value{font:700 17px/1.2 system-ui;color:#edeef0;text-align:right;font-variant-numeric:tabular-nums}
+body #focus .sa-duration-control input{appearance:none;width:100%;height:25px;background:transparent;cursor:pointer}
+body #focus .sa-duration-control input::-webkit-slider-runnable-track{height:9px;border-radius:8px;background:linear-gradient(90deg,var(--sa-accent) 0 var(--sa-volume),#4a4d52 var(--sa-volume) 100%)}
+body #focus .sa-duration-control input::-webkit-slider-thumb{appearance:none;width:22px;height:22px;margin-top:-6.5px;border-radius:50%;background:#f6f7f8;box-shadow:0 2px 4px #0006;border:1px solid #bcbdc1}
+body #focus .sa-duration-control input::-moz-range-track{height:9px;border-radius:8px;background:#4a4d52}
+body #focus .sa-duration-control input::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#f6f7f8;border:1px solid #bcbdc1}
+body #focus .sa-duration-control input:disabled{opacity:.45;cursor:not-allowed}
+body details.outline-settings:has(#vaultForm)>summary[hidden]{display:none!important}
+body details.outline-settings:has(#vaultForm)>.fn-inline-heading{display:block!important;background:#303337;color:#edeef0;padding:12px 17px;border-bottom:1px solid #44494e;margin:0}
+body .fn-sticky-paper{position:relative}
+body .fn-widgets .sa-sticky-resize{position:absolute;bottom:4px;right:5px;z-index:1;display:grid;place-items:center;width:25px;height:25px;min-height:25px;min-width:25px;padding:0;border:1px solid #8c795f80;background:#fff9e9a8;color:#4c4031;cursor:nwse-resize;touch-action:none;border-radius:5px}
