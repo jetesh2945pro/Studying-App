@@ -512,3 +512,7 @@ body #tools .fn-tool-group li a:is(:hover,:focus-visible){background:#ffffff0b;b
 body #tools .fn-tool-group ul{gap:10px}
 body #tools .fn-tool-group li a small{white-space:normal;line-height:1.4}
 body #tools .fn-tool-group{margin-block:22px}
+
+body #tools .sa-tools-search{display:flex;align-items:center;gap:12px;width:100%;max-width:600px;padding:5px 14px;margin:12px 0 24px;border:1px solid #777b8466;border-radius:15px;background:#27292d;box-shadow:inset 0 1px 0 #ffffff12;box-sizing:border-box;color:#c2c6cb}
+body #tools .sa-tools-search:focus-within{border-color:var(--sa-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--sa-accent) 16%,transparent)}
+body #tools #fn-tool-filter{width:100%;max-width:none;min-height:42px;min-width:0;padding:8px 0;margin:0;border:0;box-shadow:none;outline:0;background:transparent}

@@ -108,7 +108,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
  await go('study.html#planning');await L('#fn-reminder-input').fill('Check rubric');await click('.fn-reminder-form button');await click('.fn-reminder-label');assert((await get('aster-tasks-v1'))[0].done);await click('.rc-undo');assert(!(await get('aster-tasks-v1'))[0].done);assert(!JSON.stringify(await get('fieldnote-diary-done-v1')).includes('Check rubric'))
  });
  await test('calendar-file',async()=>{
- await go('index.html#focus');await L('#calTitle').fill('Memory, workshop');await L('#calStart').fill('2035-01-16T09:30');const event=p.waitForEvent('download',{timeout:4000}).catch(()=>null);await click('#calForm button[type=submit]');const data=fs.readFileSync(await (await event).path(),'utf8');assert(data.includes('DTSTART:20350116T143000Z')&&data.includes('SUMMARY:Memory\\, workshop'))
+ await go('index.html#focus');assert(await L('#calForm').isHidden());await go('index.html#outlineTasks');await L('#calTitle').fill('Memory, workshop');await L('#calStart').fill('2035-01-16T09:30');const event=p.waitForEvent('download',{timeout:4000}).catch(()=>null);await click('#calForm button[type=submit]');const data=fs.readFileSync(await (await event).path(),'utf8');assert(data.includes('DTSTART:20350116T143000Z')&&data.includes('SUMMARY:Memory\\, workshop'))
  });
  await test('notebook-vault',async()=>{
  await go('index.html#notebook');await L('#noteBody').fill('Private rehearsal');await L('#noteBody').press('Control+a');await L('.rc-selection').waitFor();await click('.rc-selection button');await L('.fn-card-dialog').waitFor();await p.keyboard.press('Escape');
