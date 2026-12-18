@@ -192,7 +192,7 @@ function today(){
   for(const digit of String(value)){const tile=el('span',digit,'sa-digit');number.append(tile)}
   a.append(number,el('span',label,'sa-board-label'));return a
  }
- strip.append(board('planning',tasks.length,tasks.length===1?'open task':'open tasks'),board('reviews',count,'due for review'),board('focus',todayLogs.reduce((n,x)=>n+x.minutes,0),'min focused'));
+ strip.append(board('planning',tasks.length,tasks.length===1?'open task':'open tasks'),board('reviews',count,'due for review'),board('focus',todayLogs.reduce((n,x)=>n+x.minutes,0),'min focused'),board('focus',todayLogs.length,todayLogs.length===1?'study session':'study sessions'));
  side.remove();front.append(resume);
  const weekly=el('section','','j-week'),week=el('div','','j-days'),sum=el('strong');
  let total=0;

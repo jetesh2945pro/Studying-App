@@ -113,7 +113,7 @@ await test('midnight',async({p,go,seed,get,click,L})=>{
 });
 await test('footer and boards',async({p,go,seed,L})=>{
  await seed();await go('study.html#study-today');assert.equal(await p.locator('#fn-wispr-footer').count(),0);
- assert.equal(await p.locator('.sa-status-board').count(),3);
+ assert.equal(await p.locator('.sa-status-board').count(),4);
  for(const b of await p.locator('.sa-status-board').all())assert(await b.getAttribute('aria-label'))
 });
 await test('performance',async({p,go,seed,L})=>{

@@ -166,7 +166,11 @@
   aurora:['Aurora','#7de8d1','#35b5fd','#c0f477'],
   glacier:['Glacier','#91c8ff','#5b8dff','#d6f5ff'],
   ultraviolet:['Ultraviolet','#d0a0ff','#f56cb8','#8d7bff'],
-  solar:['Solar','#f5ce67','#ff8e46','#ff526e']
+  solar:['Solar','#f5ce67','#ff8e46','#ff526e'],
+  midnight:['Midnight','#829dff','#4b5ac5','#a0ceff'],
+  starlight:['Starlight','#e5d4b7','#daab73','#f8ecd9'],
+  ocean:['Ocean','#7ecde9','#2463bb','#58e2b8'],
+  rose:['Rose gold','#e8a0ad','#d872a4','#ffca9f']
  },logos={coral:'#ff8f72',silver:'#b0b4ba',mint:'#91dbbd',blue:'#91c8ff',violet:'#d0a0ff',gold:'#f5ce67',pink:'#f99ac5'};
  const clean=v=>({theme:Object.hasOwn(themes,v?.theme)?v.theme:'ember',logo:Object.hasOwn(logos,v?.logo)?v.logo:'coral',motion:v?.motion!==false});
  let state=clean(S.read(KEY,{}));
@@ -180,7 +184,8 @@
   brand.querySelector('img')?.remove();brand.prepend(mark)
  }
  const dialog=make('dialog','','j-sheet sa-settings');dialog.setAttribute('aria-labelledby','sa-settings-title');const head=make('header'),title=make('h2','Settings');title.id='sa-settings-title';
- const trigger=button('Settings',()=>{if(!document.querySelector('dialog[open]')){syncPreferences();dialog.showModal()}},'sa-settings-open');trigger.setAttribute('aria-haspopup','dialog');
+ const trigger=button('Settings',()=>{if(!document.querySelector('dialog[open]')){syncPreferences();dialog.showModal()}},'sa-settings-open');trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-label','Settings');trigger.title='Settings · Alt + Shift + S';
+ trigger.innerHTML='<svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 3-.5 2.3-1.8 1-2.2-.7-2.5 4.3 1.8 1.6v2l-1.8 1.6L5 19.4l2.2-.7 1.8 1 .5 2.3h5l.5-2.3 1.8-1 2.2.7 2.5-4.3-1.8-1.6v-2l1.8-1.6L19 5.6l-2.2.7-1.8-1-.5-2.3z"/><circle cx="12" cy="12" r="3.2"/></svg>';
  const close=button('Close',()=>dialog.close());head.append(title,close);
  const blurb=make('p','Make your workspace yours. Appearance settings are saved on this device.');const status=make('p','','j-status');status.role='status';
  const themeGrid=make('div','','sa-choice-grid'),logoGrid=make('div','','sa-choice-grid');themeGrid.setAttribute('role','group');themeGrid.setAttribute('aria-label','Color theme');logoGrid.setAttribute('role','group');logoGrid.setAttribute('aria-label','Logo color');
@@ -211,11 +216,35 @@
  prefChoices(planGrid,'minutes',[15,25,30,45,60,90]);prefChoices(breakGrid,'breakMinutes',[3,5,10,15]);
  const course=button('Manage syllabus',()=>{dialog.close();S.open()});
  const shortcuts=make('div','','sa-keylist');
- for(const [key,label] of [['⌘ / Ctrl + K','Search'],['Alt + Shift + T','Today'],['Alt + Shift + P','Practice'],['Alt + Shift + N','Notebook']]){const row=make('div');row.append(make('kbd',key),make('span',label));shortcuts.append(row)}
- dialog.append(head,blurb,make('h3','Theme'),themeGrid,make('h3','Logo color'),logoGrid,make('h3','Animation'),motion,reset,make('h3','Default study plan'),planGrid,make('h3','Break duration'),breakGrid,quiet,make('h3','Course material'),course,make('h3','Shortcuts'),shortcuts,status);
+ for(const [key,label] of [['⌘ / Ctrl + K','Search'],['Alt + Shift + T','Today'],['Alt + Shift + P','Practice'],['Alt + Shift + R','Review'],['Alt + Shift + L','Plan'],['Alt + Shift + N','Notebook'],['Alt + Shift + W','Workspace'],['Alt + Shift + F','Focus'],['Alt + Shift + U','Tools'],['Alt + Shift + S','Settings'],['Alt + Shift + C','Quick Capture']]){const row=make('div');row.append(make('kbd',key),make('span',label));shortcuts.append(row)}
+ const tabs=make('div','','sa-settings-tabs');tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Settings sections');
+ const pane=make('div','','sa-settings-pane'),sections=[
+ ['Appearance',blurb,make('h3','Accent theme'),themeGrid,make('h3','Logo color'),logoGrid,make('h3','Animation'),motion,reset],
+ ['Study',make('h3','Default study plan'),planGrid,make('h3','Break duration'),breakGrid,quiet],
+ ['Course',make('h3','Course material'),make('p','Replace your syllabus or return to your study setup.'),course],
+ ['Shortcuts',make('h3','Keyboard shortcuts'),shortcuts]
+ ];const sectionButtons=[];
+ function openSection(index){sections.forEach((section,i)=>{sectionButtons[i].setAttribute('aria-pressed',String(i===index));section[1].parentElement.hidden=i!==index});pane.scrollTop=0}
+ for(const [i,section] of sections.entries()){
+  const group=make('section','','sa-settings-section');group.setAttribute('aria-label',section[0]);group.append(...section.slice(1));pane.append(group);
+  const b=button(section[0],()=>openSection(i));tabs.append(b);sectionButtons.push(b)
+ }
+ const layout=make('div','','sa-settings-layout');layout.append(tabs,pane);
+ dialog.append(head,layout,status);openSection(0);
  document.body.append(dialog);nav.append(trigger);
  // Keep syllabus management reachable, without a separate Sample/Syllabus control in the header.
  nav.querySelectorAll('[data-syllabus-open]').forEach(b=>{b.hidden=true;b.classList.add('sa-hidden-course')});
  apply();syncPreferences();
  dialog.addEventListener('close',()=>{if(!document.querySelector('dialog[open]'))trigger.focus()});
+ window.addEventListener('keydown',event=>{
+  if(event.defaultPrevented||event.repeat||event.isComposing||!event.altKey||!event.shiftKey||event.metaKey||event.ctrlKey||document.querySelector('dialog[open]'))return;
+  if(event.target?.isContentEditable||event.target?.closest?.('input,textarea,select,[role="textbox"]'))return;
+  if(event.code==='KeyS'){event.preventDefault();trigger.click();return}
+  if(event.code==='KeyC'&&S.get()&&window.Journal?.capture){event.preventDefault();window.Journal.capture();return}
+  const routes={KeyR:'reviews',KeyL:'planning',KeyW:'desk',KeyF:'focus',KeyU:'tools'},id=routes[event.code];
+  if(!id||!S.get()||!S.pages[id])return;
+  event.preventDefault();const a=nav.querySelector('[data-fn-route="'+id+'"]');
+  if(a){a.click();return}
+  const jump=make('a');jump.href=S.pages[id][1];jump.hidden=true;document.body.append(jump);jump.click();jump.remove()
+ });
 })();

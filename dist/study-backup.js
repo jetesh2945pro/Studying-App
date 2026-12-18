@@ -33,7 +33,7 @@
  const optional=(v,fn)=>v===undefined||fn(v);
  const steps=x=>array(x.steps,100,s=>text(s,4000))&&array(x.done,100,d=>typeof d==='boolean')&&x.steps.length===x.done.length&&text(x.scope,100);
  const expected={
-  'study-app-appearance-v1':x=>object(x)&&ownKeys(x,['theme','logo','motion'])&&['graphite','ember','aurora','glacier','ultraviolet','solar'].includes(x.theme)&&['coral','silver','mint','blue','violet','gold','pink'].includes(x.logo)&&typeof x.motion==='boolean',
+  'study-app-appearance-v1':x=>object(x)&&ownKeys(x,['theme','logo','motion'])&&['graphite','ember','aurora','glacier','ultraviolet','solar','midnight','starlight','ocean','rose'].includes(x.theme)&&['coral','silver','mint','blue','violet','gold','pink'].includes(x.logo)&&typeof x.motion==='boolean',
   'aster-coach-schedule-v1':v=>docCoachCore.validSchedule(v),
   'prism-shelf':v=>array(v,30,x=>object(x)&&['plan','brief','source'].includes(x.kind)&&text(x.title,5000)&&(id(x.id)||Number.isSafeInteger(x.id)||text(x.id,500))&&(x.kind!=='plan'||steps(x))&&(!x.url||/^https?:[/][/]/i.test(x.url))),
   'prism-plan':x=>object(x)&&text(x.goal,4000)&&steps(x),
