@@ -66,12 +66,16 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
   await go('index.html#desk');const opener=p.getByRole('button',{name:'Open the desk',exact:true});if(await opener.isVisible())await opener.click();const object=p.locator('.fn-object-0 .fn-open');await object.waitFor();
   const before=await object.boundingBox();await p.mouse.move(before.x+before.width/2,before.y+before.height/2);await p.mouse.down();await p.mouse.move(before.x+before.width/2+35,before.y+before.height/2+25,{steps:6});await p.mouse.up();
   const after=await object.boundingBox();assert(after.x>before.x+5||after.y>before.y+5);assert.equal(new URL(p.url()).hash,'#desk');
-  const resize=p.getByRole('button',{name:'Resize Notebook with arrow keys or drag'});await resize.focus();await p.keyboard.press('ArrowRight');assert((await get('fieldnote-desk-object-sizes-v1'))[0]>100);
+  const resize=p.locator('.fn-object-0 .fn-corner-se');await resize.focus();await p.keyboard.press('ArrowRight');assert((await get('fieldnote-desk-object-sizes-v1'))[0]>100);
+  const rotate=p.locator('.fn-object-0 .fn-object-rotate');await rotate.focus();const h=await rotate.boundingBox(),o=await object.boundingBox();
+  await p.mouse.move(h.x+h.width/2,h.y+h.height/2);await p.mouse.down();await p.mouse.move(o.x+o.width+15,o.y+o.height/2,{steps:8});await p.mouse.up();
+  assert(Math.abs((await get('fieldnote-desk-rotation-v1'))[0])>10);await rotate.press('Home');assert.equal((await get('fieldnote-desk-rotation-v1'))[0],0);
+
   assert(await object.evaluate(e=>{const a=e.getBoundingClientRect(),b=e.closest('.fn-mat').getBoundingClientRect();return a.left>=b.left-1&&a.right<=b.right+1&&a.top>=b.top-1&&a.bottom<=b.bottom+1}));
-  const prior=await object.boundingBox();await p.getByRole('button',{name:'Move cutting mat by dragging or using arrow keys'}).press('ArrowRight');const moved=await object.boundingBox();assert(moved.x>prior.x);
-  await p.getByRole('button',{name:'Resize cutting mat by dragging or using arrow keys'}).press('ArrowRight');assert((await get('fieldnote-mat-size-v1'))[0]>86);
+  const prior=await object.boundingBox();await p.locator('.fn-mat').press('ArrowRight');const moved=await object.boundingBox();assert(moved.x>prior.x);
+  await p.locator('.fn-mat .fn-corner-se').press('ArrowRight');assert((await get('fieldnote-mat-size-v1'))[0]>86);
   await p.getByRole('button',{name:'Resize toolbar · Home resets'}).press('ArrowLeft');assert((await get('study-app-dock-v1')).width<100);
-  await p.getByRole('button',{name:'Move toolbar left or right · Home resets'}).press('ArrowRight');assert((await get('study-app-dock-v1')).x>0);
+  await p.getByRole('navigation',{name:'Main'}).press('ArrowRight');assert((await get('study-app-dock-v1')).x>0);
   await p.getByRole('button',{name:'Resize toolbar · Home resets'}).press('Home');
 
  });

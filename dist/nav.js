@@ -280,7 +280,7 @@
   b.addEventListener('dblclick',()=>{cfg={width:100,x:0};draw(true)});
  }
  handle('Resize toolbar · Home resets','↘','resize');
- nav.tabIndex=0;nav.setAttribute('aria-label','Toolbar — drag empty space to move, arrow keys to reposition');
+ nav.tabIndex=0;nav.setAttribute('aria-description','Drag empty toolbar space to move, or use arrow keys');
  let moving=null;
  nav.addEventListener('pointerdown',e=>{if(!desktop.matches||e.button!==0||e.target.closest('a,button,input,select,textarea,label,[role=button]'))return;moving=[e.clientX,cfg.x];try{nav.setPointerCapture(e.pointerId)}catch{}});
  nav.addEventListener('pointermove',e=>{if(!moving)return;cfg.x=moving[1]+e.clientX-moving[0];draw()});

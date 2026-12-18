@@ -84,13 +84,13 @@ await go('index.html');await p.route('**/pdfjs/**',r=>r.abort());await L('#sylla
 await test('workspace-settings',async({p,go,seed,L,click,get})=>{
  await seed();await go('study.html#tools');assert.equal(await p.locator('#fn-preferences').count(),0);
  assert.equal(await p.locator('#tools .fn-tool-group').first().locator('small').count(),9);
- await click('.sa-settings-open');await p.getByRole('button',{name:'Workspace',exact:true}).filter({visible:true}).last().click();
+ await click('.sa-settings-open');await p.getByRole('dialog',{name:'Settings'}).getByRole('button',{name:'Workspace',exact:true}).click();
  await p.getByRole('button',{name:/Today \+ resume last activity/}).click();
  assert.equal((await get('fieldnote-preferences-v2')).home,'adaptive');
  await p.getByRole('button',{name:/Reopen last workspace/}).click();assert.equal((await get('fieldnote-preferences-v2')).home,'resume');
  await p.getByRole('button',{name:'Close',exact:true}).last().click();
 });
-await test('layout',async({go,seed,p,L,click})=>{
+await test('layout',async({go,seed,p,L,click,get})=>{
  await seed();
  for(const url of ['study.html#study-today','study.html#study-sprint','study.html#reviews','study.html#planning','index.html#check','index.html#desk','motion-studio.html']){
   await go(url);assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),url+' width');
