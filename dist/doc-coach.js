@@ -23,7 +23,7 @@ function render(){
  const box=$('History');box.replaceChildren();
  for(const turn of logs.slice(-18)){
   const card=make('article');card.className='coach-message';card.dataset.role=turn.role;
-  card.append(make('strong',turn.role==='user'?'You':turn.label||'Fieldnote'),make('p',turn.text));
+  card.append(make('strong',turn.role==='user'?'You':turn.label||'Study App'),make('p',turn.text));
   if(Array.isArray(turn.links)){const list=make('ul');for(const [title,href] of turn.links){if(!Object.values(core.PATHS).some(x=>x[1]===href)&&!String(href).startsWith('https://academicresourcecenter.harvard.edu/'))continue;const li=make('li'),a=make('a',title);a.href=href;li.append(a);list.append(li)}card.append(list)}
   box.append(card);
  }
@@ -188,7 +188,7 @@ function basic(q){
   return {text:hits.length?'Relevant lines from '+active.name+':\n\n'+hits.map(x=>'Line '+x.line+' · '+x.text).join('\n\n'):'I couldn’t find matching lines in '+active.name+'. Try using a key word from the file, or try the on-device AI button.',privateResult:true,label:'Local file search'};
  }
  if(k){const [title,href,help]=core.PATHS[k];return {text:help,links:[[title,href]],privateResult:false}}
- return {text:'I can explain Fieldnote tools, check pasted grades, or find passages in your notes. For a general question try the open model or Chrome AI, if available. Nothing is sent to ChatGPT unless you paste it there yourself.',links:[core.PATHS.research.slice(0,2),core.PATHS.sprint.slice(0,2)]};
+ return {text:'I can explain Study App tools, check pasted grades, or find passages in your notes. For a general question try the open model or Chrome AI, if available. Nothing is sent to ChatGPT unless you paste it there yourself.',links:[core.PATHS.research.slice(0,2),core.PATHS.sprint.slice(0,2)]};
 }
 $('QuestionForm').onsubmit=e=>{
  e.preventDefault();const q=$('Question').value.trim();if(!q)return;
@@ -200,7 +200,7 @@ $('LocalAI').onclick=async()=>{
  const q=question(), model=globalThis.LanguageModel;
  if(!q){say('Type a question first.');$('Question').focus();return}
  if(active?.kind==='grades'){const a=gradeReply(q);turn(q,a.text,true,'Grade calculator',a.links);say('Used exact point calculations rather than AI.');return}
- if(!model){say('On-device AI is unavailable here. Ask still works for grades, schedules, file excerpts, and help with Fieldnote.');return}
+ if(!model){say('On-device AI is unavailable here. Ask still works for grades, schedules, file excerpts, and help with Study App.');return}
  const run=++marks, data=docContext(q), ctrl=new AbortController();pending?.abort();pending=ctrl;
  const privateResult=Boolean(active||data);
  const config={expectedInputs:[{type:'text',languages:['en']}],expectedOutputs:[{type:'text',languages:['en']}]};let agent;
@@ -248,7 +248,7 @@ $('Copy').onclick=async()=>{
  const q=question();if(!q){say('Type a question first.');$('Question').focus();return}
  // Never include files, names from a schedule, or stored chat history in clipboard handoff.
  try{await navigator.clipboard.writeText(q);say('Copied only your question, not any file. Review and remove private details before pasting into ChatGPT.')}
- catch{say('Copy the question manually. File content has not left Fieldnote.')}
+ catch{say('Copy the question manually. File content has not left Study App.')}
 };
 context();render();
 function openFromHash(){if(location.hash==='#ask-aster')show(true)}

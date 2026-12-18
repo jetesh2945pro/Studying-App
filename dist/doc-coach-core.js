@@ -6,7 +6,7 @@ const docCoachCore=(()=>{
   drills:['Practice Lab','study.html#study-drills','Create a deck using Question | Answer, then practice with Flashcards, Practice test, or Spaced review.'],
   cornell:['Cornell notes','study.html#cornell','Put questions in the cue column, then hide your notes and use Recall Coach.'],
   audio:['Study Studio','study.html#listen-lab','Download your notes and upload them to NotebookLM yourself for an Audio Overview. Local read-aloud uses your device voice, if available.'],
-  research:['Fieldnote Search','./#lab','Search Wikipedia, Crossref, and Open Library. Use the source filters and open originals before citing them.'],
+  research:['Study App Search','./#lab','Search Wikipedia, Crossref, and Open Library. Use the source filters and open originals before citing them.'],
   citation:['Citation builder','study.html#citations','Use Cite this on a search result to fill in a draft, then check the author and formatting.'],
   math:['Math tools','study.html#study-math','Open the grapher, scientific calculator, unit converter, or GPA tool.'],
   connect:['Connected tools','study.html#integrations','Move a draft into Notion or Canva, or import a Canvas calendar file. These are manual handoffs, not live accounts.'],

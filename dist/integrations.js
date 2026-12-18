@@ -8,7 +8,7 @@
  path?.addEventListener('click',()=>{path.classList.remove('is-active');requestAnimationFrame(()=>path.classList.add('is-active'))});
  const template='## Big idea\n\n## Key terms\n- \n\n## Practice question\n\n## Source links\n- ';
  function draft(){
-  const title=subject.value.replace(/[\r\n\t]+/g,' ').trim()||'Fieldnote study notes';
+  const title=subject.value.replace(/[\r\n\t]+/g,' ').trim()||'Study App study notes';
   const content=text.value.trim();
   return {title,content};
  }
@@ -75,10 +75,10 @@
   const coach=byId('coachOpen'), coachPanel=byId('coachPanel'), file=byId('coachFile'), kind=byId('coachKind');
   if(!coach||!coachPanel||!file||!kind){location.assign('study.html#ask-aster');return;}
   if(coachPanel.hidden)coach.click();
-  if(coachPanel.hidden){coach.focus();canvasStatus.textContent='Open Ask Fieldnote, select Schedule, and choose the downloaded .ics file.';return;}
+  if(coachPanel.hidden){coach.focus();canvasStatus.textContent='Open Ask Study App, select Schedule, and choose the downloaded .ics file.';return;}
   const documents=byId('coachDocuments');if(documents)documents.open=true;
   kind.value='schedule';kind.dispatchEvent(new Event('change'));
-  canvasStatus.textContent='Choose the downloaded .ics file. Ask Fieldnote shows what it found and only remembers the schedule if you ask.';
+  canvasStatus.textContent='Choose the downloaded .ics file. Ask Study App shows what it found and only remembers the schedule if you ask.';
   file.focus();
   file.click();
  });

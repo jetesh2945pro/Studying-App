@@ -36,7 +36,7 @@ const methods={
   ['why','What fooled you?','I treated two things changing together as proof'],
   ['fix','What is the corrected answer and source?','Correlation can’t determine causation by itself; OpenStax Psychology 2.2'],
   ['next','Write a new question to catch the same mistake','Could exercise habits cause both extra sleep and better mood?']
- ],example:'Mistake: “A bigger sample removes every confound.” Repair: a larger sample can improve precision but doesn’t remove a confounding variable. Check your textbook, then test the idea with a new observation-only example.',source:['Metcalfe: Learning from Errors','https://www.annualreviews.org/content/journals/10.1146/annurev-psych-010416-044022'],reason:'The review describes benefits of making errors followed by corrective feedback. Fieldnote records your correction; you still verify it against a source or teacher.'}
+ ],example:'Mistake: “A bigger sample removes every confound.” Repair: a larger sample can improve precision but doesn’t remove a confounding variable. Check your textbook, then test the idea with a new observation-only example.',source:['Metcalfe: Learning from Errors','https://www.annualreviews.org/content/journals/10.1146/annurev-psych-010416-044022'],reason:'The review describes benefits of making errors followed by corrective feedback. Study App records your correction; you still verify it against a source or teacher.'}
 };
 const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 const keys=Object.keys(methods);

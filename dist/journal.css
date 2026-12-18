@@ -149,7 +149,7 @@ body #fn-quiz h2,body .fn-feedback{scroll-margin-top:3rem}
    Otherwise the entire tools directory paints above the newspaper. */
 body.fn-study:not([data-routed]) #main>section:not(:target):not(:has(:target)){display:none!important}
 body.fn-study #study-today #fn-daily:empty{min-height:85vh}
-body.fn-study #study-today #fn-daily:empty:before{content:"The Fieldnote Daily";display:block;font:740 clamp(24px,6.5vw,99px)/1.1 Antonio,Impact,sans-serif;text-transform:uppercase;text-align:center;letter-spacing:-.03em;padding-bottom:18px;border-bottom:3px double}
+body.fn-study #study-today #fn-daily:empty:before{content:"The Study App Daily";display:block;font:740 clamp(24px,6.5vw,99px)/1.1 Antonio,Impact,sans-serif;text-transform:uppercase;text-align:center;letter-spacing:-.03em;padding-bottom:18px;border-bottom:3px double}
 body.fn-study #study-today #fn-daily:empty:after{content:"";display:block;height:120px;margin:24px 0;border-block:1px solid #998e78}
 body.fn-shell .fn-top.book-header .fn-nav:not(:has(.jump-key)){min-height:55px}
 @media(max-width:800px){
@@ -272,3 +272,50 @@ body .jump-items a{justify-content:flex-start;min-width:0;text-align:left}
  body.fn-shell .fn-top.book-header .fn-navlinks a.search-short{display:none!important}
  body.fn-shell .fn-top.book-header .fn-nav .jump-key{flex:1 1 108px;width:auto}
 }
+
+/* Study App: keep header navigation quiet; physical action controls live in content. */
+:root{--sa-accent:#ff8f72;--sa-thermal-2:#ff4d57;--sa-thermal-3:#ffbf68;--sa-logo-color:#ff8f72}
+body.fn-shell .fn-top.book-header .fn-navlinks a:not(.search-short){
+ background:transparent;border:0;border-radius:0;box-shadow:none;color:#d6d8dc;text-decoration:none;
+ padding-inline:9px
+}
+body.fn-shell .fn-top.book-header .fn-navlinks a:is(:hover,:focus-visible){
+ background:transparent;border:0;color:var(--sa-accent);text-decoration:none
+}
+body.fn-shell .fn-top.book-header .fn-navlinks a[aria-current=page]{
+ background:transparent;border:0;color:#fff;box-shadow:inset 0 -2px var(--sa-accent)
+}
+body.fn-shell .fn-top.book-header .fn-navlinks a.j-workspace{color:var(--sa-accent)!important}
+body .sa-settings-open{min-height:42px;flex:0 0 auto;background:transparent;border:0;border-radius:0;color:#edeef0;font:600 14px system-ui;padding:7px 9px;cursor:pointer}
+body .sa-settings-open:hover{color:var(--sa-accent)}
+body .sa-logo{display:inline-grid;place-items:center;width:29px;height:29px;flex:0 0 29px;border-radius:8px;background:var(--sa-logo-color);color:#18191b;font:800 22px/1 Antonio,system-ui;letter-spacing:-.06em;box-shadow:0 2px 9px #0003}
+body .fn-brand{white-space:nowrap;gap:7px}
+.sa-settings h3{font:600 19px/1.2 system-ui;margin:20px 0 10px}
+.sa-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+body .sa-settings .sa-choice{width:100%;justify-content:flex-start;gap:10px;min-height:45px;margin:0}
+body .sa-settings .sa-choice[aria-pressed=true]{border-color:var(--sa-accent);box-shadow:inset 0 0 0 1px var(--sa-accent);background:#3a3b40}
+.sa-swatch{display:inline-block;flex:0 0 20px;width:20px;height:20px;border-radius:6px;border:1px solid #ffffff4a}
+body .sa-settings .sa-motion-toggle{margin-right:8px}
+body .fn-home .fn-desk .fn-thermal,body.fn-home .fn-desk .fn-thermal{
+ display:block;opacity:.38;background:repeating-radial-gradient(ellipse at 50% -10%,transparent 0 43%,var(--sa-thermal-2) 45%,var(--sa-accent) 49%,var(--sa-thermal-3) 54%,var(--sa-accent) 57%,transparent 62% 90%);filter:drop-shadow(0 0 16px var(--sa-accent));
+}
+body .diary-lead .diary-label,body .diary-lead .diary-edition span{color:var(--sa-accent)}
+body #study-today #fn-daily .sa-status-boards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-block:14px}
+body #study-today #fn-daily .sa-status-board{
+ display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;
+ min-width:0;min-height:75px;padding:10px 6px;border:1px solid #b6b0a2;border-radius:8px;background:#f3eee2;text-align:center;color:#242427;
+}
+body #study-today #fn-daily .sa-status-board:hover{border-color:#292b2e;box-shadow:0 2px 3px #26242133}
+.sa-board-number{display:inline-flex;gap:2px;perspective:160px}
+.sa-digit{display:grid;place-content:center;transform-origin:center;font:750 24px/1 ui-monospace,monospace;color:#f5f5f4;background:linear-gradient(#313236 49%,#141517 49%,#141517 53%,#252629 53%);width:25px;height:35px;border-radius:3px;box-shadow:0 2px 0 #aaa}
+.sa-board-label{font:650 12px/1.25 system-ui;overflow-wrap:anywhere}
+html[data-sa-motion=off] :is(.fn-thermal,.diary-flap *,.sa-digit,.j-flap span){animation:none!important;transition:none!important}
+@media(max-width:800px){
+ body.fn-shell .fn-top.book-header .fn-navlinks a:not(.search-short){padding-inline:9px;border:0;background:transparent}
+ body .sa-settings-open{padding-inline:5px;font-size:13px}
+ body .fn-shell .fn-brand{white-space:nowrap}
+ body #study-today #fn-daily .sa-status-boards{gap:5px}
+ body #study-today #fn-daily .sa-status-board{padding:6px 3px;min-height:68px}
+ .sa-board-label{font-size:11px}.sa-digit{width:21px;height:29px;font-size:20px}
+}
+@media(prefers-reduced-motion:reduce){.sa-digit,.fn-thermal{animation:none!important;transition:none!important}}

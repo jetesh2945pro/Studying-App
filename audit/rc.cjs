@@ -16,14 +16,28 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
   for(const name of ['Today','Practice','Review','Plan','Notes','Workspace','Focus','Tools','Check']){
    const a=nav.getByRole('link',{name,exact:true});assert(await a.isVisible());
    assert.equal(await a.evaluate(e=>getComputedStyle(e).textDecorationLine),'none');
-   assert.equal(await a.evaluate(e=>getComputedStyle(e).borderTopStyle),'solid')
+   assert.equal(await a.evaluate(e=>getComputedStyle(e).borderTopStyle),'none')
   }
   const size=await find.boundingBox();assert(size.width>=108&&size.height>=44&&size.x+size.width<=width+1);
-  await find.click();await p.getByRole('searchbox',{name:'Search your Fieldnote'}).fill('practice');
+  await find.click();await p.getByRole('searchbox',{name:'Search your Study App'}).fill('practice');
   assert(await L('.jump-items').getByText('Practice',{exact:true}).isVisible());await p.keyboard.press('Escape');
   await nav.getByRole('link',{name:'Practice',exact:true}).click();await p.waitForURL('**/study.html#study-sprint');
-  await nav.getByRole('link',{name:'Fieldnote Home'}).click();await p.waitForURL('**/index.html#diary');
+  await nav.getByRole('link',{name:'Study App Home'}).click();await p.waitForURL('**/index.html#diary');
   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))
+ });
+ await test('appearance and branding',async()=>{
+  await go('study.html#study-today');assert.match(await p.title(),/Study App/);
+  assert.equal(await p.locator('#fn-wispr-footer').count(),0);
+  assert.equal(await p.locator('.sa-status-board').count(),3);
+  const trigger=p.getByRole('button',{name:'Settings',exact:true});await trigger.click();
+  const settings=p.getByRole('dialog',{name:'Settings'});await settings.waitFor();
+  await settings.getByRole('button',{name:'Glacier',exact:true}).click();
+  await settings.getByRole('button',{name:'Mint',exact:true}).click();
+  assert.equal(await settings.getByRole('button',{name:'Mint',exact:true}).getAttribute('aria-pressed'),'true');
+  await settings.getByRole('button',{name:'Close',exact:true}).click();await p.reload();
+  assert.equal(await p.locator('html').getAttribute('data-sa-theme'),'glacier');
+  assert.equal(await p.locator('.sa-logo').evaluate(x=>getComputedStyle(x).backgroundColor),'rgb(145, 219, 189)');
+  await trigger.click();await settings.getByRole('button',{name:'Reset appearance'}).click();await settings.getByRole('button',{name:'Close',exact:true}).click();
  });
  await test('resume',async()=>{
  await go('index.html#notebook');const note='Memory 🧠 · hello 分析\n'.repeat(140);

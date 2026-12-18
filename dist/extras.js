@@ -83,8 +83,8 @@ when.value=localDate(new Date(Math.ceil(Date.now()/900000)*900000));
 el('calForm').onsubmit=e=>{
  e.preventDefault();const startDate=new Date(when.value);if(!Number.isFinite(+startDate)){el('calStatus').textContent='Choose a valid start time.';return}
  const endDate=new Date(+startDate+timer.min*60000);
- const name=el('calTitle').value.trim()||'Fieldnote Focus';
- const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Fieldnote//Focus\u0020Calendar//EN','CALSCALE:GREGORIAN','BEGIN:VEVENT','UID:'+crypto.randomUUID()+'@aster.local','DTSTAMP:'+utcDate(new Date()),'DTSTART:'+utcDate(startDate),'DTEND:'+utcDate(endDate),'SUMMARY:'+icsText(name),'END:VEVENT','END:VCALENDAR'].map(fold).join('\r\n')+'\r\n';
+ const name=el('calTitle').value.trim()||'Study App Focus';
+ const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Study App//Focus\u0020Calendar//EN','CALSCALE:GREGORIAN','BEGIN:VEVENT','UID:'+crypto.randomUUID()+'@aster.local','DTSTAMP:'+utcDate(new Date()),'DTSTART:'+utcDate(startDate),'DTEND:'+utcDate(endDate),'SUMMARY:'+icsText(name),'END:VEVENT','END:VCALENDAR'].map(fold).join('\r\n')+'\r\n';
  const blob=new Blob([ics],{type:'text/calendar;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download='aster-focus.ics';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
  el('calStatus').textContent=timer.min+'-minute event downloaded. Open it in your calendar app to import.';

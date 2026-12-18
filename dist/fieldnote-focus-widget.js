@@ -1,4 +1,4 @@
-/* A desk control surface for the existing Fieldnote clock, not a second timer. */
+/* A desk control surface for the existing Study App clock, not a second timer. */
 'use strict';
 (()=>{
  const $=id=>document.getElementById(id);

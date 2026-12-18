@@ -116,7 +116,7 @@ function reviewUI(focus){
  const pending=countDue();
  if(!review){
   const intro=pending?pending+' '+(pending===1?'card is':'cards are')+' ready to practice now.':'Nothing is due right now. Your next review is scheduled automatically.';
-  const parts=[heading('Spaced review'),tag('p',intro),muted('Rate how well you remembered, and Fieldnote schedules the next review. This works without an account.')];
+  const parts=[heading('Spaced review'),tag('p',intro),muted('Rate how well you remembered, and Study App schedules the next review. This works without an account.')];
   if(pending)parts.push(btn('Start due review','review-start',true));else parts.push(muted('You can still browse the entire deck in Flashcards.'));
   publish(parts,focus);return;
  }

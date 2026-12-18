@@ -25,8 +25,8 @@ const link=(k,label)=>{const a=document.createElement('a');a.href=pages[k][1];a.
 let firstTarget=route();
 const gate=document.createElement('dialog');
 gate.id='syllabus-dialog';gate.setAttribute('aria-labelledby','syllabus-title');
-gate.innerHTML='<div class="fn-book-art" aria-hidden="true"><div class="fn-volume"><span>Fieldnote</span><i></i><b>STUDY JOURNAL</b></div></div>'+
- '<div class="fn-setup"><div class="fn-wordmark"><img src="fieldnote.svg" width="26" height="26" alt=""> Fieldnote</div>'+
+gate.innerHTML='<div class="fn-book-art" aria-hidden="true"><div class="fn-volume"><span>Study App</span><i></i><b>STUDY JOURNAL</b></div></div>'+
+ '<div class="fn-setup"><div class="fn-wordmark"><img src="fieldnote.svg" width="26" height="26" alt=""> Study App</div>'+
  '<h1 id="syllabus-title" tabindex="-1">Start from your syllabus</h1><p id="syllabus-caption"></p>'+
  '<div id="syllabus-entry"><button id="syllabus-pick" class="fn-solid" type="button"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 14v6h16v-6"/></svg>Upload a file</button><input type="file" hidden id="syllabus-file" accept=".txt,.md,.markdown,.csv,.pdf"><button id="syllabus-paste">Paste syllabus text</button><button id="syllabus-sample">Try a fictional sample</button><small id="syllabus-formats">TXT, Markdown or CSV · up to 20 MB and 160,000 characters. Text PDFs up to 80 pages require the optional PDF reader.</small></div>'+
  '<form id="syllabus-write" hidden><label for="syllabus-name">Course name (optional)</label><input id="syllabus-name" maxlength="120"><label for="syllabus-text">Syllabus text</label><textarea id="syllabus-text" rows="6" maxlength="160000"></textarea><button class="fn-solid">Use this text</button><button id="syllabus-back" type="button">Back</button></form>'+

@@ -105,7 +105,7 @@ function prefs(){
  const out=$('fn-preferences');if(!out)return;
  const cfg=settings(),home=select([['adaptive','Today with Resume'],['today','Newspaper Today'],['desk','Interactive Desk'],['resume','Last workspace']],cfg.home||'adaptive',v=>pref({home:v}));
  const quiet=input('','checkbox');quiet.checked=!!cfg.quiet;quiet.onchange=()=>pref({quiet:quiet.checked});
- out.replaceChildren(actions(link('diary'),link('board'),link('lab'),link('backup-tools','Move my data'),link('motion')),more('Workspace preferences',field('Open Fieldnote to',home),field('Quiet Focus receipts',quiet),link('planning','Study availability')));
+ out.replaceChildren(actions(link('diary'),link('board'),link('lab'),link('backup-tools','Move my data'),link('motion')),more('Workspace preferences',field('Open Study App to',home),field('Quiet Focus receipts',quiet),link('planning','Study availability')));
 }
 const PROGRESS='fn-progress-v3';
 function progress(){
@@ -138,7 +138,7 @@ function today(){
  const bar=el('div','','fn-datebar');
  const todayDate=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
  bar.append(el('time',todayDate),el('span',m.name));
- const mast=el('h1','The Fieldnote Daily','fn-mast');mast.tabIndex=-1;
+ const mast=el('h1','The Study App Daily','fn-mast');mast.tabIndex=-1;
  const front=el('div','','fn-front'),story=el('article'),side=el('aside');
  let heading,reason,cta;
  if(next.task&&(!daily.length||daily[0].date>now||next.task.due&&next.task.due<=C.add(now,2)||next.why==='You pinned this')){
@@ -184,7 +184,15 @@ function today(){
  resume.append(sub(ready||running?'In progress':'Your workspace'),head(desc),link(target,'Continue →',true));
  if(ready&&running)resume.append(link('study-sprint','Resume question '+(practice.at+1)));
  if(last==='notebook'&&target!=='notebook')resume.append(link('notebook','Return to notes'));
- const strip=el('div','','daily-strip');strip.append(link('planning',tasks.length+(tasks.length===1?' open task':' open tasks')),link('reviews',count+' due for review'),link('focus',todayLogs.reduce((n,x)=>n+x.minutes,0)+' min focused'));
+ const strip=el('div','','daily-strip sa-status-boards');
+ function board(route,value,label){
+  const a=link(route,String(value)+' '+label);a.classList.add('sa-status-board');
+  a.setAttribute('aria-label',String(value)+' '+label);a.textContent='';
+  const number=el('span','','sa-board-number');number.setAttribute('aria-hidden','true');
+  for(const digit of String(value)){const tile=el('span',digit,'sa-digit');number.append(tile)}
+  a.append(number,el('span',label,'sa-board-label'));return a
+ }
+ strip.append(board('planning',tasks.length,tasks.length===1?'open task':'open tasks'),board('reviews',count,'due for review'),board('focus',todayLogs.reduce((n,x)=>n+x.minutes,0),'min focused'));
  side.remove();front.append(resume);
  const weekly=el('section','','j-week'),week=el('div','','j-days'),sum=el('strong');
  let total=0;
@@ -198,9 +206,10 @@ function today(){
  Journal.refresh();
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver'in window){
   today.motion?.disconnect();today.motion=new IntersectionObserver(([entry])=>{
-   if(!entry.isIntersecting||document.hidden)return;
+   if(!entry.isIntersecting||document.hidden||document.documentElement.dataset.saMotion==='off')return;
    [...kicker.children].forEach((tile,i)=>tile.animate([{transform:'rotateX(-85deg)'},{transform:'rotateX(0)'}],{duration:270,delay:42*i,easing:'ease-out'}))
   });today.motion.observe(kicker)
+  today.boards?.disconnect();today.boards=new IntersectionObserver(entries=>{for(const entry of entries){if(!entry.isIntersecting||document.hidden||document.documentElement.dataset.saMotion==='off')continue;entry.target.querySelectorAll('.sa-digit').forEach((tile,i)=>tile.animate([{transform:'rotateX(-90deg)'},{transform:'rotateX(0)'}],{duration:330,delay:45*i,easing:'ease-out'}))}});for(const board of strip.children)today.boards.observe(board)
  }
  if(daily.length)journal.append(head('Next session'),link('planning',daily[0].title+' · '+when(daily[0].date)));
  else journal.append(link('planning','Plan a session'));

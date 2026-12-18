@@ -111,10 +111,10 @@ await test('midnight',async({p,go,seed,get,click,L})=>{
  await p.clock.setFixedTime(new Date(width===390?'2027-01-01T08:00:02Z':'2026-12-31T18:30:02Z'));
  await p.reload();await click('.fn-reminder-label');assert((await get('fieldnote-diary-done-v1'))['2027-01-01']);assert.equal((await get('aster-tasks-v1'))[0].due,'2027-01-01')
 });
-await test('footer',async({p,go,seed,click,L})=>{
- await seed();await go('study.html#study-today');await L('#fn-wispr-footer').scrollIntoViewIfNeeded();const control=L('#fn-wispr-footer button');
- if(width===390){await L('#fn-wispr-title').waitFor();assert(await control.isHidden());assert(await p.evaluate(()=>!document.querySelector('#fn-wispr-footer svg')?.getAnimations?.().some(x=>x.playState==='running')));assert(await p.evaluate(()=>matchMedia('(prefers-reduced-motion:reduce)').matches));return}
- await control.waitFor();let initial=await control.innerText();await control.click();assert.notEqual(initial,await control.innerText());await control.click();assert.equal(initial,await control.innerText());
+await test('footer and boards',async({p,go,seed,L})=>{
+ await seed();await go('study.html#study-today');assert.equal(await p.locator('#fn-wispr-footer').count(),0);
+ assert.equal(await p.locator('.sa-status-board').count(),3);
+ for(const b of await p.locator('.sa-status-board').all())assert(await b.getAttribute('aria-label'))
 });
 await test('performance',async({p,go,seed,L})=>{
 await p.addInitScript(()=>{

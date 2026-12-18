@@ -34,7 +34,7 @@ $('cn-export').onclick=()=>{
  const [title,cues,notes,summary]=ids.map(id=>$(id).value.trim());
  if(!title&&!cues&&!notes&&!summary){$('cn-status').textContent='Write a note before exporting.';return}
  const href=URL.createObjectURL(new Blob(['# '+(title||'Cornell notes')+'\n\n## Cues\n\n'+cues+'\n\n## Notes\n\n'+notes+'\n\n## Summary\n\n'+summary+'\n'],{type:'text/markdown;charset=utf-8'}));
- const a=document.createElement('a');a.href=href;a.download='Fieldnote-Cornell-Notes.md';a.click();setTimeout(()=>URL.revokeObjectURL(href),30000);
+ const a=document.createElement('a');a.href=href;a.download='Study App-Cornell-Notes.md';a.click();setTimeout(()=>URL.revokeObjectURL(href),30000);
 };
 const cf=$('citation-form'), fields=cf.elements, clean=s=>String(s||'').trim().replace(/\s+/g,' ');
 try{

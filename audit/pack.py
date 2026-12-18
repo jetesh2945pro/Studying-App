@@ -47,4 +47,4 @@ document.addEventListener('click',e=>{
 });
 document.write(html);document.close();
 """
-Path('Fieldnote-Graphite.html').write_text('<!doctype html><meta charset="utf-8"><title>Fieldnote</title><script>(()=>{const files='+json.dumps(assets,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')+';\n'+runtime+'})();</script>')
+Path('Fieldnote-Graphite.html').write_text('<!doctype html><meta charset="utf-8"><title>Study App</title><script>(()=>{const files='+json.dumps(assets,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')+';\n'+runtime+'})();</script>')

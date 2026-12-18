@@ -72,6 +72,6 @@ $('listen-download').onclick=()=>{
  const script=cut(area.value);
  if(!script){set('Add text before downloading.');area.focus();return}
  const href=URL.createObjectURL(new Blob([script+'\n'],{type:'text/plain;charset=utf-8'})),link=document.createElement('a');
- link.href=href;link.download='Fieldnote-study-notes.txt';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(href),3000);set('Notes file created. Review it and upload it in NotebookLM if you want to share it with Google.');
+ link.href=href;link.download='Study App-study-notes.txt';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(href),3000);set('Notes file created. Review it and upload it in NotebookLM if you want to share it with Google.');
 };
 })();

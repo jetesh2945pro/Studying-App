@@ -66,7 +66,7 @@
   if(signal?.aborted)throw abortError();
   if(engine)return MODEL_NAME;
   return run('prepare',signal,240000,async ctx=>{
-   if(!await supported())throw fail('This device needs a compatible WebGPU browser with 16-bit shader support. Keep using Fieldnote’s built-in tools.','NotSupportedError');
+   if(!await supported())throw fail('This device needs a compatible WebGPU browser with 16-bit shader support. Keep using Study App’s built-in tools.','NotSupportedError');
    if(ctx.stopped)throw abortError();
    const report=(p,t)=>{if(typeof progress==='function'&&!ctx.stopped){try{progress({progress:Math.max(0,Math.min(1,Number(p)||0)),text:t});}catch{}}};
    report(0,'Starting the local WebGPU runtime…');

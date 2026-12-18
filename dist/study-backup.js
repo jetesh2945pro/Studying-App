@@ -17,7 +17,7 @@
   'Globe':['fieldnote-globe-pins-v1','fieldnote-globe-points-v1'],
   'Upcoming sessions':['fieldnote-plan-v2','fn-session-v1'],
   'Practice progress':['fieldnote-practice-v2'],
-  'Preferences':['fieldnote-preferences-v2','fieldnote-return-v2','fieldnote-study-skills-v1']
+  'Preferences':['fieldnote-preferences-v2','fieldnote-return-v2','fieldnote-study-skills-v1','study-app-appearance-v1']
  };
  const keys=Object.values(groups).flat(), max=6500000;
  const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
@@ -33,6 +33,7 @@
  const optional=(v,fn)=>v===undefined||fn(v);
  const steps=x=>array(x.steps,100,s=>text(s,4000))&&array(x.done,100,d=>typeof d==='boolean')&&x.steps.length===x.done.length&&text(x.scope,100);
  const expected={
+  'study-app-appearance-v1':x=>object(x)&&ownKeys(x,['theme','logo','motion'])&&['graphite','ember','aurora','glacier','ultraviolet','solar'].includes(x.theme)&&['coral','silver','mint','blue','violet','gold','pink'].includes(x.logo)&&typeof x.motion==='boolean',
   'aster-coach-schedule-v1':v=>docCoachCore.validSchedule(v),
   'prism-shelf':v=>array(v,30,x=>object(x)&&['plan','brief','source'].includes(x.kind)&&text(x.title,5000)&&(id(x.id)||Number.isSafeInteger(x.id)||text(x.id,500))&&(x.kind!=='plan'||steps(x))&&(!x.url||/^https?:[/][/]/i.test(x.url))),
   'prism-plan':x=>object(x)&&text(x.goal,4000)&&steps(x),
@@ -72,9 +73,9 @@
   'aster-study-checkin-v1':x=>array(x,120,v=>object(v)&&ownKeys(v,['topic','minutes','date','learned','next','started','focusId','sourceDay'])&&(v.started==null||text(v.started,40)&&Number.isFinite(Date.parse(v.started)))&&(v.focusId==null||id(v.focusId))&&(v.sourceDay==null||date(v.sourceDay))&&text(v.topic,160)&&Number.isFinite(v.minutes)&&v.minutes>=1&&v.minutes<=1440&&date(v.date)&&text(v.learned,600)&&text(v.next,600))
  };
  function checked(input){
-  if(typeof input!=='string'||input.length>max)throw Error('Choose a Fieldnote JSON backup smaller than 6.5 MB.');
+  if(typeof input!=='string'||input.length>max)throw Error('Choose a Study App JSON backup smaller than 6.5 MB.');
   let file;try{file=JSON.parse(input)}catch{throw Error('This isn’t valid JSON.')};
-  if(!object(file)||file.format!=='fieldnote-study-backup'||![1,2].includes(file.version)||!object(file.data))throw Error('This isn’t a Fieldnote study backup.');
+  if(!object(file)||file.format!=='fieldnote-study-backup'||![1,2].includes(file.version)||!object(file.data))throw Error('This isn’t a Study App study backup.');
   const names=Object.keys(file.data);
   if(/"(?:__proto__|constructor|prototype)"\s*:/.test(JSON.stringify(file.data)))throw Error('Unsupported record name.');
   if(!names.length||!names.every(key=>keys.includes(key)&&expected[key](file.data[key])))throw Error('The backup contains unsupported or invalid study data.');
@@ -192,12 +193,12 @@
    if(!Object.keys(data).length){msg('No supported study data is saved in this browser yet.');return}
    const serialized=JSON.stringify({format:'fieldnote-study-backup',version:2,data});checked(serialized);
    const url=URL.createObjectURL(new Blob([serialized],{type:'application/json'})), a=document.createElement('a');
-   a.href=url;a.download='Fieldnote-study-backup.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2500);msg('Backup downloaded. Keep it private. '+(skipped.length?'Skipped invalid data: '+skipped.join(', '):'Only the listed categories move.'));
+   a.href=url;a.download='Study App-study-backup.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2500);msg('Backup downloaded. Keep it private. '+(skipped.length?'Skipped invalid data: '+skipped.join(', '):'Only the listed categories move.'));
   }catch(e){msg('Could not download this backup: '+e.message)}
  };
  $('file').onchange=async()=>{
   const ticket=++sequence, f=$('file').files?.[0];staged=null;$('restore').hidden=true;$('summary').replaceChildren();
-  if(!f)return;if(f.size>max){msg('Choose a Fieldnote JSON backup smaller than 6.5 MB.');return}
+  if(!f)return;if(f.size>max){msg('Choose a Study App JSON backup smaller than 6.5 MB.');return}
   try{const raw=await f.text();if(ticket===sequence)preview(raw)}catch{if(ticket===sequence)msg('Could not read the selected file.')}
  };
  $('preview').onclick=()=>{sequence++;preview($('paste').value)};
@@ -217,7 +218,7 @@
     for(const [k,value] of pending){localStorage.setItem(k,json(value));touched.push(k)}
    }catch(e){for(const k of touched.reverse())if(snapshot[k]===null)localStorage.removeItem(k);else localStorage.setItem(k,snapshot[k]);throw e}
    staged=null;$('restore').hidden=true;$('summary').replaceChildren();
-   msg('Study data restored. Refreshing Fieldnote…');location.reload();
+   msg('Study data restored. Refreshing Study App…');location.reload();
   }catch{msg('Could not restore the backup. Existing study data was left alone.')}
  };
 })();

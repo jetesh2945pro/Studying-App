@@ -169,7 +169,7 @@ if('IntersectionObserver'in window){
   for(const item of entries){
    if(!item.isIntersecting&&leftAt===null)leftAt=scrollY;
    if(item.intersectionRatio>=.25&&leftAt!==null){
-    if(!document.hidden&&!reduceFlap.matches&&Math.abs(scrollY-leftAt)>28)flap(lastBoardText,previous,true);
+    if(!document.hidden&&!reduceFlap.matches&&document.documentElement.dataset.saMotion!=='off'&&Math.abs(scrollY-leftAt)>28)flap(lastBoardText,previous,true);
     leftAt=null;
    }
   }

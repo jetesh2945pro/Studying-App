@@ -83,7 +83,7 @@ function renderTaskReminders(){
  function makeCalendar(t){
   const start=new Date(t.remindAt);if(!Number.isFinite(+start))return;
   const next=new Date(+start+15*60000), summary=icsText(t.title);
-  const lines=['BEGIN:VCALENDAR','VERSION:2.0','CALSCALE:GREGORIAN','PRODID:-//Fieldnote//Task Reminders//EN','BEGIN:VEVENT','UID:'+crypto.randomUUID()+'@aster.local','DTSTAMP:'+utcDate(new Date()),'DTSTART:'+utcDate(start),'DTEND:'+utcDate(next),'SUMMARY:'+summary,'BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:'+summary,'END:VALARM','END:VEVENT','END:VCALENDAR'];
+  const lines=['BEGIN:VCALENDAR','VERSION:2.0','CALSCALE:GREGORIAN','PRODID:-//Study App//Task Reminders//EN','BEGIN:VEVENT','UID:'+crypto.randomUUID()+'@aster.local','DTSTAMP:'+utcDate(new Date()),'DTSTART:'+utcDate(start),'DTEND:'+utcDate(next),'SUMMARY:'+summary,'BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:'+summary,'END:VALARM','END:VEVENT','END:VCALENDAR'];
   const href=URL.createObjectURL(new Blob([lines.map(fold).join('\r\n')+'\r\n'],{type:'text/calendar;charset=utf-8'})), link=document.createElement('a');
   link.href=href;link.download='aster-task-reminder.ics';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(href),3000);
   el('taskStatus').textContent='Open the calendar file to add the reminder to your calendar. Check the alert after importing.';

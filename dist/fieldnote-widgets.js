@@ -1,4 +1,4 @@
-/* Fieldnote desk widgets, intentionally browser-local. */
+/* Study App desk widgets, intentionally browser-local. */
 (() => {
   'use strict';
   const key = 'fieldnote.diary.widgets.v1';

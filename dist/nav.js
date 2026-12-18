@@ -5,7 +5,7 @@
  const onHome=document.body.classList.contains('fn-home');
  for(const a of root.querySelectorAll('.fn-brand,.wb-home,.fm-header a')){
   if(a.getAttribute('href')!=='./')continue;
-  a.href='index.html#diary'; a.setAttribute('aria-label','Fieldnote Home');
+  a.href='index.html#diary'; a.setAttribute('aria-label','Study App Home');
  }
  const rail=root.querySelector('.fn-navlinks')||root;
  const addLink=(name,href)=>{
@@ -17,10 +17,10 @@
  let form=root.querySelector('.fn-top-search');
  if(!form){
   form=document.createElement('form');form.className='fn-top-search';
-  form.innerHTML='<label class="sr" for="fn-top-query">Search Fieldnote sources</label><input type="search" id="fn-top-query" name="q" required maxlength="160" autocomplete="off" placeholder="Search sources"><button type="submit">Search</button>';
+  form.innerHTML='<label class="sr" for="fn-top-query">Search Study App sources</label><input type="search" id="fn-top-query" name="q" required maxlength="160" autocomplete="off" placeholder="Search sources"><button type="submit">Search</button>';
   root.append(form);
  }
- form.hidden=false;form.setAttribute('role','search');form.setAttribute('aria-label','Search Fieldnote sources');
+ form.hidden=false;form.setAttribute('role','search');form.setAttribute('aria-label','Search Study App sources');
  form.action='index.html#lab';form.method='get';
  if(!onHome)form.addEventListener('submit',e=>{
   e.preventDefault();const q=form.elements.q.value.trim().replace(/\s+/g,' ').slice(0,160);
@@ -46,9 +46,9 @@
  const desk=(rail||nav).querySelector('[data-fn-route=desk]')||link('desk');
  desk.textContent='Workspace';desk.className='handy j-workspace';desk.title='Desk, notebook and quick tools';
  if(!rail)nav.append(desk);
- const palette=node('dialog','','jump-palette');palette.setAttribute('aria-label','Search Fieldnote');
+ const palette=node('dialog','','jump-palette');palette.setAttribute('aria-label','Search Study App');
  const search=node('input',''),list=node('div','','jump-items'),bar=node('div','','jump-bar'),close=node('button','Close'),open=node('button','Find ⌘K','jump-key');
- search.placeholder='Search tools, notes and plans';search.type='search';search.setAttribute('aria-label','Search your Fieldnote');
+ search.placeholder='Search tools, notes and plans';search.type='search';search.setAttribute('aria-label','Search your Study App');
  close.onclick=()=>palette.close();open.type=close.type='button';bar.append(search,close);
  const hint=node('p','Pin up to four shortcuts. Press Enter to open the first result.');hint.role='status';
  const quick=node('div','','j-picks'),start=node('button','My session'),capture=node('button','+ Capture');
@@ -57,7 +57,7 @@
  quick.append(start,capture,research);
  const ask=document.getElementById('coachOpen');
  if(ask){
-  const help=node('button','Ask Fieldnote');help.id='rc-ask';
+  const help=node('button','Ask Study App');help.id='rc-ask';
   help.onclick=()=>{palette.close();if(document.getElementById('coachPanel').hidden)ask.click()};
   quick.append(help);
   const schedule=node('button','Schedule');schedule.id='rc-schedule';
@@ -119,7 +119,7 @@
  for(const id of ['study-today','study-sprint','reviews','planning','tools'])dock.append(link(id));
  document.body.append(dock);
  const mark=()=>{for(const a of dock.children)a.setAttribute('aria-current',S.route()===a.dataset.fnRoute?'page':'false')};mark();window.addEventListener('hashchange',mark);
- const home=nav.querySelector('.fn-brand');if(home){home.href='index.html#diary';home.setAttribute('aria-label','Fieldnote Home')}
+ const home=nav.querySelector('.fn-brand');if(home){home.href='index.html#diary';home.setAttribute('aria-label','Study App Home')}
  if(rail){
   const searchLink=link('lab');searchLink.className='search-short';searchLink.textContent='Research';rail.append(searchLink);
   rail.querySelectorAll('a').forEach(a=>{if(['Notes','Focus','Desk','Check','Search'].includes(a.textContent))a.classList.add('handy')});
@@ -154,4 +154,41 @@
  if(!('IntersectionObserver' in window)){load();return}
  const observer=new IntersectionObserver(entries=>{if(entries.some(x=>x.isIntersecting)){observer.disconnect();load()}},{rootMargin:'240px'});
  observer.observe(footer)
+})();
+/* Study App appearance: local preference, explicit choices and a reversible reset. */
+(()=>{
+ 'use strict';
+ const S=window.FieldnoteSyllabus,nav=document.querySelector('.fn-nav,.wb-header,.fm-header');
+ if(!S||!nav)return;
+ const KEY='study-app-appearance-v1',themes={
+  graphite:['Graphite','#b0b4ba','#777b84','#43484e'],
+  ember:['Ember','#ff8f72','#ff4d57','#ffbf68'],
+  aurora:['Aurora','#7de8d1','#35b5fd','#c0f477'],
+  glacier:['Glacier','#91c8ff','#5b8dff','#d6f5ff'],
+  ultraviolet:['Ultraviolet','#d0a0ff','#f56cb8','#8d7bff'],
+  solar:['Solar','#f5ce67','#ff8e46','#ff526e']
+ },logos={coral:'#ff8f72',silver:'#b0b4ba',mint:'#91dbbd',blue:'#91c8ff',violet:'#d0a0ff',gold:'#f5ce67',pink:'#f99ac5'};
+ const clean=v=>({theme:Object.hasOwn(themes,v?.theme)?v.theme:'ember',logo:Object.hasOwn(logos,v?.logo)?v.logo:'coral',motion:v?.motion!==false});
+ let state=clean(S.read(KEY,{}));
+ const root=document.documentElement;
+ const make=(tag,text='',cls='')=>{const n=document.createElement(tag);n.textContent=text;n.className=cls;return n};
+ const button=(name,fn,cls='')=>{const b=make('button',name,cls);b.type='button';b.addEventListener('click',fn);return b};
+ const brand=nav.querySelector('.fn-brand,.wb-home')||nav.querySelector('a[href="./"],a[href="index.html#diary"]');
+ if(brand){const mark=make('span','S','sa-logo');mark.setAttribute('aria-hidden','true');brand.querySelector('img')?.remove();brand.prepend(mark)}
+ const dialog=make('dialog','','j-sheet sa-settings');dialog.setAttribute('aria-labelledby','sa-settings-title');const head=make('header'),title=make('h2','Settings');title.id='sa-settings-title';
+ const trigger=button('Settings',()=>{if(!document.querySelector('dialog[open]'))dialog.showModal()},'sa-settings-open');trigger.setAttribute('aria-haspopup','dialog');
+ const close=button('Close',()=>dialog.close());head.append(title,close);
+ const blurb=make('p','Make your workspace yours. Appearance settings are saved on this device.');const status=make('p','','j-status');status.role='status';
+ const themeGrid=make('div','','sa-choice-grid'),logoGrid=make('div','','sa-choice-grid');themeGrid.setAttribute('role','group');themeGrid.setAttribute('aria-label','Color theme');logoGrid.setAttribute('role','group');logoGrid.setAttribute('aria-label','Logo color');
+ const choices=[];
+ function apply(){const t=themes[state.theme];root.dataset.saTheme=state.theme;root.dataset.saMotion=state.motion?'on':'off';root.style.setProperty('--sa-accent',t[1]);root.style.setProperty('--sa-thermal-2',t[2]);root.style.setProperty('--sa-thermal-3',t[3]);root.style.setProperty('--sa-logo-color',logos[state.logo]);for(const c of choices)c.b.setAttribute('aria-pressed',String(state[c.key]===c.value));motion.textContent=state.motion?'Motion on':'Motion off';motion.setAttribute('aria-pressed',String(state.motion))}
+ function select(patch){const next=clean({...state,...patch});if(!S.write(KEY,next)){status.textContent='Could not save your settings.';return}state=next;apply();status.textContent='Appearance saved.'}
+ function choice(grid,key,value,name,color){const b=button(name,()=>select({[key]:value}),'sa-choice'),dot=make('span','','sa-swatch');dot.style.background=color;dot.setAttribute('aria-hidden','true');b.prepend(dot);grid.append(b);choices.push({b,key,value})}
+ for(const [key,t] of Object.entries(themes))choice(themeGrid,'theme',key,t[0],t[1]);
+ for(const [key,color] of Object.entries(logos))choice(logoGrid,'logo',key,key[0].toUpperCase()+key.slice(1),color);
+ const motion=button('',()=>select({motion:!state.motion}),'sa-motion-toggle');
+ const reset=button('Reset appearance',()=>select({theme:'ember',logo:'coral',motion:true}));
+ dialog.append(head,blurb,make('h3','Theme'),themeGrid,make('h3','Logo color'),logoGrid,make('h3','Animation'),motion,reset,status);
+ document.body.append(dialog);nav.append(trigger);apply();
+ dialog.addEventListener('close',()=>trigger.focus());
 })();

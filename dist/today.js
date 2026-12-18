@@ -47,7 +47,7 @@ const todayCore=(()=>{
   const start=new Date(value);if(!Number.isFinite(+start)||localStamp(start)!==value)return null;
   const end=new Date(+start+row.minutes*60000),title='Study: '+row.topic.trim();
   let hash=2166136261;for(const ch of title+'|'+value+'|'+row.minutes)hash=Math.imul(hash^ch.charCodeAt(0),16777619);
-  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Fieldnote//Study check-in//EN','CALSCALE:GREGORIAN','BEGIN:VEVENT','UID:checkin-'+(hash>>>0).toString(16)+'@fieldnote.local','DTSTAMP:'+utc(now),'DTSTART:'+utc(start),'DTEND:'+utc(end),'SUMMARY:'+escape(title),'END:VEVENT','END:VCALENDAR'];
+  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Study App//Study check-in//EN','CALSCALE:GREGORIAN','BEGIN:VEVENT','UID:checkin-'+(hash>>>0).toString(16)+'@fieldnote.local','DTSTAMP:'+utc(now),'DTSTART:'+utc(start),'DTEND:'+utc(end),'SUMMARY:'+escape(title),'END:VEVENT','END:VCALENDAR'];
   const google=new URL('https://calendar.google.com/calendar/render');
   google.search=new URLSearchParams({action:'TEMPLATE',text:title,dates:utc(start)+'/'+utc(end)});
   return {text:lines.map(fold).join('\r\n')+'\r\n', google:google.href};
@@ -59,7 +59,7 @@ const todayCore=(()=>{
  }
  function exportPlan(plan,time,now=new Date()){
   if(!plan||!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)||!Number.isFinite(plan.minutes)||plan.minutes<5||plan.minutes>180)return {count:0,text:''};
-  const rows=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Fieldnote//Study Plan//EN','CALSCALE:GREGORIAN'];let count=0;
+  const rows=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Study App//Study Plan//EN','CALSCALE:GREGORIAN'];let count=0;
   for(const r of arr(plan.rows)){
    if(r.done||!/^\d{4}-\d{2}-\d{2}$/.test(r.date))continue;
    const start=new Date(r.date+'T'+time+':00');
@@ -134,11 +134,11 @@ if(typeof document!=='undefined')(()=>{
  google.onclick=e=>{if(!$('today-share-calendar').reportValidity()||!syncCalendar()){e.preventDefault();text('today-share-status','Choose a valid local start time.')}};
  $('today-share-calendar').onsubmit=e=>{
   e.preventDefault();const out=syncCalendar();if(!out){text('today-share-status','Choose a valid local start time.');return;}
-  saveDownload(out.text,'text/calendar;charset=utf-8','Fieldnote-session.ics');
+  saveDownload(out.text,'text/calendar;charset=utf-8','Study App-session.ics');
   text('today-share-status','Calendar file downloaded. Open it to review and import the event.');
  };
  $('today-share-md').onclick=()=>{
-  if(!shareItem)return;saveDownload(base.sessionNotes(shareItem),'text/markdown;charset=utf-8','Fieldnote-session-notes.md');
+  if(!shareItem)return;saveDownload(base.sessionNotes(shareItem),'text/markdown;charset=utf-8','Study App-session-notes.md');
   text('today-share-status','Notes downloaded. Import the file in Notion or add it as a source in NotebookLM.');
  };
  $('today-share-close').onclick=()=>{share.hidden=true;shareItem=null;$('today-log-all').focus();};
@@ -208,7 +208,7 @@ if(typeof document!=='undefined')(()=>{
   e.preventDefault();const r=base.exportPlan(read('aster-exam-prep-v1:plan',null),$('today-calendar-time').value);
   if(!r.count){text('today-calendar-status','No unfinished future sessions at that time. Build a plan or choose a later start time.');return}
   const href=URL.createObjectURL(new Blob([r.text],{type:'text/calendar;charset=utf-8'}));
-  const a=document.createElement('a');a.href=href;a.download='Fieldnote-study-plan.ics';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(href),3000);
+  const a=document.createElement('a');a.href=href;a.download='Study App-study-plan.ics';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(href),3000);
   text('today-calendar-status','Downloaded '+r.count+' '+(r.count===1?'session':'sessions')+'. Review the dates as you import to your calendar.');
  };
  document.getElementById('exam-prep')?.addEventListener('submit',()=>queueMicrotask(refresh));

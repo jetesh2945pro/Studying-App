@@ -17,7 +17,7 @@ function App(){
  return <MotionConfig reducedMotion="user">
    <div className="fm-tabs" aria-label="Motion studio sections">
     {views.map(v=><button className="fm-tab" type="button" aria-pressed={v===view} key={v} onClick={()=>choose(v)}>{v}</button>)}
-    <nav aria-label="Open Fieldnote tools" className="fm-tabs"><a className="fm-tab" href="whiteboard.html">Whiteboard</a><a className="fm-tab" href="study.html#study-sprint">Study Sprint</a><a className="fm-tab" href="study.html#study-today">Today</a></nav>
+    <nav aria-label="Open Study App tools" className="fm-tabs"><a className="fm-tab" href="whiteboard.html">Whiteboard</a><a className="fm-tab" href="study.html#study-sprint">Study Sprint</a><a className="fm-tab" href="study.html#study-today">Today</a></nav>
    </div>
    <div className="fm-stage">
     {view==='Flow'&&<section aria-label="Wispr Flow text animation"><div className="fm-controls">

@@ -122,7 +122,7 @@ function updateGoogle(){
  const stamp=new Date(el('calStart').value);
  if(!Number.isFinite(+stamp))return false;
  const draft=new URL('https://calendar.google.com/calendar/render');
- draft.search=new URLSearchParams({action:'TEMPLATE',text:el('calTitle').value.trim()||'Fieldnote Focus',dates:utcDate(stamp)+'/'+utcDate(new Date(+stamp+timer.min*60000))});
+ draft.search=new URLSearchParams({action:'TEMPLATE',text:el('calTitle').value.trim()||'Study App Focus',dates:utcDate(stamp)+'/'+utcDate(new Date(+stamp+timer.min*60000))});
  el('toGoogle').href=draft.href;
  return true;
 }
