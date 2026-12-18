@@ -16,7 +16,7 @@ const btn = (text, label, handler, className) => {
 };
 const dateLabel = (date, options) => new Date(date + 'T12:00:00').toLocaleDateString(undefined, options);
 const iso = date => [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
-let selected, filter = 'open';
+let selected, filter = 'open',undoTask;
 window.FieldnotePlannerPanel = (ctx) => {
   const { tasks, sessions, rows, read, put, taskKey, refresh, notify, today, valid } = ctx;
   selected ||= today;
@@ -104,6 +104,8 @@ window.FieldnotePlannerPanel = (ctx) => {
       if(detail) copy.append(make('small',detail,t.due<today&&!t.done?'fn-reminder-overdue':'fn-planner-meta'));
       check.addEventListener('change',()=>{
         const done=check.checked;
+        const before=read('fieldnote-diary-done-v1',{}),now=rows(taskKey).find(x=>x.id===t.id);
+        if(JSON.stringify(now)!==JSON.stringify(t)){refresh();notify('List changed. Check this reminder again.');return}
         if(!commit(rows(taskKey).map(x=>x.id===t.id?{...x,done}:x),done?'Reminder completed.':'Reminder reopened.',filter==='all'?check.id:'fn-reminders-filter-'+filter,()=>{
           const key='fieldnote-diary-done-v1', stored=read(key,{});
           const diary=stored&&typeof stored==='object'&&!Array.isArray(stored)?{...stored}:{};
@@ -112,7 +114,8 @@ window.FieldnotePlannerPanel = (ctx) => {
             if(!diary[day].length)delete diary[day];
           }
           if(done)diary[today]=[...(Array.isArray(diary[today])?diary[today]:[]),{id:t.id,title:t.title}].slice(-200);
-          if(!put(key,diary))status.textContent='Reminder saved, but the diary could not be updated.';
+          if(put(key,diary))undoTask={before,after:diary,item:t,done};
+          else notify('Reminder saved, but the diary could not be updated.');
         }))check.checked=!done;
       });
       label.append(check,mark,copy);row.append(label);list.append(row);
@@ -157,7 +160,21 @@ window.FieldnotePlannerPanel = (ctx) => {
   const heading=make('div','','fn-planner-heading');
   heading.append(title,make('span',String(tasks.filter(t=>!t.done).length),'fn-reminder-count'));
   const notebook=make('a','Open the full to-do list');notebook.href='./#outlineTasks';
-  reminders.append(make('p','Your list','fn-planner-tag'),heading,filters,form,status,list,notebook);drawList();
+  reminders.append(make('p','Your list','fn-planner-tag'),heading,filters,form,status,list,notebook);
+  if(undoTask){
+   const u=undoTask,dayKey='fieldnote-diary-done-v1';
+   const undo=btn(u.done?'Undo completion':'Undo reopen',null,()=>{
+    const latest=rows(taskKey),found=latest.find(t=>t.id===u.item.id);
+    if(JSON.stringify(found)!==JSON.stringify({...u.item,done:u.done})||JSON.stringify(read(dayKey,{}))!==JSON.stringify(u.after)){
+     undoTask=null;refresh();notify('Work changed. Use the list to edit it.');return
+    }
+    if(!put(dayKey,u.before))return;
+    undoTask=null;
+    if(!commit(latest.map(x=>x.id===u.item.id?u.item:x),'Restored reminder.','fn-reminders-filter-'+filter)){put(dayKey,u.after);undoTask=u}
+   },'rc-undo');
+   status.after(undo)
+  }
+  drawList();
   return panel;
 };
 })();

@@ -3,7 +3,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
 const b=await chromium.launch({channel:'chrome'}),host='http://127.0.0.1:8251/',course={name:'Fictional course',text:'Quiz: 2027-01-14. Test: 2027-02-30. Recall means remembering without hints. Spacing means separating sessions in time. Practice means doing sample exercises.',addedAt:1};
 let failures=0;
 for(const width of [390,1440]){
-const fresh=async()=>{const ctx=await b.newContext({viewport:{width,height:width===390?844:900},timezoneId:width===390?'America/Los_Angeles':'Asia/Kolkata',reducedMotion:width===390?'reduce':'no-preference'});const p=await ctx.newPage();p.setDefaultTimeout(4500);await p.route('**/*',r=>r.request().url().startsWith(host)||r.request().url().startsWith('http://127.0.0.1:8252/')||r.request().url().startsWith('http://127.0.0.1:8253/')||r.request().url().startsWith('file:')?r.continue():r.abort());p.on('pageerror',e=>console.log('JS error',e.message.slice(0,140)));return p};
+const fresh=async()=>{const ctx=await b.newContext({viewport:{width,height:width===390?844:900},timezoneId:width===390?'America/Los_Angeles':'Asia/Kolkata',reducedMotion:width===390?'reduce':'no-preference'});const p=await ctx.newPage();p.setDefaultTimeout(4500);await p.route('**/*',r=>r.request().url().startsWith(host)||r.request().url().startsWith('http://127.0.0.1:8252/')||r.request().url().startsWith('http://127.0.0.1:8253/')||r.request().url().startsWith('http://127.0.0.1:8255/')||r.request().url().startsWith('file:')?r.continue():r.abort());p.on('pageerror',e=>console.log('JS error',e.message.slice(0,140)));return p};
 async function test(name,fn){
 const p=await fresh(),go=async url=>{await p.goto(host+url);await p.waitForTimeout(350)},get=k=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),k),seed=async(data={})=>{await go('index.html');await p.evaluate(obj=>{for(const [k,v] of Object.entries(obj))localStorage.setItem(k,JSON.stringify(v))},{'fieldnote-syllabus-v1':course,...data});await p.goto('about:blank')},L=s=>p.locator(s).first(),click=s=>L(s).click(),txt=t=>p.getByText(t,{exact:true}).filter({visible:true}).first().click();
 try{await fn({p,go,get,seed,L,click,txt});console.log('TEST PASS',width,name)}
@@ -122,7 +122,7 @@ await p.addInitScript(()=>{
   new PerformanceObserver(list=>{for(const e of list.getEntries())m.lcp=e.startTime}).observe({type:'largest-contentful-paint',buffered:true});
   new PerformanceObserver(list=>{for(const e of list.getEntries())if(!e.hadRecentInput)m.cls+=e.value}).observe({type:'layout-shift',buffered:true});
  });
-for(const origin of ['http://127.0.0.1:8253/',host]){
+for(const origin of ['http://127.0.0.1:8255/',host]){
  await p.goto(origin+'index.html');await p.evaluate(c=>localStorage.setItem('fieldnote-syllabus-v1',JSON.stringify(c)),course);
  const timings=[],metrics=[];
  for(let i=0;i<7;i++){

@@ -423,6 +423,7 @@ function reviews(){
  overview.append(historyBox);out.append(overview);
  if(undoReview){
   const u=undoReview;
+  if(!due.length)out.append(sub('No more cards due today. Choose Plan next review or return to Today.'));
   out.append(button('Undo rating',()=>{
    if(JSON.stringify([read(SRS,{}),rows(PROGRESS)])!==u.after){notify('Reviews changed elsewhere. Nothing was overwritten.');return}
    if(put(SRS,u.srs)&&put(PROGRESS,u.stats)){undoReview=null;reviews();document.dispatchEvent(new Event('fieldnote-decks-change'));notify('Rating undone.')}
@@ -597,7 +598,23 @@ function noteCard(){
  },true),button('Cancel',()=>d.close())));
  document.body.append(d);d.onclose=()=>d.remove();d.showModal();
 }
-if($('fn-note-card'))$('fn-note-card').onclick=noteCard;
+if($('fn-note-card')){
+ $('fn-note-card').onclick=noteCard;
+ const note=$('noteBody'),rail=el('div','','rc-selection'),count=el('span');
+ rail.setAttribute('role','group');rail.setAttribute('aria-label','Selected notebook text');
+ rail.append(count,button('Make card',noteCard),button('Draft task',()=>$('selectedTask').click()));
+ note.after(rail);
+ function reflect(){
+  const n=note.selectionEnd-note.selectionStart;
+  rail.hidden=!n||note.disabled||note.hidden||read('aster-notebook-vault-v1')!==null;
+  if(!rail.hidden)count.textContent=n+' selected'
+ }
+ for(const type of ['select','input','keyup','pointerup'])note.addEventListener(type,reflect);
+ note.addEventListener('keydown',e=>{
+  if(e.altKey&&e.shiftKey&&e.code==='KeyR'&&!e.isComposing&&note.selectionEnd>note.selectionStart){e.preventDefault();noteCard()}
+ });
+ reflect()
+}
 const quiet=$('fn-quiet');
 if(quiet){quiet.checked=!!settings().quiet;quiet.onchange=()=>{pref({quiet:quiet.checked});if(quiet.checked)$('fn-receipt')?.remove()}}
 function render(){

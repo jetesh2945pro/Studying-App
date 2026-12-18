@@ -45,6 +45,17 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
  await preview(incoming(Array(61).fill(schedule[0])));assert(await L('#backup-restore').isHidden());
  const conflict=[{...schedule[0],title:'Local physics'}];await preview(incoming(conflict));await restore();assert.deepEqual(await get(key),schedule);assert((await get('fn-copies-v3')).some(x=>x.key===key&&x.value[0].title==='Local physics'))
  });
+ await test('reminder-undo',async()=>{
+ await go('study.html#planning');await L('#fn-reminder-input').fill('Check rubric');await click('.fn-reminder-form button');await click('.fn-reminder-label');assert((await get('aster-tasks-v1'))[0].done);await click('.rc-undo');assert(!(await get('aster-tasks-v1'))[0].done);assert(!JSON.stringify(await get('fieldnote-diary-done-v1')).includes('Check rubric'))
+ });
+ await test('calendar-file',async()=>{
+ await go('index.html#focus');await L('#calTitle').fill('Memory, workshop');await L('#calStart').fill('2035-01-16T09:30');const event=p.waitForEvent('download',{timeout:4000}).catch(()=>null);await click('#calForm button[type=submit]');const data=fs.readFileSync(await (await event).path(),'utf8');assert(data.includes('DTSTART:20350116T143000Z')&&data.includes('SUMMARY:Memory\\, workshop'))
+ });
+ await test('notebook-vault',async()=>{
+ await go('index.html#notebook');await L('#noteBody').fill('Private rehearsal');await L('#noteBody').press('Control+a');await L('.rc-selection').waitFor();await click('.rc-selection button');await L('.fn-card-dialog').waitFor();await p.keyboard.press('Escape');
+ await p.waitForTimeout(700);p.once('dialog',d=>d.accept());await L('#vaultPass').fill('fake test only 998');await click('#vaultAction');await p.waitForFunction(()=>!!localStorage.getItem('aster-notebook-vault-v1'),null,{timeout:4000});assert(!await get('aster-note'));
+ await p.reload();await L('#vaultPass').fill('fake test only 998');await click('#vaultAction');await p.waitForFunction(()=>document.getElementById('noteBody').value==='Private rehearsal',null,{timeout:4000})
+ });
  await ctx.close()
  }
  await b.close();if(failures)process.exitCode=1

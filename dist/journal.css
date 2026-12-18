@@ -194,3 +194,11 @@ body #coachDocuments .fn-visible-options{flex-wrap:wrap}
  .fn-review .fn-disclosure>div:not([hidden]){animation:rc-reveal .16s ease-out}
  @keyframes rc-reveal{from{opacity:.55;transform:translateY(-4px)}}
 }
+
+body .rc-selection:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:7px;position:sticky;bottom:82px;padding:8px 12px;background:#242629;color:#eeeefa;border:1px solid #66696e;border-radius:12px;font:600 13px system-ui;z-index:4}
+body .rc-selection[hidden]{display:none!important}
+body .rc-selection span{margin-right:auto}
+body #notebook .rc-selection button,body .fn-reader button.rc-undo{background:#34373b;color:#ffccbc;border:1px solid #797b83;padding:7px 11px;min-height:42px;border-radius:8px;font:650 14px system-ui;cursor:pointer}
+body .fn-reader button.rc-undo{margin:8px 0}
+
+body.fn-home .diary-lead .diary-actions #fn-resume:focus{outline:3px solid #ffb285!important;outline-offset:3px!important}
