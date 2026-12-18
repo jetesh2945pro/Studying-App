@@ -16,7 +16,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
  assert.match(await card.innerText(),/Continue Notebook/);const r=await card.boundingBox();console.log('DIM',width,JSON.stringify(r));assert(r.width>=Math.min(300,width-72)&&r.height>=58);
  await snap('resume');await card.focus();assert(await card.evaluate(x=>getComputedStyle(x).outlineStyle!=='none'));
  await p.keyboard.press('Enter');await L('#noteBody').waitFor();assert.equal(await L('#noteBody').inputValue(),note);
- await click('.fn-brand');await card.click({position:{x:r.width-9,y:12}});await L('#noteBody').waitFor();await p.reload();assert.equal(await L('#noteBody').inputValue(),note);
+ assert.equal(new URL(p.url()).hash,'#notebook');await p.waitForLoadState('load');await click('.fn-brand');await p.waitForURL('**/index.html#diary');await card.click({position:{x:r.width-9,y:12}});await L('#noteBody').waitFor();await p.reload();assert.equal(await L('#noteBody').inputValue(),note);
  await go('index.html#focus');await click('.fn-brand');assert.match(await card.innerText(),/Focus/);
  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))
  });

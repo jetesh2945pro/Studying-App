@@ -41,7 +41,7 @@ const resumeRoutes={
  focus:['Focus','index.html#focus'],check:['Check','index.html#check'],desk:['Workspace','index.html#desk'],
  reviews:['Review','study.html#reviews'],planning:['Plan','study.html#planning'],guide:['Study guide','study.html#guide'],
  board:['Whiteboard','whiteboard.html'],motion:['Motion Studio','motion-studio.html'],
- 'lab':['Search','./#lab'],'notebook':['Notebook','./#notebook'],'outlineTasks':['To-do','./#outlineTasks'],
+ 'lab':['Search','#lab'],'notebook':['Notebook','#notebook'],'outlineTasks':['To-do','#outlineTasks'],
  'study-today':['Today','study.html#study-today'],'study-sprint':['Study Sprint','study.html#study-sprint'],
  'study-drills':['Flashcards','study.html#study-drills'],'cornell':['Cornell notes','study.html#cornell'],
  'exam-prep':['Exam Prep','study.html#exam-prep'],'grade-lab':['Grade Lab','study.html#grade-lab'],

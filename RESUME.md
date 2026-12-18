@@ -3,3 +3,5 @@ Baseline audit 50388911937 confirmed 138 × 32 link and hidden Ask opener. Added
 Added schedule validation and independent conflict copies. Next verify upload, restored event order and recovery on 8254 with synthetic records. Run full suite only after focused tests.
 
 50389458434 confirmed fresh schedule recovery and time controls. Keyboard focus outline failed on five widths. Added explicit focus, undo and selection tools. Next run the original suites, new checks, control comparison and portable build.
+
+50389945558 passed 94 of 95. Rapid second Home navigation reached Today on 390. Use same-document Notebook, Tasks and Search resume anchors, verify the route and add portable round-trip. Next verify full run, match portable digest and review proofs.
