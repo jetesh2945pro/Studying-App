@@ -260,14 +260,14 @@ function weekly(cfg,sched,tasks,mode){
   return {date,used,capacity,free:capacity-used}
  });
  const exam=tasks.find(t=>t.due&&t.due>=today&&/exam|quiz|midterm|final|test/i.test(t.title));
- box.append(sub('Next seven days'),head('Study budget'));
+ box.append(sub('Next seven days'),head('Your week'));
  if(exam)box.append(p(exam.title+' · '+Math.round((new Date(exam.due+'T12:00')-new Date(today+'T12:00'))/86400000)+' days left'));
  const meter=el('div','','week-meter');
  for(const s of slots){
-  const cell=el('div');cell.append(el('strong',new Date(s.date+'T12:00').toLocaleDateString(undefined,{weekday:'short'})),el('span',s.used+' / '+s.capacity));
+  const cell=el('div');cell.append(el('strong',new Date(s.date+'T12:00').toLocaleDateString(undefined,{weekday:'short'})),el('span',s.used?s.used+' min planned':'Open'));
   if(s.free<0)cell.className='over';meter.append(cell);
  }
- box.append(meter,sub('Scheduled / available minutes. Locked sessions stay in place.'));
+ box.append(meter,sub('Your upcoming study sessions. Locked sessions stay in place.'));
  const missed=sched.filter(s=>s.date<today);
  for(const x of missed.filter(s=>s.locked))box.append(p('Locked and overdue · '+x.title));
  for(const s of slots.filter(x=>x.free<0))box.append(p(fmt(s.date)+' exceeds availability by '+(-s.free)+' min.'));

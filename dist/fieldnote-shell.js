@@ -57,11 +57,11 @@ function renderResume(){
  const icon=document.createElement('span');icon.textContent='→';icon.setAttribute('aria-hidden','true');a.append(icon);
  }else a.removeAttribute('href');
 }
-const names={research:'Search sources',notes:'Notebook',tasks:'To-do',check:'Check',focus:'Focus timer',plan:'Planner',saved:'Saved'};
+const names={research:'Search sources',notes:'Notebook',tasks:'To-do',check:'Check',focus:'Focus timer',calendar:'Calendar export',plan:'Planner',saved:'Saved'};
 if(body.classList.contains('fn-home')){
  window.fnWorkspace=name=>{if(!names[name])return;record({research:'lab',notes:'notebook',tasks:'outlineTasks',focus:'focus',check:'check'}[name]);body.dataset.fnView='workspace';$('fn-work-title').textContent=names[name];mark(name==='notes'||name==='tasks'?'notebook':name==='research'?'lab':name==='focus'?'focus':'')};
  function homeRoute(){
-  const key=routeKey(), modes={check:'check',lab:'research',notebook:'notes',outlineTasks:'tasks',focus:'focus','saved-tool':'saved','planner-tool':'plan'};
+  const key=routeKey(), modes={check:'check',lab:'research',notebook:'notes',outlineTasks:'tasks',focus:'focus','calendar-export':'calendar','saved-tool':'saved','planner-tool':'plan'};
   if(key==='check-downloads'||key==='privacy'||key==='backup-tools'){body.dataset.fnView=key==='check-downloads'?'check':key==='backup-tools'?'privacy':key;mark('');jump($(key));return}
   if(modes[key]){
    record(key);

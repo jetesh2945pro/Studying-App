@@ -288,3 +288,19 @@
  nav.addEventListener('keydown',e=>{if(e.target!==nav||!desktop.matches)return;if(e.key==='Home'){e.preventDefault();cfg={width:100,x:0};draw(true)}else if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();cfg.x+=e.key==='ArrowRight'?12:-12;draw(true)}});
  nav.classList.add('sa-liquid-dock');draw();window.addEventListener('resize',()=>draw(),{passive:true});
 })();
+
+/* Expandable paper surfaces keep the original editor and its data intact. */
+(()=>{
+ const surface=document.querySelector('#study-today')||document.querySelector('#notebook');if(!surface)return;
+ const today=surface.id==='study-today',name=today?'Today newspaper':'Notebook';const root=document.body;
+ const toolbar=document.createElement('div');toolbar.className='sa-paper-controls';
+ const expand=document.createElement('button');expand.type='button';expand.className='sa-paper-expand';expand.textContent='⤢';expand.title='Expand '+name;expand.setAttribute('aria-label','Expand '+name);expand.setAttribute('aria-pressed','false');toolbar.append(expand);
+ const grip=document.createElement('button');grip.type='button';grip.className='sa-paper-corner';grip.textContent='↘';grip.title='Resize '+name;grip.setAttribute('aria-label','Resize '+name+' with arrow keys or drag');surface.append(grip);
+ surface.prepend(toolbar);let expanded=false,drag=null,extra=0;
+ function render(){surface.classList.toggle('sa-paper-expanded',expanded);root.classList.toggle('sa-wide-'+(today?'today':'note'),expanded);surface.style.setProperty('--sa-paper-extra',extra+'px');expand.setAttribute('aria-pressed',String(expanded));expand.setAttribute('aria-label',(expanded?'Restore ':'Expand ')+name);expand.title=(expanded?'Restore ':'Expand ')+name;expand.textContent=expanded?'↙':'⤢'}
+ expand.onclick=()=>{expanded=!expanded;render()};function stretch(n){extra=Math.max(0,Math.min(800,Math.round(n)));render()}
+ grip.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();drag=[e.clientX,e.clientY,extra];try{grip.setPointerCapture(e.pointerId)}catch{}});
+ grip.addEventListener('pointermove',e=>{if(!drag)return;if(Math.abs(e.clientX-drag[0])>35&&innerWidth>700)expanded=e.clientX>drag[0];stretch(drag[2]+e.clientY-drag[1])});
+ for(const t of ['pointerup','pointercancel','lostpointercapture'])grip.addEventListener(t,()=>drag=null);
+ grip.addEventListener('keydown',e=>{if(!['ArrowDown','ArrowUp','ArrowLeft','ArrowRight','Home'].includes(e.key))return;e.preventDefault();if(e.key==='Home'){extra=0;expanded=false;render()}else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){expanded=e.key==='ArrowRight';render()}else stretch(extra+(e.key==='ArrowDown'?60:-60))});
+})();

@@ -516,3 +516,37 @@ body #tools .fn-tool-group{margin-block:22px}
 body #tools .sa-tools-search{display:flex;align-items:center;gap:12px;width:100%;max-width:600px;padding:5px 14px;margin:12px 0 24px;border:1px solid #777b8466;border-radius:15px;background:#27292d;box-shadow:inset 0 1px 0 #ffffff12;box-sizing:border-box;color:#c2c6cb}
 body #tools .sa-tools-search:focus-within{border-color:var(--sa-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--sa-accent) 16%,transparent)}
 body #tools #fn-tool-filter{width:100%;max-width:none;min-height:42px;min-width:0;padding:8px 0;margin:0;border:0;box-shadow:none;outline:0;background:transparent}
+
+/* App-wide polish: larger study switch, expandable tactile paper, compact controls. */
+body.fn-shell .fn-top.book-header .sa-liquid-dock{min-height:68px}
+@media(min-width:1051px){
+ body .fn-study-switch>i{width:64px;height:30px}
+ body .fn-study-switch>i:before{top:10px;right:7px;font-size:9px}
+ body .fn-study-switch>i:after{width:21px;height:21px;top:3px;left:4px}
+ body .fn-study-switch[aria-checked=true]>i:after{transform:translateX(33px)}
+ body.fn-shell .fn-top.book-header .sa-liquid-dock{min-height:72px}
+}
+body .fn-desk button.fn-reset{border:1px solid #72777d55;border-radius:14px;background:#25282c;color:#d8dade;font:600 13px system-ui;padding:8px 14px}
+body .sa-desk-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-block:12px}
+body .sa-desk-shortcuts .fn-desk-notebook{min-width:0;margin:0;padding:14px 11px;flex-wrap:wrap;gap:8px}
+body .sa-desk-shortcuts .fn-desk-notebook span{min-width:0}
+body .sa-desk-board .fn-sheet-icon{background:#e5eeed;background-image:linear-gradient(#829fa733 1px,transparent 1px),linear-gradient(90deg,#829fa733 1px,transparent 1px);background-size:8px 8px}
+body .sa-desk-review .fn-sheet-icon{background:#e9d9aa}
+@media(max-width:700px){body .sa-desk-shortcuts{grid-template-columns:1fr}}
+body.fn-study .study-main #study-today{border-radius:18px;position:relative;padding-bottom:calc(clamp(1rem,3.5vw,3rem) + var(--sa-paper-extra,0px))}
+body.fn-study.sa-wide-today .study-main{width:min(98%,100rem);max-width:none}
+body.fn-study.sa-wide-today .study-main #study-today{max-width:none}
+body #notebook{position:relative}
+body #notebook #noteBody{min-height:calc(250px + var(--sa-paper-extra,0px));resize:vertical}
+body #notebook.sa-paper-expanded #noteBody{min-height:calc(60vh + var(--sa-paper-extra,0px))}
+body.fn-home.sa-wide-note #lab{width:min(98%,100rem);max-width:none}
+body .sa-paper-controls{display:flex;justify-content:flex-end;position:relative;z-index:2;margin-bottom:6px}
+body #study-today .sa-paper-expand,body #notebook .sa-paper-expand,body #study-today .sa-paper-corner,body #notebook .sa-paper-corner{display:grid;place-items:center;width:34px;height:34px;min-height:34px;padding:0;font:600 19px system-ui;border:1px solid #91877990;border-radius:8px;background:#fff9e9;color:#494039;cursor:pointer}
+body #study-today .sa-paper-corner,body #notebook .sa-paper-corner{position:absolute;right:5px;bottom:5px;z-index:3;cursor:nwse-resize;touch-action:none;opacity:.55}
+body #study-today .sa-paper-corner:is(:hover,:focus),body #notebook .sa-paper-corner:is(:hover,:focus){opacity:1}
+body .outline-tools [data-note-mark]{font:700 18px system-ui;min-width:44px;min-height:42px;padding:6px 10px;border-radius:7px}
+body #fn-quiz .sa-answer-card{position:relative;border-radius:12px;padding-top:32px}
+body #fn-quiz .sa-answer-card::before{content:"";position:absolute;top:9px;left:12px;width:11px;height:11px;border-radius:50%;background:#252629;box-shadow:inset 0 1px 3px #0008}
+body #reviews .fn-review,body #reviews .fn-learning,body #planning .fn-row{border-radius:12px;padding:14px;margin-block:8px;background:#ffffff03;border:1px solid #777b8433}
+body #planning .week-meter{gap:6px}
+body #planning .week-meter>div{border-radius:9px;padding:9px 4px}

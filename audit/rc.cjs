@@ -11,6 +11,9 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
  await go('index.html');await p.evaluate(()=>localStorage.setItem('fieldnote-syllabus-v1',JSON.stringify({name:'Memory',text:'Recall means remembering without hints. Repetition means practicing repeatedly.',addedAt:1})));await p.goto('about:blank');
  await test('navigation polish',async()=>{
   await go('study.html#study-today');
+  await p.getByRole('button',{name:'Expand Today newspaper'}).click();assert(await L('#study-today').evaluate(e=>e.classList.contains('sa-paper-expanded')));
+  await p.getByRole('button',{name:'Resize Today newspaper with arrow keys or drag'}).press('ArrowDown');assert.equal(await L('#study-today').evaluate(e=>e.style.getPropertyValue('--sa-paper-extra')),'60px');
+  await p.getByRole('button',{name:'Resize Today newspaper with arrow keys or drag'}).press('Home');
   const nav=p.getByRole('navigation',{name:'Main'}), find=p.getByRole('button',{name:'Search',exact:true});
   assert.equal(await nav.getByRole('link',{name:'Home',exact:true}).count(),0);
   for(const name of ['Today','Practice','Review','Plan','Notes','Workspace','Focus','Tools']){
@@ -52,7 +55,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
   assert(await p.locator('.sa-answer-back blockquote').isVisible());await p.evaluate(()=>localStorage.removeItem('fieldnote-practice-v2'))
  });
  await test('resume',async()=>{
- await go('index.html#notebook');const note='Memory 🧠 · hello 分析\n'.repeat(140);
+ await go('index.html#notebook');await p.getByRole('button',{name:'Expand Notebook'}).click();assert(await L('#notebook').evaluate(e=>e.classList.contains('sa-paper-expanded')));await p.getByRole('button',{name:'Restore Notebook'}).click();await p.getByRole('button',{name:'Bullet list',exact:true}).waitFor();const note='Memory 🧠 · hello 分析\n'.repeat(140);
  await L('#noteBody').fill(note);await p.waitForTimeout(650);
  await click('.fn-brand');await L('#fn-resume').waitFor();await p.waitForTimeout(450);const card=L('#fn-resume');
  assert.match(await card.innerText(),/Continue Notebook/);const r=await card.boundingBox();console.log('DIM',width,JSON.stringify(r));assert(r.width>=Math.min(300,width-72)&&r.height>=58);
@@ -108,7 +111,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
  await go('study.html#planning');await L('#fn-reminder-input').fill('Check rubric');await click('.fn-reminder-form button');await click('.fn-reminder-label');assert((await get('aster-tasks-v1'))[0].done);await click('.rc-undo');assert(!(await get('aster-tasks-v1'))[0].done);assert(!JSON.stringify(await get('fieldnote-diary-done-v1')).includes('Check rubric'))
  });
  await test('calendar-file',async()=>{
- await go('index.html#focus');assert(await L('#calForm').isHidden());await go('index.html#outlineTasks');await L('#calTitle').fill('Memory, workshop');await L('#calStart').fill('2035-01-16T09:30');const event=p.waitForEvent('download',{timeout:4000}).catch(()=>null);await click('#calForm button[type=submit]');const data=fs.readFileSync(await (await event).path(),'utf8');assert(data.includes('DTSTART:20350116T143000Z')&&data.includes('SUMMARY:Memory\\, workshop'))
+ await go('index.html#focus');assert(await L('#calForm').isHidden());await go('index.html#notebook');assert(await L('#calForm').isHidden());await go('index.html#calendar-export');await L('#calTitle').fill('Memory, workshop');await L('#calStart').fill('2035-01-16T09:30');const event=p.waitForEvent('download',{timeout:4000}).catch(()=>null);await click('#calForm button[type=submit]');const data=fs.readFileSync(await (await event).path(),'utf8');assert(data.includes('DTSTART:20350116T143000Z')&&data.includes('SUMMARY:Memory\\, workshop'))
  });
  await test('notebook-vault',async()=>{
  await go('index.html#notebook');await L('#noteBody').fill('Private rehearsal');await L('#noteBody').press('Control+a');await L('.rc-selection').waitFor();await click('.rc-selection button');await L('.fn-card-dialog').waitFor();await p.keyboard.press('Escape');

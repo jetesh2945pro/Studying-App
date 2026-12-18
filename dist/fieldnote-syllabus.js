@@ -13,6 +13,7 @@ const pages={
  'study-drills':['Flashcards','study.html#study-drills'],lab:['Search','index.html#lab'],
  'grade-lab':['Grade Lab','study.html#grade-lab'],'exam-prep':['Exam prep','study.html#exam-prep'],
  outlineTasks:['To-do','index.html#outlineTasks'],'backup-tools':['Backup','index.html#backup-tools'],
+ 'calendar-export':['Calendar export','index.html#calendar-export'],
  'motion':['Motion Studio','motion-studio.html']
 };
 const route=()=>document.body.matches('.wb-app')?'board':document.getElementById('fm-app')?'motion':location.hash.slice(1);

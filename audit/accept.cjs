@@ -83,7 +83,7 @@ await go('index.html');await p.route('**/pdfjs/**',r=>r.abort());await L('#sylla
 });
 await test('workspace-settings',async({p,go,seed,L,click,get})=>{
  await seed();await go('study.html#tools');assert.equal(await p.locator('#fn-preferences').count(),0);
- assert.equal(await p.locator('#tools .fn-tool-group').first().locator('small').count(),9);
+ assert.equal(await p.locator('#tools .fn-tool-group').first().locator('small').count(),9);await p.getByRole('searchbox',{name:'Search study tools'}).fill('Whiteboard');assert.equal(await p.locator('#tools .fn-tool-group li:visible').count(),1);await p.getByRole('searchbox',{name:'Search study tools'}).fill('');
  await click('.sa-settings-open');await p.getByRole('dialog',{name:'Settings'}).getByRole('button',{name:'Workspace',exact:true}).click();
  await p.getByRole('button',{name:/Today \+ resume last activity/}).click();
  assert.equal((await get('fieldnote-preferences-v2')).home,'adaptive');

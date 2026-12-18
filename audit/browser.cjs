@@ -4,7 +4,7 @@ const b=await chromium.launch({channel:'chrome',headless:true}),base='http://127
 console.log('Chrome',b.version())
 for(const width of [1440,390]){
 const options={viewport:{width,height:width===390?844:900},hasTouch:width===390,reducedMotion:width===390?'reduce':'no-preference',timezoneId:'America/New_York'};
-const fresh=async()=>{let p=await b.newPage(options); p.setDefaultTimeout(2200);await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());p.on('pageerror',e=>console.log('JS error',e.message.slice(0,100)));return p}
+const fresh=async()=>{let p=await b.newPage(options); p.setDefaultTimeout(2200);p.setDefaultNavigationTimeout(12000);await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());p.on('pageerror',e=>console.log('JS error',e.message.slice(0,100)));return p}
 for(const test of ['setup','upload','sample','loop','legacy','tools','clock']){
 let p=await fresh();await p.goto(base+'preview-tests.html?case='+test+'&width='+width);
 await p.locator('pre').filter({hasText:/PASS |FAIL /}).waitFor({timeout:22000}).catch(()=>{});
