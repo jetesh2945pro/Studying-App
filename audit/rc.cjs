@@ -73,7 +73,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
 
   assert(await object.evaluate(e=>{const a=e.getBoundingClientRect(),b=e.closest('.fn-mat').getBoundingClientRect();return a.left>=b.left-1&&a.right<=b.right+1&&a.top>=b.top-1&&a.bottom<=b.bottom+1}));
   const prior=await object.boundingBox();await p.locator('.fn-mat').press('ArrowRight');const moved=await object.boundingBox();assert(moved.x>prior.x);
-  await p.locator('.fn-mat .fn-corner-se').press('ArrowRight');assert((await get('fieldnote-mat-size-v1'))[0]>86);
+  await p.locator('.fn-mat > .fn-corner-se').press('ArrowRight');assert((await get('fieldnote-mat-size-v1'))[0]>86);
   await p.getByRole('button',{name:'Resize toolbar · Home resets'}).press('ArrowLeft');assert((await get('study-app-dock-v1')).width<100);
   await p.getByRole('navigation',{name:'Main'}).press('ArrowRight');assert((await get('study-app-dock-v1')).x>0);
   await p.getByRole('button',{name:'Resize toolbar · Home resets'}).press('Home');
