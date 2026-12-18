@@ -81,6 +81,15 @@ await test('cancel-import',async({p,go,click,L,get})=>{
 await test('pdf-failure',async({p,go,L})=>{
 await go('index.html');await p.route('**/pdfjs/**',r=>r.abort());await L('#syllabus-file').setInputFiles({name:'failed.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.5')});await p.getByText(/lacks the optional PDF/).first().waitFor()
 });
+await test('workspace-settings',async({p,go,seed,L,click,get})=>{
+ await seed();await go('study.html#tools');assert.equal(await p.locator('#fn-preferences').count(),0);
+ assert.equal(await p.locator('#tools .fn-tool-group').first().locator('small').count(),9);
+ await click('.sa-settings-open');await p.getByRole('button',{name:'Workspace',exact:true}).filter({visible:true}).last().click();
+ await p.getByRole('button',{name:/Today \+ resume last activity/}).click();
+ assert.equal((await get('fieldnote-preferences-v2')).home,'adaptive');
+ await p.getByRole('button',{name:/Reopen last workspace/}).click();assert.equal((await get('fieldnote-preferences-v2')).home,'resume');
+ await p.getByRole('button',{name:'Close',exact:true}).last().click();
+});
 await test('layout',async({go,seed,p,L,click})=>{
  await seed();
  for(const url of ['study.html#study-today','study.html#study-sprint','study.html#reviews','study.html#planning','index.html#check','index.html#desk','motion-studio.html']){

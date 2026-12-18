@@ -201,7 +201,7 @@
  planGrid.setAttribute('role','group');planGrid.setAttribute('aria-label','Default study plan');
  breakGrid.setAttribute('role','group');breakGrid.setAttribute('aria-label','Break duration');
  function syncPreferences(){
-  const p=S.settings();for(const k of picks)k.b.setAttribute('aria-pressed',String((p[k.key]??(k.key==='minutes'?30:5))===k.value));
+  const p=S.settings();for(const k of picks)k.b.setAttribute('aria-pressed',String((p[k.key]??(k.key==='home'?'adaptive':k.key==='minutes'?30:5))===k.value));
  }
  function setPreference(key,value){
   if(!S.write(prefs,{...S.settings(),[key]:value})){status.textContent='Could not save study preferences.';return}
@@ -212,6 +212,15 @@
   for(const value of values){const b=button(value+' min',()=>setPreference(key,value),'sa-choice');grid.append(b);picks.push({b,key,value})}
  }
  prefChoices(planGrid,'minutes',[15,25,30,45,60,90]);prefChoices(breakGrid,'breakMinutes',[3,5,10,15]);
+ const startup=make('div','','sa-startup-grid');startup.setAttribute('role','group');startup.setAttribute('aria-label','Opening page');
+ for(const [value,label,description] of [
+ ['adaptive','Today + resume last activity','See the daily plan and continue your last study activity.'],
+ ['today','Daily newspaper','Start fresh with today’s deadlines, reviews and recommendations.'],
+ ['desk','Interactive study desk','Open your movable desk, globe, notebook and widgets.'],
+ ['resume','Reopen last workspace','Jump directly back to the last tool or study page you used.']
+ ]){const b=button('',()=>setPreference('home',value),'sa-startup-choice');b.append(make('strong',label),make('small',description));startup.append(b);picks.push({b,key:'home',value})}
+ const availability=button('Edit study availability',()=>{dialog.close();const a=make('a');a.href=S.pages.planning[1];a.hidden=true;document.body.append(a);a.click();a.remove()});
+
  const course=button('Manage syllabus',()=>{dialog.close();S.open()});
  const shortcuts=make('div','','sa-keylist');
  for(const [key,label] of [['⌘ / Ctrl + K','Search'],['Alt + Shift + T','Today'],['Alt + Shift + P','Practice'],['Alt + Shift + R','Review'],['Alt + Shift + L','Plan'],['Alt + Shift + N','Notebook'],['Alt + Shift + W','Workspace'],['Alt + Shift + F','Focus'],['Alt + Shift + U','Tools'],['Alt + Shift + S','Settings'],['Alt + Shift + C','Quick Capture']]){const row=make('div');row.append(make('kbd',key),make('span',label));shortcuts.append(row)}
@@ -219,6 +228,7 @@
  const pane=make('div','','sa-settings-pane'),sections=[
  ['Appearance',blurb,make('h3','Accent theme'),themeGrid,make('h3','Logo color'),logoGrid,make('h3','Animation'),motion,reset],
  ['Study',make('h3','Default study plan'),planGrid,make('h3','Break duration'),breakGrid],
+ ['Workspace',make('h3','When Study App opens'),make('p','Choose where to begin each time you return.'),startup,make('h3','Study availability'),make('p','Set the days and time you can study in Plan.'),availability],
  ['Course',make('h3','Course material'),make('p','Replace your syllabus or return to your study setup.'),course],
  ['Shortcuts',make('h3','Keyboard shortcuts'),shortcuts]
  ];const sectionButtons=[];
