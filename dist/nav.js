@@ -180,7 +180,7 @@
  const brand=nav.querySelector('.fn-brand,.wb-home')||nav.querySelector('a[href="./"],a[href="index.html#diary"]');
  if(brand){
   const mark=make('span','','sa-logo');mark.setAttribute('aria-hidden','true');
-  mark.innerHTML='<svg viewBox="0 0 32 32" width="27" height="27" aria-hidden="true"><g transform="rotate(-42 16 16)"><rect x="12" y="3" width="8" height="6" rx="2" fill="#f8a7af" stroke="#6b4a51" stroke-width=".7"/><path d="M12 9h8v3h-8z" fill="#c8ccd1" stroke="#777d84" stroke-width=".6"/><path d="M12 12h8v14h-8z" fill="#f3c34a" stroke="#b38325" stroke-width=".6"/><path d="M14 12v14M18 12v14" stroke="#d5a437" stroke-width=".8"/><path d="m12 26 4 5 4-5" fill="#f0d19f" stroke="#a17c44" stroke-width=".5"/><path d="m14.5 29 1.5 2 1.5-2" fill="#30343a"/></g></svg>';
+  mark.innerHTML='<svg viewBox="0 0 32 32" width="27" height="27" aria-hidden="true"><g transform="rotate(-42 16 16)"><rect x="12" y="3" width="8" height="6" rx="2" fill="#f8a7af" stroke="#171717" stroke-width=".7"/><path d="M12 9h8v3h-8z" fill="#c8ccd1" stroke="#171717" stroke-width=".6"/><path d="M12 12h8v14h-8z" fill="#f3c34a" stroke="#171717" stroke-width=".6"/><path d="M14 12v14M18 12v14" stroke="#d5a437" stroke-width=".8"/><path d="m12 26 4 5 4-5" fill="#f0d19f" stroke="#171717" stroke-width=".5"/><path d="m14.5 29 1.5 2 1.5-2" fill="#30343a"/></g></svg>';
   brand.querySelector('img')?.remove();brand.prepend(mark)
  }
  const dialog=make('dialog','','j-sheet sa-settings');dialog.setAttribute('aria-labelledby','sa-settings-title');const head=make('header'),title=make('h2','Settings');title.id='sa-settings-title';
@@ -269,6 +269,12 @@
    if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();const sign=e.key==='ArrowRight'?1:-1;if(kind==='resize')cfg.width=limit(cfg.width+sign*2,76,100);else cfg.x+=sign*12;draw(true)});
   b.addEventListener('dblclick',()=>{cfg={width:100,x:0};draw(true)});
  }
- handle('Move toolbar left or right · Home resets','↔','move');handle('Resize toolbar · Home resets','↘','resize');
+ handle('Resize toolbar · Home resets','↘','resize');
+ nav.tabIndex=0;nav.setAttribute('aria-label','Toolbar — drag empty space to move, arrow keys to reposition');
+ let moving=null;
+ nav.addEventListener('pointerdown',e=>{if(!desktop.matches||e.button!==0||e.target.closest('a,button,input,select,textarea,label,[role=button]'))return;moving=[e.clientX,cfg.x];try{nav.setPointerCapture(e.pointerId)}catch{}});
+ nav.addEventListener('pointermove',e=>{if(!moving)return;cfg.x=moving[1]+e.clientX-moving[0];draw()});
+ for(const name of ['pointerup','pointercancel','lostpointercapture'])nav.addEventListener(name,()=>{if(!moving)return;moving=null;draw(true)});
+ nav.addEventListener('keydown',e=>{if(e.target!==nav||!desktop.matches)return;if(e.key==='Home'){e.preventDefault();cfg={width:100,x:0};draw(true)}else if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();cfg.x+=e.key==='ArrowRight'?12:-12;draw(true)}});
  nav.classList.add('sa-liquid-dock');draw();window.addEventListener('resize',()=>draw(),{passive:true});
 })();

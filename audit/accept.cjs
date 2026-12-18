@@ -88,6 +88,20 @@ await test('layout',async({go,seed,p,L,click})=>{
   assert.equal(await p.locator('select:visible').count(),0,url+' dropdowns');
   if(url==='index.html#desk'){
     await L('.fn-object .fn-open').waitFor();
+    assert.equal(await p.locator('.fn-grip,.sa-dock-move').count(),0);
+    const object=L('.fn-object-0');
+    assert.equal(await object.locator('.fn-object-resize').count(),4);
+    assert.equal(await p.locator('.fn-mat-resize').count(),4);
+    const corner=object.locator('.fn-corner-se'),rotate=object.locator('.fn-object-rotate');
+    await corner.focus();await corner.press('ArrowRight');
+    assert.equal((await get('fieldnote-desk-object-sizes-v1'))[0],105);
+    await rotate.focus();await rotate.press('ArrowRight');
+    assert.equal((await get('fieldnote-desk-rotation-v1'))[0],15);
+    await p.reload();await rotate.waitFor();assert.equal(await object.evaluate(e=>e.style.getPropertyValue('--object-angle')),'15deg');
+    await rotate.focus();await rotate.press('Home');
+    assert.equal(await object.evaluate(e=>e.style.getPropertyValue('--object-angle')),'0deg');
+    await L('.fn-reset').click();await L('.fn-object .fn-open').waitFor();
+
     const pile=L('.fn-object-2 .fn-open');assert.equal(await pile.innerText(),'Study pile');assert(await pile.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
     assert(await p.evaluate(()=>[...document.querySelectorAll('.fn-object .fn-open,.fn-object .fn-grip')].every(a=>{const r=a.getBoundingClientRect();const n=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return r.top>innerHeight||r.bottom>innerHeight||!!(n&&a.contains(n))})), 'Desk controls')
   }

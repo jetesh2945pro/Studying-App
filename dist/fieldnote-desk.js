@@ -276,14 +276,15 @@ size.oninput=resize;size.onchange=()=>{try{localStorage.setItem('fieldnote-desk-
 sizing.append(size);stage.after(sizing);resize();
 const mat=stage.querySelector(".fn-mat");mat.removeAttribute("aria-hidden");
 let objectSizes=[];try{objectSizes=JSON.parse(localStorage.getItem("fieldnote-desk-object-sizes-v1"))||[];if(!Array.isArray(objectSizes))objectSizes=[]}catch{};
+let rotations=[];try{rotations=JSON.parse(localStorage.getItem("fieldnote-desk-rotation-v1"))||[];if(!Array.isArray(rotations))rotations=[]}catch{}
 const objects=tools.map(([name,link,icon,x,y],i)=>{
 const node=document.createElement("div");node.className="fn-object fn-object-"+i;
 const open=document.createElement(link?"a":"button");if(link)open.href=link;else{open.type="button";open.addEventListener("click",()=>openGlobe(open))}open.className="fn-open";open.innerHTML='<span aria-hidden="true">'+icon+'</span><strong>'+name+'</strong>';
-const grip=document.createElement("button");grip.type="button";grip.className="fn-grip";grip.textContent="⠿";grip.setAttribute("aria-label","Move "+name+" with arrow keys or drag");
-node.append(open,grip);mat.append(node);open.draggable=false;open.addEventListener("dragstart",e=>e.preventDefault());open.title="Click to open · drag to move · arrow keys to reposition";
+node.append(open);mat.append(node);open.draggable=false;open.addEventListener("dragstart",e=>e.preventDefault());open.title="Click to open · drag to move · arrow keys to reposition";
 const compact=()=>matchMedia('(max-width:600px)').matches;
 const start=()=>compact()?[[27,31],[27,71],[68,33],[71,72]][i]:[x,y];
 let pos=start(),drag;
+let rotation=clamp(Number(rotations[i])||0,-180,180);node.style.setProperty("--object-angle",rotation+"deg");
 let objectScale=clamp(Number(objectSizes[i])||100,75,130);node.style.setProperty("--object-scale",objectScale/100);
 const apply=(a,b,save)=>{const r=node.getBoundingClientRect(), mw=mat.clientWidth||stage.clientWidth, mh=mat.clientHeight||stage.clientHeight;
  const xEdge=mw?Math.min(49,100*(r.width/2+4)/mw):15,yEdge=mh?Math.min(49,100*(r.height/2+5)/mh):15;
@@ -293,24 +294,36 @@ const apply=(a,b,save)=>{const r=node.getBoundingClientRect(), mw=mat.clientWidt
 const old=layout[i];apply(...(Array.isArray(old)&&old.length===2&&old.every(Number.isFinite)?old:start()),false);
 let suppressClick=false;
 function arrows(e){const delta={ArrowLeft:[-4,0],ArrowRight:[4,0],ArrowUp:[0,-4],ArrowDown:[0,4]}[e.key];if(!delta||e.altKey||e.ctrlKey||e.metaKey)return;e.preventDefault();apply(pos[0]+delta[0],pos[1]+delta[1],true)}
-for(const target of [open,grip]){
+for(const target of [open]){
  target.addEventListener("keydown",arrows);
  target.addEventListener("pointerdown",e=>{if(!e.isPrimary||e.button!==0)return;drag={x:e.clientX,y:e.clientY,pos:[...pos],moved:false,id:e.pointerId};suppressClick=false;node.classList.add("fn-held");stage.classList.add("fn-moving");try{target.setPointerCapture(e.pointerId)}catch{}});
  target.addEventListener("pointermove",e=>{if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)<5&&!drag.moved)return;drag.moved=true;const bounds=mat.getBoundingClientRect();apply(drag.pos[0]+100*dx/bounds.width,drag.pos[1]+100*dy/bounds.height,false)});
  for(const event of ["pointerup","pointercancel","lostpointercapture"])target.addEventListener(event,()=>{if(!drag)return;const moved=drag.moved;drag=null;node.classList.remove("fn-held");stage.classList.remove("fn-moving");if(moved){suppressClick=true;setTimeout(()=>suppressClick=false,350);apply(...pos,true)}});
 }
 open.addEventListener("click",e=>{if(suppressClick){e.preventDefault();e.stopImmediatePropagation();suppressClick=false}},true);
-const corner=document.createElement("button");corner.type="button";corner.className="fn-object-resize";corner.textContent="↘";corner.setAttribute("aria-label","Resize "+name+" with arrow keys or drag");node.append(corner);
+const cornerHandles=[[-1,-1,"nw"],[1,-1,"ne"],[-1,1,"sw"],[1,1,"se"]];
+
 function scale(next,save){objectScale=clamp(Math.round(next),75,130);node.style.setProperty("--object-scale",objectScale/100);apply(...pos,false);if(save){objectSizes[i]=objectScale;try{localStorage.setItem("fieldnote-desk-object-sizes-v1",JSON.stringify(objectSizes))}catch{}status.textContent=name+" size "+objectScale+"%."}}
-let sizingDrag=null;
-corner.addEventListener("pointerdown",e=>{if(e.button!==0)return;e.preventDefault();sizingDrag=[e.clientX,e.clientY,objectScale];try{corner.setPointerCapture(e.pointerId)}catch{}});
-corner.addEventListener("pointermove",e=>{if(sizingDrag)scale(sizingDrag[2]+(e.clientX-sizingDrag[0]+e.clientY-sizingDrag[1])*.45,false)});
-for(const event of ["pointerup","pointercancel","lostpointercapture"])corner.addEventListener(event,()=>{if(!sizingDrag)return;sizingDrag=null;scale(objectScale,true)});
-corner.addEventListener("keydown",e=>{if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key))return;e.preventDefault();scale(objectScale+(['ArrowRight','ArrowDown'].includes(e.key)?5:-5),true)});
+for(const [hx,hy,edge] of cornerHandles){
+ const corner=document.createElement("button");corner.type="button";corner.className="fn-object-resize fn-corner-"+edge;corner.setAttribute("aria-label","Resize "+name+" "+edge+" corner using arrows or drag");node.append(corner);
+ let sizingDrag=null;
+ corner.addEventListener("pointerdown",e=>{if(e.button!==0)return;e.preventDefault();corner.focus({preventScroll:true});sizingDrag=[e.clientX,e.clientY,objectScale];try{corner.setPointerCapture(e.pointerId)}catch{}});
+ corner.addEventListener("pointermove",e=>{if(!sizingDrag)return;const rad=rotation*Math.PI/180,dx=e.clientX-sizingDrag[0],dy=e.clientY-sizingDrag[1];scale(sizingDrag[2]+(hx*(dx*Math.cos(rad)+dy*Math.sin(rad))+hy*(-dx*Math.sin(rad)+dy*Math.cos(rad)))*.55,false)});
+ for(const event of ["pointerup","pointercancel","lostpointercapture"])corner.addEventListener(event,()=>{if(!sizingDrag)return;sizingDrag=null;scale(objectScale,true)});
+ corner.addEventListener("keydown",e=>{if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key))return;e.preventDefault();scale(objectScale+(['ArrowRight','ArrowDown'].includes(e.key)?5:-5),true)});
+}
+const rotateHandle=document.createElement("button");rotateHandle.type="button";rotateHandle.className="fn-object-rotate";rotateHandle.textContent="↻";rotateHandle.setAttribute("aria-label","Rotate "+name+" — arrow keys, drag, or Home to reset");node.append(rotateHandle);
+function rotateTo(angle,save){rotation=((Math.round(angle)+180)%360+360)%360-180;node.style.setProperty("--object-angle",rotation+"deg");apply(...pos,false);if(save){rotations[i]=rotation;try{localStorage.setItem("fieldnote-desk-rotation-v1",JSON.stringify(rotations))}catch{}status.textContent=name+" rotated "+rotation+"°."}}
+let rotating=null;
+rotateHandle.addEventListener("pointerdown",e=>{if(e.button!==0)return;e.preventDefault();rotateHandle.focus({preventScroll:true});const r=node.getBoundingClientRect(),mx=r.left+r.width/2,my=r.top+r.height/2;rotating={mx,my,angle:Math.atan2(e.clientY-my,e.clientX-mx),initial:rotation};try{rotateHandle.setPointerCapture(e.pointerId)}catch{}});
+rotateHandle.addEventListener("pointermove",e=>{if(rotating)rotateTo(rotating.initial+(Math.atan2(e.clientY-rotating.my,e.clientX-rotating.mx)-rotating.angle)*180/Math.PI,false)});
+for(const event of ["pointerup","pointercancel","lostpointercapture"])rotateHandle.addEventListener(event,()=>{if(!rotating)return;rotating=null;rotateTo(rotation,true)});
+rotateHandle.addEventListener("keydown",e=>{if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Home"].includes(e.key))return;e.preventDefault();rotateTo(e.key==="Home"?0:rotation+(['ArrowRight','ArrowDown'].includes(e.key)?15:-15),true)});
+rotateHandle.addEventListener("dblclick",()=>rotateTo(0,true));
 const sizingMode=matchMedia('(max-width:600px)');sizingMode.addEventListener('change',()=>apply(...pos,false));stage.addEventListener("fieldnote-desk-resize",()=>apply(...pos,false));window.addEventListener("resize",()=>apply(...pos,false),{passive:true});requestAnimationFrame(()=>apply(...pos,false));
-return()=>{scale(100,false);apply(...start(),false)};
+return()=>{rotateTo(0,false);scale(100,false);apply(...start(),false)};
 });
-host.querySelector(".fn-reset").addEventListener("click",()=>{size.value="100";resize();size.onchange();objects.forEach(reset=>reset());layout=[];try{localStorage.removeItem("fieldnote-desk-v1");localStorage.removeItem("fieldnote-desk-object-sizes-v1");objectSizes=[]}catch{}status.textContent="Study desk reset."});
+host.querySelector(".fn-reset").addEventListener("click",()=>{size.value="100";resize();size.onchange();objects.forEach(reset=>reset());layout=[];try{localStorage.removeItem("fieldnote-desk-v1");localStorage.removeItem("fieldnote-desk-object-sizes-v1");objectSizes=[];rotations=[];localStorage.removeItem("fieldnote-desk-rotation-v1")}catch{}status.textContent="Study desk reset."});
 }
 window.FieldnoteDesk={mount};})();
 
